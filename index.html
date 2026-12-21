@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
 <title>족구 3D 블렌더 시험판</title>
 <meta name="claude:search" content="만화풍 3D 족구 게임. 화면을 끌어 이동하고 버튼 하나로 서브, 받기, 토스, 공격을 하는 4대4 경기. 구단을 만들어 4부 리그에서 최강부 우승까지 올라가는 시즌 모드, 친선 경기, 선수 꾸미기와 능력치 성장, 그림 코인으로 고르는 기술 셋팅, 수비·토스·공격·서브 튜토리얼이 있다.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light;--ink:#14261c;--paper:#fffdf4;--blue:#1f5fd6;--fire:#ff6a1a;--sun:#ffd43a;--green:#2a9d4a;--mut:#56655b;--soft:#eef0e2}
@@ -2077,14 +2077,14 @@ NET.f=()=>{if(!NET.on||MODE!=='match'||!MC||MC.mode!=='net')return;const t=perfo
 NET.pt=(w,why)=>{if(NET.me2&&NET.on)NET.tx({k:'pt',w,why})};
 function netStart(c,role){const host=role==='host',t=tmById(String(host?c.ht:c.gt)),o=tmById(String(host?c.gt:c.ht)),mr=+(host?c.hrl:c.grl),orl=+(host?c.grl:c.hrl);if(!t||!o)return;
   const L=x=>({L:[0,1,2,3].map(rl=>x.pl.find(q=>!q.sub&&q.rl===rl)),bench:x.pl.filter(q=>q.sub)});
-  if(MODE!=='home')home();NET.cfg={ht:c.ht,hrl:c.hrl,gt:c.gt,grl:c.grl,len:[5,11,15].includes(+c.len)?+c.len:11,ven:VLIST.includes(c.ven)?c.ven:'urethane'};
+  try{document.activeElement&&document.activeElement.blur();scrollTo(0,0)}catch(e){}if(MODE!=='home')home();NET.cfg={ht:c.ht,hrl:c.hrl,gt:c.gt,grl:c.grl,len:[5,11,15].includes(+c.len)?+c.len:11,ven:VLIST.includes(c.ven)?c.ven:'urethane'};
   if(NET.ctl0==null)NET.ctl0=SET.ctl;SET.ctl='one';NET.guest=!host;NET.me2=null;$('rz').hidden=true;
   MC={mode:'net',us:vsSide(t,L(t)),them:vsSide(o,L(o)),myRl:mr,hero:'pl',goal:NET.cfg.len,sets:2,venue:NET.cfg.ven,diff:1,onEnd:netEnd};MC.them.tac={def:DEFO.map(a=>a.slice()),atk:HOME.map(a=>a.slice())};
   mcGo();NET.guest=!host;if(host)NET.me2=PS[4+orl];say(host?'같이하기 시작! 상대는 친구가 조종해요':'같이하기 시작!',2)}
 function netEnd(w){const p=$('rz');paused=true;clrIn();if(NET.role==='host'&&NET.on)NET.tx({k:'end',w});sfx(w?'lose':'point');p.hidden=false;
   p.innerHTML=`<section><h2 style="color:${w?'#56655b':'var(--fire)'}">${w?'졌어요':'이겼어요!'}</h2><p style="font-size:20px;font-weight:700;margin:0">${esc(MC?MC.us.name:'')} ${sets[0]} : ${sets[1]} ${esc(MC?MC.them.name:'')}</p><div class="go">${NET.role==='host'&&NET.on?'<button class="pri" data-a="again">한 판 더</button>':NET.on?'<p class="mut">방장이 한 판 더를 누르면 바로 이어져요</p>':''}${NET.on?'<button data-a="lobby">팀 다시 고르기</button>':''}<button class="drk" data-a="out">나가기</button></div></section>`;
   on(p,'[data-a]',q=>{if(q.a==='again'&&NET.cfg&&NET.on){const c=NET.cfg;NET.tx({k:'start',...c});netStart(c,'host');return}p.hidden=true;home();if(q.a==='lobby')open2('net');else netClose()})}
-const RLN=[[3,'공격수'],[2,'세터'],[0,'좌수비'],[1,'우수비']],rlN=r=>(RLN.find(x=>x[0]===r)||[0,''])[1],NTA='width:100%;height:84px;border:3px solid var(--ink);border-radius:10px;padding:8px;font:12px/1.3 ui-monospace,monospace;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text';
+const RLN=[[3,'공격수'],[2,'세터'],[0,'좌수비'],[1,'우수비']],rlN=r=>(RLN.find(x=>x[0]===r)||[0,''])[1],NTA='width:100%;height:84px;border:3px solid var(--ink);border-radius:10px;padding:8px;font:16px/1.3 ui-monospace,monospace;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text';
 SCR.net={t:'같이하기',b:'home',f(p){const N=NET;let h=`<div class="card"><p style="margin:0">두 폰을 <b>같은 핫스팟이나 와이파이</b>에 붙이고, 한 명은 방장 한 명은 손님이 돼요. 코드는 카톡으로 복사해서 보내요.</p><p class="mut" style="margin:6px 0 0">각자 자기 팀 선수 한 명을 조종하고, 나머지는 컴퓨터가 뛰어요.</p></div>`;
   if(!window.RTCPeerConnection)h+=`<div class="card"><p class="warn" style="margin:0">이 화면에서는 같이하기를 쓸 수 없어요. Safari나 크롬으로 게임 주소를 열어 주세요.</p></div>`;
   else if(!N.on){if(!N.role)h+=`<div class="go"><button class="pri" data-nr="host" style="min-height:58px;font-size:18px">방 만들기 (방장)</button><button class="blu" data-nr="guest" style="min-height:58px;font-size:18px">방 들어가기 (손님)</button></div>`;
