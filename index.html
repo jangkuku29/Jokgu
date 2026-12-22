@@ -524,7 +524,28 @@ function guess(t){const G=GS[t];if(G.t===tid)return G.d;G.t=tid;
   if(RN()<.5){const c=PS.filter(p=>p.tm===t&&!p.off&&!isMe(p)&&(G.d===2?p.rl<2:p.rl>1));if(c.length)bub(c[rI(c.length)],[['짧다!','앞으로!'],['가운데!','중간!'],['길다!','뒤로!']][G.d][rI(2)])}
   return G.d}
 let shD=2;
-function markSure(){const v=len(ball.v),rd=by==='atk'||by==='hine'?GS[poss].d===shD:true;for(const p of PS)if(p.tm===poss&&!p.off){p.nd=nearD(p);if(p.rx===tid-1&&by==='hine'&&p.nd<3.2&&RN()<cl(.86+dif(p.tm).sv*.8-(p.nd-1.4)*.12+(p.ov-55)*.004,.5,.95))p.sure=tid;else if(p.nd<1.4&&RN()<cl(dif(p.tm).sv+(rd?.92:.66)-(spn?.06:0)-.02*Math.max(0,v-14)+(p.ov-55)*.004+edge(p.tm)*.026-Math.max(0,rh-12)*.01,.3,.97))p.sure=tid;else if(p.nd>=1.4&&p.nd<2.5&&RN()<cl(dif(p.tm).sv+(rd?.66:.12)-.02*Math.max(0,v-12)-(p.nd-1.4)*.25+(p.ov-55)*.005+edge(p.tm)*.03,.03,.88))p.sure=tid}}
+/* ===== 수비 상성 =====
+   가까이 온 공은 누구나 몸이 먼저 나간다. 결과는 공격 종류, 서 있던 깊이, 거리로 갈린다.
+   강타: 뒤에서 기다리면 막고, 앞에 붙어 있으면 몸에 맞고 튕기고, 옆으로 멀면 발끝에 스치거나 못 닿는다.
+   살짝 놓기: 앞에 있으면 쉽게 막고, 뒤로 물러서 있으면 늦는다. 페인트: 자리를 지키면 막고, 미리 움직였으면 늦는다 */
+function markSure(){const v=len(ball.v);for(const p of PS)if(p.tm===poss&&!p.off){p.nd=nearD(p);p.vS=v;p.zS=p.z;p.xS=p.x;const near=by==='hine'||by==='fake'?1.1:1.45,mid=cl(.3+dif(p.tm).sv*1.5-(p.nd-near)*.4+(p.ov-70)*.006+edge(p.tm)*.02-Math.max(0,v-16)*.012,.03,.7);
+  if(p.nd<near||p.rx===tid-1&&by==='hine'&&p.nd<2.4&&RN()<.7||by==='atk'&&p.nd<2.3&&RN()<mid)p.sure=tid}}
+/* 상대가 찬 순간 알아채는 시간: 예상한 깊이가 맞았으면 빠르고, 반대면 늦다 */
+const RCT={atk:[.13,.3,.44],hine:[.3,.85,1.25],fake:[.4,.95,1]};
+function readT(t,mode,d){const G=GS[t],gd=G.t===tid?G.d:mode==='fake'?(RN()<.4?1:2):2;return RCT[mode][Math.abs(gd-d)]}
+/* 센 공에 밀리는 정도. why: jam 몸에 붙음, far 멀리 뻗음, pow 힘에서 밀림 */
+function popOf(p,s,id){const gd=p.lv?(LVk(p,'guard')*.7+LVk(p,'tim')*.3)/5:cl((p.ov-45)/50,0,1),soft=by==='hine'||by==='fake',pw=ss(((p.vS||0)-12)/12)*(by==='atk'?1:.3),far=ss(((s.ty==='dive'?1.2:s.need||0)-.45)/.7),k=(1.4-.7*gd)*(id?.3:1)*(spn&&!soft?1.15:1)*(p.dvWf?1.2:1),ad=-dif(p.tm).sv*.8-edge(p.tm)*.01;
+  if(soft){const run=ss((Math.hypot(ball.p[0]-p.xS,ball.p[2]-p.zS)-1.5)/1.7),q=(1.15*run+.35*far)*k;return RN()<cl(q+(q>.05?ad:0),0,.85)?'late':''}   // 멀리서 뛰어와 겨우 닿은 공
+  const dp=ss((7.1-(p.zS||7))/2.3),jam=dp*(.45+.55*ss((1.3-(p.nd==null?1:p.nd))/.8)),w=[pw*1.5*jam,pw*.6*far,pw*.09],q=(w[0]+w[1]+w[2])*k+pw*Math.max(0,rh-10)*.01;
+  if(pw<=0||RN()>=cl(q+ad*pw,0,.85))return'';return w[0]>=w[1]&&w[0]>w[2]?'jam':w[1]>w[2]?'far':'pow'}
+function popBall(p,why){const v=ball.v,sd=Math.sign(v[0])||(RN()<.5?1:-1),h=Math.hypot(v[0],v[2]);
+  ball.v=why==='late'?[v[0]*.4+rnd(-1.6,1.6),rnd(1,2.1),h*rnd(.1,.4)]:why==='far'?[sd*rnd(2.5,5),rnd(2.6,4.6),h*rnd(.3,.5)]:why==='jam'?[(RN()<.5?1:-1)*rnd(3.4,7),rnd(3.2,6.2),h*rnd(.28,.5)]:[(RN()<.5?1:-1)*rnd(2,5),rnd(4,7),h*rnd(.25,.45)];ball.w=[0,0,0];
+  if(!hum0(p))say((p.tm?'상대 ':'')+{jam:'몸에 맞고 튕겼다!!',far:'발끝에 스쳤다!!',pow:'세서 튕겨 나갔다!!',late:'겨우 건드렸다!'}[why],1.2);if(why!=='late')fxRecv(p,Math.max(16,p.vS||0),0);snd(110,.16)}
+const hum0=p=>isMe(p);
+/* 닿지 못할 공이라도 그냥 보내지 않는다: 뻗거나 몸을 던져 본다 */
+function lunge(p){const b=copy(ball);let n=0,m=9,q=null;for(let i=1;i*DT<.5;i++){if(step(b)===1&&++n+bn>1)break;if(b.p[1]>1.5||b.p[2]<.5)continue;const d=Math.hypot(b.p[0]-p.x,b.p[2]-p.z);if(d<m){m=d;q={i,c:[...b.p]}}}
+  if(!q||m>2.8||m<.35||q.i*DT>.3)return;p.lg=tid;const dx=q.c[0]-p.x,dz=q.c[2]-p.z,l=Math.hypot(dx,dz)||1,D=[dx/l,0,dz/l],sd=q.c[0]<p.x?-1:1,dv=m>1.15,T=TY[dv?'dive':'sila'],st=Math.min(dv?.9:.5,m*.55),x=p.x+D[0]*st,z=Math.max(.5,p.z+D[2]*st),a=dv?Math.atan2(D[0],-D[2]):T.yaw*sd;
+  strike({m:sd,mid:false,off:[0,0],n:Math.max(26,q.i),ty:dv?'dive':'sila',a,D,x,z,bx:x,bz:z,need:m,sp:0,miss:true,c:dv?add(add([x,T.i,z],fwd(a),T.f),rgt(a),T.r*sd):add(add([x,T.i,z],fwd(a),T.f),rgt(a),T.r*sd)},'lift',.5,[0,2]);if(RN()<.5)bub(p,dv?'으앗!':'아!')}
 const seenOf=p=>isSure(p)?Math.max(0,.12-(tick-fkTick)*DT):seenIn();
 const seenIn=()=>Math.max(0,react-(tick-fkTick)*DT);
 /* 빠른 공일수록 다리를 뻗어 닿을 수 있는 거리가 짧다 */
@@ -562,7 +583,8 @@ function contact(p,s){
   const bad=s.g>=(isMe(p)?BK():.93),opr=reOf(1-t);tire(p,1.2*dk(p));if(hum)MS.tch++;
   if(mode==='lift'){
     if(touch===0){COMBO[t]=null;tq=null;id=trig(p,'recv',k=>RTY[s.ty]===k||RTY[s.ty]==='dig'&&!!SK[k].card);
-      if(p.lv?dvMissNow(p,vin,id,s):hum&&!id&&(s.ty==='body'||s.mid)&&RN()<(DR?.05:.1)){ball.v=[rnd(-2.5,2.5),rnd(3.6,4.8),ball.v[2]*.14];ball.w=[0,0,0];say('빗맞았어요!');touch=1;last=p;bn=0;hold=.04;snd(120,.12);ev('hit',{p,s,mode,miss:true});return 0}
+      if(!hum&&['atk','serve','hine','fake'].includes(by)&&!DR){const w=popOf(p,s,id);if(w){popBall(p,w);p.pop=tid;touch=1;last=p;bn=0;hold=.05;ev('hit',{p,s,mode,miss:true});return 0}}
+      if(p.lv&&(hum||DR)?dvMissNow(p,vin,id,s):hum&&!id&&(s.ty==='body'||s.mid)&&RN()<(DR?.05:.1)){ball.v=[rnd(-2.5,2.5),rnd(3.6,4.8),ball.v[2]*.14];ball.w=[0,0,0];say('빗맞았어요!');touch=1;last=p;bn=0;hold=.04;snd(120,.12);ev('hit',{p,s,mode,miss:true});return 0}
       const hard=ss((vin-8)/8),e=p.lv?dvE(p,vin,hard,s,id):(hum?.12+.3*hard:.2+.45*hard)*erOf(p,'DEF',80)*(id?.3:1)*(s.ty==='dive'?1.5:1),H=p.lv?dvH(p,hard,s):s.ty==='dive'?2.7+.2*hard:(hum?P.rh:3.4)+.7*hard;if(p.lv)fxRecv(p,vin,dvCu(p));   // 세게 온 공일수록 높고 빠르게 튄다
       if(p.lv){const q=dvAim(p,hard);tx+=q[0];tz+=q[1]}if(bad){const a=rnd(-.6,.6);tx+=a*2;tz+=rnd(-1.8,1.8)}tx=cl(tx+rnd(-e,e)*1.2,-4,4);tz+=rnd(-e,e);if(hum&&s.aim[1]>.3&&!(p.lv&&p.dvOv))tz=Math.max(tz,1.1);   /* 받은 공은 우리 코트에 남는다 */
       
@@ -591,7 +613,7 @@ function contact(p,s){
     const SP6=p.lv?SKp(p,'sp','pow'):1,T=[1.1,.78,.43][z]*spd(p,'ATK')*(p.lv?SKp(p,z===1?'po':'pw','pow'):1)*(id==='over'?.84:id==='spike'||id==='roll'?.89:1)*(z===2&&s.ty==='spike'?.78:1)*(tq&&tq.high?.94:1)*(2-p.f*.15-.85),sd=sp?(sp.k==='side'?-sp.d*(c==='curve'?78:60)*(z?1:.6):0):c==='curve'&&z?(id?70:34)*(tx>ball.p[0]?1:-1):0,tp=sp&&sp.k==='top',rl2=sp&&sp.k==='side'?-sp.d*80:0;if(sp)spn=sp.k;else if(sd)spn='side';
     Object.assign(ball,solve(ball.p,tx,tz,T*(tp?.94:1),(tp?[45,75,110][z]:[8,30,60][z]*(sd?.5:1))*(sp?SP6:1),true,sd*(sp?SP6:1),rl2*SP6));ball.hot=s.ty==='spike'&&!DR?[0,.5,1][z]:0;fxAtk(p,z,s.ty);fkTick=tick;react=[.22,.46,s.ty==='spike'?.76:.56][z]+opr+qk+(id==='roll'||id==='curve'?.06:0);big=[.35,.68,1.15][z];
     say(pre+(sp?SPLB[sp.k]:'')+(sd&&!sp?'감아차기!!':z===2?HIT[s.ty]||'강한 공격!!':z?'공격!':'약한 공격'),1)}
-  if(mode!=='serve'){shD=mode==='fake'?1:depOf(-tz);const a=SH[t];for(let i=0;i<3;i++)a[i]=a[i]*.8+[.2,.24,.32][i];a[shD]+=1;if(!DR&&(mode==='atk'||mode==='hine')&&GS[1-t].t===tid&&GS[1-t].d!==shD)react+=shD?.48:.74}
+  if(mode!=='serve'){shD=mode==='fake'?1:depOf(-tz);const a=SH[t];for(let i=0;i<3;i++)a[i]=a[i]*.8+[.2,.24,.32][i];a[shD]+=1;if(!DR&&RCT[mode])react=readT(1-t,mode,shD)+opr+qk*.5+(id?.06:0)}
   if(mode==='atk'||mode==='fake'){const M=mem[t],L2=s.g>=.65?2.6:1.2,a=[-tx*(1+L2/8),-tz+L2];if(mode==='fake'){a[0]=-s.fk[0];a[1]=-s.fk[1]+1.2}   // 같은 곳으로 또 오면 상대가 자리를 잡고 기다린다
       const same=Math.hypot(a[0]-M.x,a[1]-M.z)<1.5;M.c=cl(M.c+(same?.34:-.4),0,1);const k=same?.5:1;M.x=mix(M.x,a[0],k);M.z=mix(M.z,a[1],k)}
   if(mode!=='fake')dvAtk(p,mode==='serve'?.5:s.g||.5);ev('send',{p,s,mode,bad,tx,tz});
@@ -625,7 +647,7 @@ function aiOne(p){
     if(isSure(p)){let k=scan(SL,p.aim,.34,{lim:1.3,up:8});if(k&&k.ty!=='head'&&bn){const h=scan(['head'],p.aim,.5,{lim:1.1});if(h)k=h}if(k&&k.need>.72&&k.ty!=='head'&&!DR){if(k.n*DT>.17&&k.need-(k.n*DT-.1)*rvOf(p)*.8<.62){go(k.x,k.z);return}   /* 뛰어서 되면 끝까지 뛴다 */
       const d=divePlan();if(d&&d.n*DT<.45){strike(d,'lift',.5,p.aim);bub(p,'으앗!');return}}if(k){strike(k,'lift',.5,p.aim);return}}
     const q=scan(SL,p.aim,3.2,{free:true,hd:!touch});if(q){go(q.x,q.z);if(q.n*DT<.42){const k=scan(SL,p.aim,.6,{lim:limOf(p)});if(k){strike(k,'lift',.5,p.aim);if(p.mode==='fake')p.sw.wf=p.fa}}}
-    if(!touch&&!DR&&!p.sw){const d=divePlan();if(d&&d.n*DT<.36&&!scan(SL,p.aim,1,{lim:Math.max(.6,limOf(p))})&&p.dvt!==tid){p.dvt=tid;if(p.lv?LVk(p,'reach')>=3:RN()<cl(.55+(p.ov-55)*.01,.3,.85)*dif(p.tm).dv){strike(d,'lift',.5,p.aim);bub(p,'으앗!')}}}return}
+    if(!touch&&!DR&&!p.sw){const d=divePlan();if(d&&d.n*DT<.36&&!scan(SL,p.aim,1,{lim:Math.max(.6,limOf(p))})&&p.dvt!==tid){p.dvt=tid;if(p.lv?LVk(p,'reach')>=3:RN()<cl(.55+(p.ov-55)*.01,.3,.85)*dif(p.tm).dv){strike(d,'lift',.5,p.aim);bub(p,'으앗!')}}}if(!touch&&!DR&&!p.sw&&p.lg!==tid)lunge(p);return}
   /* 공을 맡지 않은 선수의 자리 잡기 */
   if(play&&!my&&by==='fake'&&last&&last.tm===p.tm&&p.rl===3&&!p.dec&&p.z<4){p.dec=1;const D=fwd(0),x=p.x+.15,z=Math.max(.9,p.z-.5);   // 속은 척 같이 헛차 준다
     strike({m:1,off:[0,0],n:72,ty:'spike',a:.15,D,x,z,bx:x,bz:z,need:.5,sp:0,miss:true,c:add(add([x,1.18,z],fwd(.15),.45),rgt(.15),.82)},'atk',.5,[0,-4]);return}
@@ -637,12 +659,12 @@ function aiOne(p){
       if(touch===2&&!DR){const s=who&&who.sw,sht=s&&s.mode==='hine',sx=sht?-s.aim[0]:0,sz=sht?-s.aim[1]+.6:0;
         if(p.rl===2){if(gd===0)x=1.7;else if(gd===1){x=2.7;z=2.9}if(sht&&p.r1<dif(p.tm).sh+p.k.gs&&shNear(p,sx,sz)){x=sx;z=sz;p.rx=tid}}   // 짧은 공은 세터가 맡는다
         else if(p.rl===3){if(gd===0){x=-1.7;z=2.7}else if(gd===1){x=-2.2;z=4.4}if(sht&&p.r1<dif(p.tm).sh+p.k.gs&&shNear(p,sx,sz)){x=sx;z=sz;p.rx=tid}}   // 공격수는 왼쪽 앞의 짧은 공과 중간 공
-        else z=gd===0?7.4:gd===1?7:p.hz;
+        else z=gd===0?5.7:gd===1?6.7:Math.max(7.5,p.hz);
         if((p.rl<2||p.rl===3&&-s?.aim?.[1]<4.6)&&s&&s.mode==='atk'&&p.r1<p.k.gs+.1){const a=-s.aim[0],L2=s.g>=.65?2.6:1.2,X=a*(1+L2/8),nr=PS.filter(q=>q.tm===p.tm&&!q.off&&!isMe(q)&&(q.rl<2||q.rl===3&&-s.aim[1]<4.6)).sort((e,f)=>Math.abs(e.x-X)-Math.abs(f.x-X))[0];if(nr===p){x=X;z=Math.min(-s.aim[1]+L2+.7,10)}}
         else if(p.rl===(M.x<.6?0:1)&&p.r2<.75&&gd===2){const k=M.c*p.k.rd;x=mix(x,M.x,k);z=mix(z,Math.min(M.z+.7,10),k)}}
       else if(touch===2&&!DR){const s=who&&who.sw;if(p.rl>1){const w=p.rl===2?1:-1;if(gd===0){x=w*1.45;z=2.4}else if(gd===1){x=w*2.2;z=4.2}
           if(s&&s.mode==='hine'&&p.r1<.25+p.k.gs){const a=-s.aim[0];if(a*w>-.4){x=a;z=-s.aim[1]+.6}}}   // 발을 살짝 대는 걸 보고 뛰어든다
-        else z=gd===0?7.4:gd===1?7:p.hz}
+        else z=gd===0?5.7:gd===1?6.7:Math.max(7.5,p.hz)}
       if(touch===2&&p.rl<2&&(p.tm||DR)){const s=who&&who.sw,w=p.rl?1:-1;
         if(s&&s.mode==='atk'&&p.r1<p.k.gs){const a=-s.aim[0],L2=s.g>=.65?2.6:1.2;if(a*w>-.3){x=a*(1+L2/8);z=Math.min(-s.aim[1]+L2+.7,10)}}   // 차는 자세를 읽었다
         else if(p.rl===(M.x<.2?0:1)&&p.r2<.75&&gd===2){const k=M.c*p.k.rd;x=mix(x,M.x,k);z=mix(z,Math.min(M.z+.7,10),k)}}}}
@@ -1644,7 +1666,7 @@ function dvJ(p,J){const c=p.cush;if(!c)return J;const e=(tick-c.t)*DT;if(e>.55||
 /* 움직임: 멈춘 데서 첫발, 반대로 틀 때 */
 function dvAcc(q,dx,dz){const v=Math.hypot(q.vx,q.vz),r=LVk(q,'reach');if(v<.5)return DV6.fs[r];const d=Math.hypot(dx,dz)||1;return(q.vx*dx+q.vz*dz)/(v*d)<-.2?DV6.turn[r]:1}
 /* 컴퓨터 반응: 공을 보고 움직이기까지 (역동작이면 더 늦다) */
-function dvSeen(p){const b=isSure(p)?.12:react*DV6.rf[LVk(p,'foc')];return b+(p.dvWfD||0)-(tick-fkTick)*DT}
+function dvSeen(p){const b=isSure(p)?.12:react*(by==='hine'||by==='fake'?Math.max(.8,DV6.rf[LVk(p,'foc')]):DV6.rf[LVk(p,'foc')]);return b+(p.dvWfD||0)-(tick-fkTick)*DT}
 let dvHard=false;
 /* 공이 처음 닿는 자리 (우리 코트 좌표) */
 function dvLand(b0,fl){const b=copy(b0);for(let i=0;i<1200;i++){if(step(b)===1)break}return fl?[-b.p[0],-b.p[2]]:[b.p[0],b.p[2]]}
