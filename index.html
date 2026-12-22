@@ -2183,7 +2183,7 @@ function loop(t){if(off)return;requestAnimationFrame(loop);const raw=(t-last0)/1
 /* ===== 같이하기: 최대 4명. 방장 폰에 친구 폰이 한 대씩 직접 이어진다 (친구마다 코드를 따로 주고받는다).
    방장 폰이 경기를 계산하고, 친구 폰은 자기 선수 조작을 보내고 화면을 받아 그린다.
    자리(seat): {id 0=방장 1~3=친구, side 0=방장 팀 1=상대 팀, rl 자리}. 자리 배정은 방장 폰이 정한다 ===== */
-Object.assign(NET,{role:'',peers:[],pend:[],offs:null,host:null,add:false,L:null,my:0,guest:false,side:0,frs:[],q:null,cl:null,in2:'',msg:'',len:11,mvT:0,mvF:0,snT:0,lm:null});
+Object.assign(NET,{role:'',peers:[],pend:[],offs:null,host:null,add:false,L:null,my:0,guest:false,side:0,frs:[],q:null,cl:null,in2:'',msg:'',sig:null,room:'',no:'',ent:false,old:0,len:11,mvT:0,mvF:0,snT:0,lm:null});
 const nGa=i=>'친구 '+i+(i===2?'가':'이'),nFar=(a,b)=>{const h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),x=h(a),y=h(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])},NV=3,NORD=[3,2,0,1],NENC=d=>btoa(unescape(encodeURIComponent(JSON.stringify({t:d.type,s:d.sdp})))),NDEC=s=>{const o=JSON.parse(decodeURIComponent(escape(atob(s.trim().replace(/\s/g,'')))));return{type:o.t,sdp:o.s}};
 const nRedo=()=>{if(CUR==='net'&&!$('panel').hidden)redo()},nOpen=c=>!!c&&c.readyState==='open',nSend=(c,s)=>{if(nOpen(c))try{c.send(s)}catch(e){}};
 NET.tx=o=>{if(NET.host)NET.host.tx(o)};
@@ -2198,7 +2198,40 @@ const nKill=q=>{if(!q)return;q.on=false;try{q.pc.close()}catch(e){}};
 function netGather(c){return new Promise(r=>{if(c.iceGatheringState==='complete')return r();const t=setTimeout(r,4000);c.onicegatheringstatechange=()=>{if(c.iceGatheringState==='complete'){clearTimeout(t);r()}}})}
 /* 방장: 친구 n명을 부르는 코드를 한꺼번에 만든다. 답장도 다 모은 뒤 한꺼번에 잇는다 (카톡에 다녀오는 동안 먼저 온 친구가 끊기지 않게) */
 const nGet=(t,c)=>[...String(t).matchAll(new RegExp(c+'([1-3])\\.([A-Za-z0-9+/=]{40,})','g'))].map(m=>({id:+m[1],c:m[2]}));
-async function netHost(n){const N=NET;N.pend.forEach(nKill);N.pend=[];if(N.role!=='host'){N.role='host';N.my=0;N.L={co:0,ta:'ddal',tb:(TEAMS.find(t=>t.id!=='ddal')||TEAMS[0]).id,df:1,len:11,seats:[{id:0,side:0,rl:3}]}}
+function nInit(){const N=NET;if(N.role==='host')return;N.role='host';N.my=0;N.L={co:0,ta:'ddal',tb:(TEAMS.find(t=>t.id!=='ddal')||TEAMS[0]).id,df:1,len:11,seats:[{id:0,side:0,rl:3}]}}
+/* ----- 방 번호: 공개 중계 서버(PeerJS)가 처음 연결 정보만 전해 준다. 이어진 뒤 경기는 폰끼리 직접 한다 ----- */
+const NSIG='wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.4',NPRE='jokgu-jk29-',nRnd=()=>Math.random().toString(36).slice(2,12);
+/* id로 중계 서버에 붙는다. on(종류, 내용) */
+function nSig(id,tok,on){const w=new WebSocket(NSIG+'&id='+id+'&token='+tok),h={w,open:false,dead:false,send(type,dst,payload){if(w.readyState===1)w.send(JSON.stringify({type,dst,payload}))},end(){if(h.dead)return;h.dead=true;clearInterval(b);clearTimeout(t);try{w.close()}catch(e){}}},
+  bad=k=>{if(h.dead)return;h.end();on(k)},b=setInterval(()=>{if(w.readyState===1)w.send('{"type":"HEARTBEAT"}')},5000),t=setTimeout(()=>{if(!h.open)bad('fail')},9000);
+  w.onmessage=e=>{if(h.dead)return;let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.type==='OPEN'){h.open=true;clearTimeout(t);on('open')}else if(m.type==='ID-TAKEN')bad('taken');else if(m.type==='ERROR')bad('fail');else on(m.type,m)};
+  w.onerror=w.onclose=()=>bad(h.open?'lost':'fail');return h}
+const nNo=()=>{const N=NET;if(N.sig){N.sig.end();N.sig=null}N.room=''};
+/* 방장: 번호를 받아 방을 연다 */
+function netRoom(no,tok,k=0){const N=NET;nInit();if(N.sig)N.sig.end();if(!no){N.room='';N.msg='방 만드는 중…';nRedo()}const id=no||String(1000+Math.floor(Math.random()*9000)),T=tok||nRnd();
+  const h=N.sig=nSig(NPRE+id,T,(t,m)=>{if(h!==N.sig||N.role!=='host')return;
+    if(t==='open'){N.room=id;N.msg='';if(!no)sfx('good');nRedo();return}
+    if(t==='taken'&&!no&&k<6){netRoom('','',k+1);return}
+    if(t==='lost'||t==='taken'||t==='fail'&&no){setTimeout(()=>{if(h===N.sig&&N.role==='host')netRoom(id,T)},t==='lost'?600:3000);return}
+    if(t==='fail'){N.sig=null;N.role='';N.L=null;N.old=1;N.msg='방 번호를 못 받았어요. 인터넷이 되는지 보고 다시 눌러 주세요. 계속 안 되면 아래 코드 방식으로 해 주세요';nRedo();return}
+    if(t==='CANDIDATE'&&m.payload&&m.payload.k==='join')netKnock(h,String(m.src),m.payload);
+    if(t==='ANSWER'&&m.payload&&m.payload.c){const q=N.pend.find(q=>q.src===m.src);if(q)try{q.pc.setRemoteDescription(NDEC(m.payload.c)).catch(()=>{})}catch(e){}}})}
+async function netKnock(h,src,m){const N=NET,no=t=>h.send('OFFER',src,{no:t});if((+m.v||0)<NV)return no('게임이 예전 버전이에요. 새로 열어 주세요');if(MODE==='match')return no('지금 경기 중이에요. 끝나면 다시 들어와 주세요');
+  N.pend.filter(q=>q.src===src).forEach(q=>{nKill(q);N.pend=N.pend.filter(x=>x!==q)});const id=[1,2,3].find(i=>!N.peers.some(q=>q.id===i)&&!N.pend.some(q=>q.id===i));if(!id)return no('방이 꽉 찼어요 (4명)');
+  const q=netPeer(id);q.src=src;N.pend.push(q);q.ch(q.pc.createDataChannel('r'));q.ch(q.pc.createDataChannel('u',{ordered:false,maxRetransmits:0}));
+  try{await q.pc.setLocalDescription(await q.pc.createOffer());await netGather(q.pc);h.send('OFFER',src,{c:NENC(q.pc.localDescription)})}catch(e){}
+  setTimeout(()=>{if(!q.on){nKill(q);N.pend=N.pend.filter(x=>x!==q)}},20000)}
+/* 친구: 번호로 들어간다 */
+function netEnter(no){const N=NET;nKill(N.host);N.host=null;if(N.sig)N.sig.end();N.role='guest';N.ent=true;N.no=no;N.msg='방 찾는 중…';nRedo();
+  const stop=t=>{if(h!==N.sig)return;h.end();N.sig=null;nKill(N.host);N.host=null;N.role='';N.ent=false;N.msg=t;nRedo()},
+  h=N.sig=nSig(NPRE+'f-'+nRnd()+nRnd(),nRnd(),async(t,m)=>{if(h!==N.sig)return;
+    if(t==='open'){h.send('CANDIDATE',NPRE+no,{k:'join',v:NV});return}
+    if(t==='fail'||t==='lost'){if(!N.host)stop('방 번호 서버에 못 붙었어요. 인터넷이 되는지 보고 다시 눌러 주세요');return}
+    if(t==='EXPIRE'){if(!N.host)stop('방을 못 찾았어요. 번호를 다시 확인해 주세요');return}
+    if(t==='OFFER'&&m.src===NPRE+no&&m.payload){if(m.payload.no){stop(String(m.payload.no).slice(0,60));return}if(N.host)return;const q=N.host=netPeer(0);N.msg='들어가는 중…';nRedo();
+      try{await q.pc.setRemoteDescription(NDEC(m.payload.c));await q.pc.setLocalDescription(await q.pc.createAnswer());await netGather(q.pc);if(h===N.sig)h.send('ANSWER',NPRE+no,{c:NENC(q.pc.localDescription)})}catch(e){stop('들어가지 못했어요. 다시 눌러 주세요')}}});
+  setTimeout(()=>{if(h===N.sig&&!nOn())stop(N.host?'폰끼리 이어지지 않았어요. 같은 핫스팟인지 확인하고 다시 눌러 주세요':'방을 못 찾았어요. 번호를 다시 확인해 주세요')},20000)}
+async function netHost(n){const N=NET;N.pend.forEach(nKill);N.pend=[];nInit();
   const L=N.pend=[1,2,3].filter(i=>!N.peers.some(q=>q.id===i)).slice(0,n).map(netPeer);if(!L.length)return;N.add=true;N.in2='';N.msg='코드 만드는 중…';nRedo();
   try{await Promise.all(L.map(async q=>{q.ch(q.pc.createDataChannel('r'));q.ch(q.pc.createDataChannel('u',{ordered:false,maxRetransmits:0}));await q.pc.setLocalDescription(await q.pc.createOffer());await netGather(q.pc);q.code='J'+q.id+'.'+NENC(q.pc.localDescription)}));if(L!==N.pend)return;N.msg='① 코드를 복사해서 카톡으로 보내요'}catch(e){N.msg='코드를 못 만들었어요'}nRedo()}
 const nAll=()=>NET.pend.length>1?NET.pend.map(q=>'[친구 '+q.id+' 코드]\n'+q.code).join('\n\n'):NET.pend.length?NET.pend[0].code:'';
@@ -2212,15 +2245,16 @@ function netGet(t){const N=NET,L=nGet(t,'J');N.offs=null;if(!L.length){N.msg=nGe
 async function netGuest(o){const N=NET;nKill(N.host);N.offs=null;const q=N.host=netPeer(0);N.msg='답장 코드 만드는 중…';nRedo();try{await q.pc.setRemoteDescription(NDEC(o.c));await q.pc.setLocalDescription(await q.pc.createAnswer());await netGather(q.pc);if(q!==N.host)return;q.no=o.id;q.code='A'+o.id+'.'+NENC(q.pc.localDescription);N.msg='② 답장 코드를 복사해서 방장에게 보내고, 이 화면으로 돌아와 기다려요'}catch(e){N.msg='코드가 잘못된 것 같아요. 방장이 보낸 글을 통째로 다시 붙여넣어 보세요'}nRedo()}
 function netCopy(v){const t=$('nc1');if(!t)return;if(v)t.value=v;if(!t.value)return;t.select();t.setSelectionRange(0,999999);let ok=false;try{ok=document.execCommand('copy')}catch(e){}const m=x=>{const e=$('nst');if(e)e.textContent=x},Y='복사했어요. 카톡으로 보내 주세요',X='글자를 길게 눌러 직접 복사해 주세요';
   if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>m(Y),()=>m(ok?Y:X));else m(ok?Y:X)}
-function netClose(){const N=NET;nCast({k:'bye'});N.tx({k:'bye'});const all=[...N.peers,...N.pend,N.host];N.peers=[];N.pend=[];N.offs=N.host=null;N.role='';N.add=false;N.L=null;N.my=0;N.in2=N.msg='';N.guest=false;N.frs=[];N.q=N.cl=null;PS.forEach(p=>p.hu=null);setTimeout(()=>all.forEach(nKill),150)}
+function netClose(){const N=NET;nCast({k:'bye'});N.tx({k:'bye'});const all=[...N.peers,...N.pend,N.host];N.peers=[];N.pend=[];N.offs=N.host=null;N.role='';N.add=N.ent=false;N.old=0;nNo();N.L=null;N.my=0;N.in2=N.msg='';N.guest=false;N.frs=[];N.q=N.cl=null;PS.forEach(p=>p.hu=null);setTimeout(()=>all.forEach(nKill),150)}
 /* 이어졌다 */
-function netJoin(q){const N=NET;sfx('good');if(N.role==='guest'){N.msg='';q.tx({k:'hi',v:NV});nRedo();return}
+function netJoin(q){const N=NET;sfx('good');if(N.role==='guest'){N.msg='';N.ent=false;if(N.sig){N.sig.end();N.sig=null}q.tx({k:'hi',v:NV});nRedo();return}
   N.pend=N.pend.filter(x=>x!==q);q.seen=performance.now();N.peers.push(q);N.peers.sort((a,b)=>a.id-b.id);if(!N.pend.length){N.add=false;N.in2=N.msg=''}const n=s=>N.L.seats.filter(x=>x.side===s).length,side=N.L.co||n(0)<=n(1)?0:1;N.L.seats.push({id:q.id,side,rl:nFree(side)});netLob()}
 function netLost(q){const N=NET;if(!q.on)return;nKill(q);
-  if(N.role==='guest'){if(q!==N.host)return;N.host=null;N.L=null;N.role='';if(MODE==='match'&&N.guest){home();open2('net')}N.msg='연결이 끊겼어요. 처음부터 다시 이어 주세요';nRedo();return}
+  if(N.role==='guest'){if(q!==N.host)return;N.host=null;N.L=null;N.role='';if(MODE==='match'&&N.guest){home();open2('net')}N.msg='연결이 끊겼어요. 다시 들어와 주세요';nRedo();return}
   N.peers=N.peers.filter(x=>x!==q);if(N.L)N.L.seats=N.L.seats.filter(s=>s.id!==q.id);if(MODE==='match'&&q.p&&(q.p.hu===q||q.zz)){q.zz=0;q.p.hu=null;N.frs=N.frs.filter(p=>p!==q.p);const t='친구 '+q.id+' 연결이 끊겨서 컴퓨터가 맡아요';say(t,3);nCast({k:'say',t,s:3});nCast({k:'gone',id:q.id})}q.p=null;netLob()}
 /* 친구 폰이 잠깐 조용하면(다른 앱으로 나감) 컴퓨터가 맡고, 돌아오면 돌려준다 */
 setInterval(()=>{const N=NET,m={k:'ping',t:performance.now()};nCast(m);N.tx(m);if(N.role==='host'&&MODE==='match'&&!paused)N.peers.forEach(q=>{if(q.p&&q.p.hu===q&&m.t-q.seen>4500){q.p.hu=null;q.zz=1;say(nGa(q.id)+' 자리를 비워서 컴퓨터가 맡아요',2)}})},1500);
+document.addEventListener('visibilitychange',()=>{const N=NET;if(!document.hidden&&N.role==='host'&&N.room&&N.sig&&N.sig.w.readyState>1&&!N.sig.dead)N.sig.w.onclose()});
 /* ----- 대기실 (방장이 정한다) ----- */
 const nFree=side=>NORD.find(r=>!NET.L.seats.some(s=>s.side===side&&s.rl===r)),nPick=()=>{const s=NET.L.seats.find(s=>s.side===1);return s?s.id:0};
 function netLob(){const L=NET.L;if(NET.role!=='host'||!L)return;NET.peers.forEach(q=>q.tx({k:'lob',L,you:q.id}));if(!NET.add)nRedo()}
@@ -2301,23 +2335,28 @@ function netEnd(w){const p=$('rz'),H=NET.role==='host';paused=true;clrIn();if(H)
   p.innerHTML=`<section><h2 style="color:${w?'#56655b':'var(--fire)'}">${w?'졌어요':'이겼어요!'}</h2><p style="font-size:20px;font-weight:700;margin:0">${esc(MC?MC.us.name:'')} ${sets[0]} : ${sets[1]} ${esc(MC?MC.them.name:'')}</p><div class="go">${H&&nOn()?'<button class="pri" data-a="again">한 판 더</button>':nOn()?'<p class="mut">방장이 한 판 더를 누르면 바로 이어져요</p>':''}${nOn()?'<button data-a="lobby">팀 다시 고르기</button>':''}<button class="drk" data-a="out">나가기</button></div></section>`;
   on(p,'[data-a]',q=>{if(q.a==='again'&&nOn()){netGo();return}p.hidden=true;home();if(q.a==='lobby')open2('net');else netClose()})}
 const RLN=[[3,'공격수'],[2,'세터'],[0,'좌수비'],[1,'우수비']],NTA='width:100%;height:84px;border:3px solid var(--ink);border-radius:10px;padding:8px;font:16px/1.3 ui-monospace,monospace;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text';
-SCR.net={t:'같이하기',b:'home',f(p){const N=NET,L=N.L,H=N.role==='host',lob=nOn()&&L&&!N.add;let h=lob?'':`<div class="card"><p style="margin:0">폰을 모두 <b>같은 핫스팟이나 와이파이</b>에 붙이고, 한 명이 방장이 돼요. 방장까지 <b>4명</b>이 같이 할 수 있어요.</p><p class="mut" style="margin:6px 0 0"><b>대전</b>은 편을 나눠 붙고, <b>팀전</b>은 모두 같은 팀에서 컴퓨터 팀과 붙어요. 빈 자리는 컴퓨터가 뛰어요.</p></div>`;
+SCR.net={t:'같이하기',b:'home',f(p){const N=NET,L=N.L,H=N.role==='host',lob=(nOn()||H&&N.room)&&L&&!N.add;let h=lob?'':`<div class="card"><p style="margin:0">폰을 모두 <b>같은 핫스팟이나 와이파이</b>에 붙이고, 한 명이 방장이 돼요. 방장까지 <b>4명</b>이 같이 할 수 있어요.</p><p class="mut" style="margin:6px 0 0"><b>대전</b>은 편을 나눠 붙고, <b>팀전</b>은 모두 같은 팀에서 컴퓨터 팀과 붙어요. 빈 자리는 컴퓨터가 뛰어요.</p></div>`;
   if(!window.RTCPeerConnection)h+=`<div class="card"><p class="warn" style="margin:0">이 화면에서는 같이하기를 쓸 수 없어요. Safari나 크롬으로 게임 주소를 열어 주세요.</p></div>`;
   else if(!lob){const nst=`<p id="nst" style="font-weight:700">${esc(N.msg||'')}</p>`;
-    if(!N.role)h+=(N.msg?nst:'')+`<div class="card"><h3>방 만들기 (방장)</h3><p class="mut">나까지 모두 몇 명인가요?</p><div class="go" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${[2,3,4].map(n=>`<button class="pri" data-nr="host" data-n="${n-1}" style="min-height:58px;font-size:18px">${n}명</button>`).join('')}</div></div><div class="card"><h3>방 들어가기 (친구)</h3><button class="blu" data-nr="guest" style="min-height:58px;font-size:18px;width:100%">방장 코드 받았어요</button></div>`;
+    if(!N.role)h=(N.msg?nst:'')+`<div class="card"><h3>방 만들기</h3><button class="pri" data-nm="1" style="min-height:62px;font-size:20px;width:100%">방 만들기 (방장)</button><p class="mut" style="margin:8px 0 0">방 번호가 나와요. 친구에게 불러 주세요. 4명까지 돼요.</p></div>
+      <div class="card"><h3>방 들어가기</h3><input id="nno" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="방 번호" placeholder="방 번호" value="${esc(N.no||'')}" style="width:100%;min-height:62px;text-align:center;font:700 30px 'Noto Sans KR',sans-serif;letter-spacing:4px;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);margin-bottom:8px"><button class="blu" id="nin" style="min-height:58px;font-size:18px;width:100%">들어가기</button></div>`+h+
+      (N.old?`<div class="card"><h3>코드로 연결 (예비)</h3><p class="mut">방 번호가 안 될 때만 써요. 방장은 모두 몇 명인지 누르고, 친구는 받은 코드를 붙여넣어요.</p><div class="go" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${[2,3,4].map(n=>`<button data-nr="host" data-n="${n-1}" style="min-height:48px">${n}명</button>`).join('')}</div><button data-nr="guest" style="min-height:48px;width:100%;margin-top:8px">방장 코드 받았어요</button></div>`:'<button data-nold="1">번호가 안 되면: 코드로 연결</button>');
+    else if(N.ent||H&&!N.add)h=`<div class="card">${nst}<button data-nx="1">그만두기</button></div>`;
     else if(H){const P=N.pend,g=P.filter(q=>q.ans).length;h+=`<div class="card"><h3>친구 ${P.length}명 부르기</h3><p class="mut">① ${P.length>1?'코드를 한 번에 복사해서 단톡방에 보내요. 친구마다 자기 번호를 골라요':'코드를 복사해서 친구에게 보내요'}</p><textarea id="nc1" readonly style="${NTA}">${esc(nAll())}</textarea><button id="ncp" class="blu">${P.length>1?'코드 모두 복사':'코드 복사'}</button>${P.length>1?`<p class="mut" style="margin:10px 0 4px">따로 보내려면</p>${P.map(q=>`<button data-nc="${q.id}">친구 ${q.id}</button>`).join(' ')}`:''}</div>
       <div class="card"><p class="mut">③ 친구가 보낸 답장을 붙여넣어요${P.length>1?'. 한 명씩 붙여넣으면 저절로 담겨요':''}</p><p style="margin:0 0 6px;font-weight:700">${P.map(q=>`친구 ${q.id} ${q.ans?'<span style="color:var(--green)">받음</span>':'<span class="mut">기다리는 중</span>'}`).join(' · ')}</p><textarea id="nc2" style="${NTA}">${esc(N.in2||'')}</textarea><button class="pri" id="ngo"${g?'':' disabled'}>연결하기${P.length>1?` (${g}/${P.length})`:''}</button></div>${nst}<button data-nh="new">새 코드 만들기</button> ${N.peers.length?'<button data-nh="lob">대기실로</button>':'<button data-nx="1">그만두기</button>'}`}
     else h+=`<div class="card"><h3>친구${N.host&&N.host.no?' '+N.host.no:''}</h3><p class="mut">① 방장이 보낸 글을 통째로 붙여넣어요</p><textarea id="nc2" style="${NTA}">${esc(N.in2||'')}</textarea>${N.offs?`<p style="font-weight:700;margin:6px 0">나는 몇 번 친구?</p>${N.offs.map((o,i)=>`<button class="blu" data-no="${i}">친구 ${o.id}</button>`).join(' ')}`:'<button class="blu" id="ngo">답장 코드 만들기</button>'}<p class="mut" style="margin-top:12px">② 답장 코드를 복사해서 방장에게 보내요</p><textarea id="nc1" readonly style="${NTA}">${esc(N.host?N.host.code:'')}</textarea><button id="ncp">답장 코드 복사</button></div>${nst}<button data-nx="1">처음부터 다시</button>`}
-  else{const co=!!L.co,me0=L.seats.find(s=>s.id===N.my)||{side:0,rl:3},pk=(()=>{const s=L.seats.find(s=>s.side===1);return s?s.id:0})(),old=H&&N.peers.some(q=>q.v===1),wait=H&&N.peers.some(q=>q.v<NV),DF=[[0,'쉬움'],[1,'보통'],[2,'어려움']],tn=id=>{const t=tmById(String(id));return t?esc(t.n):''},
+  else{const co=!!L.co,me0=L.seats.find(s=>s.id===N.my)||{side:0,rl:3},pk=(()=>{const s=L.seats.find(s=>s.side===1);return s?s.id:0})(),old=H&&N.peers.some(q=>q.v===1),wait=H&&(!N.peers.length||N.peers.some(q=>q.v<NV)),DF=[[0,'쉬움'],[1,'보통'],[2,'어려움']],tn=id=>{const t=tmById(String(id));return t?esc(t.n):''},
       sel=(id,v)=>`<select id="${id}" style="width:100%;font:700 16px 'Noto Sans KR',sans-serif;padding:10px;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)">${['최강부','일반부','레전드'].map(dv=>`<optgroup label="${dv}">${TEAMS.filter(t=>t.div===dv).map(t=>`<option value="${t.id}"${t.id===v?' selected':''}>${esc(t.n)}</option>`).join('')}</optgroup>`).join('')}</select>`,
       side=(sd,b,id)=>`<div class="card"><b>${b}: ${tn(id)}</b><p style="margin:4px 0 0">${RLN.map(([r,n])=>{const s=L.seats.find(x=>x.side===sd&&x.rl===r);return`${n} ${s?`<b style="color:${s.id===N.my?'var(--fire)':'#1f5fd6'}">${nWho(s.id)}</b>`:'<span class="mut">컴퓨터</span>'}`}).join(' · ')}</p></div>`;
-    h+=`<div class="card"><b style="color:var(--green)">${L.seats.length}명 연결됐어요</b> <span class="mut"${H?'':' id="nrtt"'}>${H?'나는 방장':'나는 친구 '+N.my}</span></div>`+
-     (H?(N.peers.length<3?`<button class="blu" data-nh="one" style="margin-bottom:12px">친구 더 부르기 (${L.seats.length}/4)</button>`:'')+`<div class="fld"><b>경기 방식</b>${seg('nco',co?1:0,[[0,'대전 (편 나누기)'],[1,'팀전 (모두 한 팀)']])}</div>`:`<div class="card"><b>경기 방식</b><p style="margin:4px 0 0">${co?'팀전: 모두 한 팀으로 컴퓨터 팀과 붙어요':'대전: 편을 나눠서 붙어요'}</p></div>`)+
+    h+=`<div class="card"><b style="color:var(--green)">${L.seats.length}명 연결됐어요</b> <span class="mut"${H?'':' id="nrtt"'}>${H?'나는 방장':'나는 친구 '+N.my}</span></div>`+(H&&N.room?`<div class="card" style="text-align:center"><b>방 번호</b><p id="nroom" style="margin:0;font:400 58px/1.15 'Black Han Sans',sans-serif;letter-spacing:6px;color:var(--fire)">${N.room}</p><p class="mut" style="margin:0">${L.seats.length<4?'친구에게 이 번호를 불러 주세요':'방이 꽉 찼어요'}</p></div>`:'')+
+     (H?(!N.room&&N.peers.length<3?`<button class="blu" data-nh="one" style="margin-bottom:12px">친구 더 부르기 (${L.seats.length}/4)</button>`:'')+`<div class="fld"><b>경기 방식</b>${seg('nco',co?1:0,[[0,'대전 (편 나누기)'],[1,'팀전 (모두 한 팀)']])}</div>`:`<div class="card"><b>경기 방식</b><p style="margin:4px 0 0">${co?'팀전: 모두 한 팀으로 컴퓨터 팀과 붙어요':'대전: 편을 나눠서 붙어요'}</p></div>`)+
      side(0,co?'우리 팀':'방장 팀',L.ta)+side(1,co?'컴퓨터 팀':'상대 팀',L.tb)+
      (!co&&!H?`<div class="fld"><b>내 편</b>${seg('nsd',me0.side,[[0,'방장 팀'],[1,'상대 팀']])}</div>`:'')+`<div class="fld"><b>내 자리</b>${seg('nrl',me0.rl,RLN)}${NOTE?`<p class="warn" style="margin:4px 0 0">${NOTE}</p>`:''}</div>`+
      (H?`<div class="fld"><b>우리 팀 고르기</b>${sel('nta',L.ta)}</div>`:'')+(pk===N.my?`<div class="fld"><b>${H?(co?'컴퓨터 팀':'상대 팀')+' 고르기':'우리 팀 고르기'}</b>${sel('ntb',L.tb)}</div>`:'')+
-     (H?(co?`<div class="fld"><b>컴퓨터 실력</b>${seg('ndf',L.df,DF)}</div>`:'')+`<div class="fld"><b>경기 길이</b>${seg('nlen',L.len,[[5,'짧게 5점'],[11,'보통 11점'],[15,'정식 15점']])}</div>${old?'<p class="warn">친구 폰이 예전 버전이에요. 친구도 게임을 새로 열어 주세요.</p>':''}<div class="go"><button class="pri" id="nstart" style="min-height:56px;font-size:18px"${wait?' disabled':''}>경기 시작 (${L.seats.length}명)</button></div>`:`<p class="mut">방장이 경기 시작을 누르면 바로 시작돼요.</p>`)+`<button data-nx="1" style="margin-top:10px">연결 끊기</button>`}
+     (H?(co?`<div class="fld"><b>컴퓨터 실력</b>${seg('ndf',L.df,DF)}</div>`:'')+`<div class="fld"><b>경기 길이</b>${seg('nlen',L.len,[[5,'짧게 5점'],[11,'보통 11점'],[15,'정식 15점']])}</div>${old?'<p class="warn">친구 폰이 예전 버전이에요. 친구도 게임을 새로 열어 주세요.</p>':''}<div class="go"><button class="pri" id="nstart" style="min-height:56px;font-size:18px"${wait?' disabled':''}>${N.peers.length?`경기 시작 (${L.seats.length}명)`:'친구를 기다리는 중'}</button></div>`:`<p class="mut">방장이 경기 시작을 누르면 바로 시작돼요.</p>`)+`<button data-nx="1" style="margin-top:10px">연결 끊기</button>`}
   const d=HTM(p,h);
+  on(d,'[data-nm]',()=>{audio();sfx('good');netRoom()});on(d,'[data-nold]',()=>{sfx('tick');N.old=1;redo()});
+  const ni=d.querySelector('#nno');if(ni){const go=()=>{const v=ni.value.replace(/\D/g,'');if(v.length!==4){N.msg='방 번호 네 자리를 넣어 주세요';redo();return}audio();sfx('good');ni.blur();netEnter(v)};ni.oninput=()=>{N.no=ni.value.replace(/\D/g,'').slice(0,4);if(ni.value!==N.no)ni.value=N.no};ni.onkeydown=e=>{if(e.key==='Enter')go()};d.querySelector('#nin').onclick=go}
   on(d,'[data-nr]',q=>{audio();sfx('good');if(q.nr==='host')netHost(+q.n);else{N.role='guest';N.in2='';N.msg='';redo()}});
   on(d,'[data-nh]',q=>{sfx('tick');if(q.nh==='new')netHost(Math.max(1,N.pend.length));else if(q.nh==='one')netHost(1);else{N.pend.forEach(nKill);N.pend=[];N.add=false;redo()}});
   on(d,'[data-nx]',()=>{sfx('tick');netClose();redo()});
