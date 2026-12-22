@@ -2246,23 +2246,24 @@ function netRoom(no,tok,k=0){const N=NET;nInit();if(N.sig)N.sig.end();if(!no){N.
     if(t==='taken'&&!no&&k<6){netRoom('','',k+1);return}
     if(t==='lost'||t==='taken'||t==='fail'&&no){setTimeout(()=>{if(h===N.sig&&N.role==='host')netRoom(id,T)},t==='lost'?600:3000);return}
     if(t==='fail'){N.sig=null;N.role='';N.L=null;N.old=1;N.msg='방 번호를 못 받았어요. 인터넷이 되는지 보고 다시 눌러 주세요. 계속 안 되면 아래 코드 방식으로 해 주세요';nRedo();return}
-    if(t==='CANDIDATE'&&m.payload&&m.payload.k==='join')netKnock(h,String(m.src),m.payload);
-    if(t==='ANSWER'&&m.payload&&m.payload.c){const q=N.pend.find(q=>q.src===m.src);if(q)try{q.pc.setRemoteDescription(NDEC(m.payload.c)).catch(()=>{})}catch(e){}}})}
-async function netKnock(h,src,m){const N=NET,no=t=>h.send('OFFER',src,{no:t});if((+m.v||0)<NV)return no('게임이 예전 버전이에요. 새로 열어 주세요');if(MODE==='match')return no('지금 경기 중이에요. 끝나면 다시 들어와 주세요');
-  N.pend.filter(q=>q.src===src).forEach(q=>{nKill(q);N.pend=N.pend.filter(x=>x!==q)});const id=[1,2,3].find(i=>!N.peers.some(q=>q.id===i)&&!N.pend.some(q=>q.id===i));if(!id)return no('방이 꽉 찼어요 (4명)');
-  const q=netPeer(id);q.src=src;N.pend.push(q);q.ch(q.pc.createDataChannel('r'));q.ch(q.pc.createDataChannel('u',{ordered:false,maxRetransmits:0}));
-  try{await q.pc.setLocalDescription(await q.pc.createOffer());await netGather(q.pc);h.send('OFFER',src,{c:NENC(q.pc.localDescription)})}catch(e){}
-  setTimeout(()=>{if(!q.on){nKill(q);N.pend=N.pend.filter(x=>x!==q)}},20000)}
+    if(t==='OFFER'&&m.payload&&m.payload.sdp)netKnock(h,String(m.src),m.payload)})}
+async function netKnock(h,src,m){const N=NET;N.pend.filter(q=>q.src===src).forEach(q=>{nKill(q);N.pend=N.pend.filter(x=>x!==q)});
+  const id=[1,2,3].find(i=>!N.peers.some(q=>q.id===i)&&!N.pend.some(q=>q.id===i)),no=MODE==='match'?'지금 경기 중이에요. 끝나면 다시 들어와 주세요':id?'':'방이 꽉 찼어요 (4명)',q=netPeer(id||9);q.src=src;q.no=no;if(!no)N.pend.push(q);
+  try{await q.pc.setRemoteDescription({type:'offer',sdp:String(m.sdp.sdp)});await q.pc.setLocalDescription(await q.pc.createAnswer());await netGather(q.pc);h.send('ANSWER',src,nPay('answer',q.pc.localDescription.sdp,m.connectionId))}catch(e){}
+  setTimeout(()=>{if(!q.on||no){nKill(q);N.pend=N.pend.filter(x=>x!==q)}},20000)}
+/* 중계 서버는 PeerJS가 쓰는 모양의 신호만 전해 준다 */
+const nPay=(type,sdp,c)=>type==='offer'?{sdp:{type,sdp},type:'data',connectionId:c,label:c,reliable:true,serialization:'json',browser:'safari'}:{sdp:{type,sdp},type:'data',connectionId:c,browser:'safari'};
 /* 친구: 번호로 들어간다 */
-function netEnter(no){const N=NET;nKill(N.host);N.host=null;if(N.sig)N.sig.end();N.role='guest';N.ent=true;N.no=no;N.msg='방 찾는 중…';nRedo();
-  const stop=t=>{if(h!==N.sig)return;h.end();N.sig=null;nKill(N.host);N.host=null;N.role='';N.ent=false;N.msg=t;nRedo()},
-  h=N.sig=nSig(NPRE+'f-'+nRnd()+nRnd(),nRnd(),async(t,m)=>{if(h!==N.sig)return;
-    if(t==='open'){h.send('CANDIDATE',NPRE+no,{k:'join',v:NV});return}
-    if(t==='fail'||t==='lost'){if(!N.host)stop('방 번호 서버에 못 붙었어요. 인터넷이 되는지 보고 다시 눌러 주세요');return}
-    if(t==='EXPIRE'){if(!N.host)stop('방을 못 찾았어요. 번호를 다시 확인해 주세요');return}
-    if(t==='OFFER'&&m.src===NPRE+no&&m.payload){if(m.payload.no){stop(String(m.payload.no).slice(0,60));return}if(N.host)return;const q=N.host=netPeer(0);N.msg='들어가는 중…';nRedo();
-      try{await q.pc.setRemoteDescription(NDEC(m.payload.c));await q.pc.setLocalDescription(await q.pc.createAnswer());await netGather(q.pc);if(h===N.sig)h.send('ANSWER',NPRE+no,{c:NENC(q.pc.localDescription)})}catch(e){stop('들어가지 못했어요. 다시 눌러 주세요')}}});
-  setTimeout(()=>{if(h===N.sig&&!nOn())stop(N.host?'폰끼리 이어지지 않았어요. 같은 핫스팟인지 확인하고 다시 눌러 주세요':'방을 못 찾았어요. 번호를 다시 확인해 주세요')},20000)}
+function netEnter(no){const N=NET;nKill(N.host);N.host=null;if(N.sig)N.sig.end();N.role='guest';N.ent=true;N.no=no;N.msg='방 찾는 중…';nRedo();let tries=0,h=null,over=false;
+  const q=N.host=netPeer(0),c='dc_'+nRnd();q.ch(q.pc.createDataChannel('r'));q.ch(q.pc.createDataChannel('u',{ordered:false,maxRetransmits:0}));
+  const mine=()=>!over&&N.host===q&&N.ent,stop=t=>{if(!mine())return;over=true;if(h)h.end();N.sig=null;nKill(q);N.host=null;N.role='';N.ent=false;N.msg=t;nRedo()};q.stop=stop;
+  const offer=(async()=>{await q.pc.setLocalDescription(await q.pc.createOffer());await netGather(q.pc);return q.pc.localDescription.sdp})();
+  const go=()=>{h=N.sig=nSig(NPRE+'f-'+nRnd()+nRnd(),nRnd(),async(t,m)=>{if(!mine())return;
+    if(t==='open'){try{const s=await offer;if(mine())h.send('OFFER',NPRE+no,nPay('offer',s,c))}catch(e){stop('들어가지 못했어요. 다시 눌러 주세요')}return}
+    if(t==='EXPIRE'){if(!q.ans)stop('방을 못 찾았어요. 번호를 다시 확인해 주세요');return}
+    if(t==='ANSWER'&&m.src===NPRE+no&&m.payload&&m.payload.sdp&&!q.ans){q.ans=1;N.msg='들어가는 중…';nRedo();try{await q.pc.setRemoteDescription({type:'answer',sdp:String(m.payload.sdp.sdp)})}catch(e){stop('들어가지 못했어요. 다시 눌러 주세요')}return}
+    if((t==='fail'||t==='lost'||t==='taken')&&!q.ans){if(++tries<3){setTimeout(()=>{if(mine())go()},700);return}stop('방 번호 서버에 못 붙었어요. 잠시 뒤 다시 누르거나, 아래 코드 방식으로 해 주세요');N.old=1;nRedo()}})};go();
+  setTimeout(()=>{stop(q.ans?'폰끼리 이어지지 않았어요. 두 폰이 같은 핫스팟이나 와이파이인지 확인하고 다시 눌러 주세요':'방을 못 찾았어요. 번호를 다시 확인해 주세요')},25000)}
 async function netHost(n){const N=NET;N.pend.forEach(nKill);N.pend=[];nInit();
   const L=N.pend=[1,2,3].filter(i=>!N.peers.some(q=>q.id===i)).slice(0,n).map(netPeer);if(!L.length)return;N.add=true;N.in2='';N.msg='코드 만드는 중…';nRedo();
   try{await Promise.all(L.map(async q=>{q.ch(q.pc.createDataChannel('r'));q.ch(q.pc.createDataChannel('u',{ordered:false,maxRetransmits:0}));await q.pc.setLocalDescription(await q.pc.createOffer());await netGather(q.pc);q.code='J'+q.id+'.'+NENC(q.pc.localDescription)}));if(L!==N.pend)return;N.msg='① 코드를 복사해서 카톡으로 보내요'}catch(e){N.msg='코드를 못 만들었어요'}nRedo()}
@@ -2279,7 +2280,7 @@ function netCopy(v){const t=$('nc1');if(!t)return;if(v)t.value=v;if(!t.value)ret
   if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>m(Y),()=>m(ok?Y:X));else m(ok?Y:X)}
 function netClose(){const N=NET;nCast({k:'bye'});N.tx({k:'bye'});const all=[...N.peers,...N.pend,N.host];N.peers=[];N.pend=[];N.offs=N.host=null;N.role='';N.add=N.ent=false;N.old=0;nNo();N.L=null;N.my=0;N.in2=N.msg='';N.guest=false;N.frs=[];N.q=N.cl=null;PS.forEach(p=>p.hu=null);setTimeout(()=>all.forEach(nKill),150)}
 /* 이어졌다 */
-function netJoin(q){const N=NET;sfx('good');if(N.role==='guest'){N.msg='';N.ent=false;if(N.sig){N.sig.end();N.sig=null}q.tx({k:'hi',v:NV});nRedo();return}
+function netJoin(q){const N=NET;if(q.no){q.on=false;q.tx({k:'full',m:q.no});setTimeout(()=>nKill(q),1500);return}sfx('good');if(N.role==='guest'){N.msg='';N.ent=false;if(N.sig){N.sig.end();N.sig=null}q.tx({k:'hi',v:NV});nRedo();return}
   N.pend=N.pend.filter(x=>x!==q);q.seen=performance.now();N.peers.push(q);N.peers.sort((a,b)=>a.id-b.id);if(!N.pend.length){N.add=false;N.in2=N.msg=''}const n=s=>N.L.seats.filter(x=>x.side===s).length,side=N.L.co||n(0)<=n(1)?0:1;N.L.seats.push({id:q.id,side,rl:nFree(side)});netLob()}
 function netLost(q){const N=NET;if(!q.on)return;nKill(q);
   if(N.role==='guest'){if(q!==N.host)return;N.host=null;N.L=null;N.role='';if(MODE==='match'&&N.guest){home();open2('net')}N.msg='연결이 끊겼어요. 다시 들어와 주세요';nRedo();return}
@@ -2297,7 +2298,7 @@ function netMode(co){const L=NET.L;L.co=co;const old=L.seats;L.seats=[];old.forE
 /* 방장: 친구 선수로 잠깐 바꿔서 친구가 보낸 동작을 한다 (그 선수 팀 좌표) */
 function netAs(q,f){const p=q.p,m0=me,po=poss,fl=p.tm===1;me=p;pl=p;if(fl){poss=1-poss;flip()}NET.q=q;try{f()}catch(e){}finally{NET.q=null;if(fl){flip();poss=po}me=m0;pl=me}}
 function netC(p,s){NET.q=p.hu||null;try{return contact(p,s)}finally{NET.q=null}}
-function netMsg(m,q){const N=NET;q.seen=performance.now();if(q.zz){q.zz=0;if(q.p&&!q.p.hu&&MODE==='match'&&N.role==='host'){q.p.hu=q;say(nGa(q.id)+' 돌아왔어요',1.6)}}
+function netMsg(m,q){const N=NET;if(m.k==='full'){if(N.role==='guest'&&q===N.host){nKill(q);N.host=null;N.role='';N.ent=false;N.L=null;N.msg=String(m.m||'').slice(0,60);nRedo()}return}if(q.no)return;q.seen=performance.now();if(q.zz){q.zz=0;if(q.p&&!q.p.hu&&MODE==='match'&&N.role==='host'){q.p.hu=q;say(nGa(q.id)+' 돌아왔어요',1.6)}}
   if(m.k==='ping'){q.tx({k:'pong',t:m.t});return}
   if(m.k==='pong'){q.rtt=Math.round(performance.now()-m.t);const e=$('nrtt');if(e&&N.role==='guest')e.textContent='왕복 '+q.rtt+'ms';return}
   if(m.k==='bye'){netLost(q);return}
