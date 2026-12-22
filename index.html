@@ -141,6 +141,14 @@ h3.sub{margin:14px 0 6px;font:400 20px "Black Han Sans",sans-serif}
 <div id="panel" hidden><div id="bar"><button id="back">뒤로</button><h2 id="ptt"></h2></div><div id="pb"></div></div>
 <div id="ps" class="ov" hidden></div><div id="rz" class="ov" hidden></div>
 <div id="err">3D 화면을 준비하고 있어요</div>
+<script>
+/* 켜지다 멈추면: 한 번은 저절로 다시 열고, 또 멈추면 이유와 다시 열기 버튼을 보여 준다 */
+{let done=false;const K='jokgu_boot',get=()=>{try{return sessionStorage.getItem(K)}catch(e){return'1'}},put=v=>{try{v?sessionStorage.setItem(K,v):sessionStorage.removeItem(K)}catch(e){}};
+window.bootOk=()=>{done=true;put('')};
+const again=()=>{try{location.replace(location.pathname+'?r='+Date.now())}catch(e){location.reload()}};
+const fail=t=>{if(done)return;done=true;if(!get()){put('1');again();return}put('');const e=document.getElementById('err'),d=document.createElement('div'),p=document.createElement('p'),q=document.createElement('p'),b=document.createElement('button');p.textContent='게임을 켜다가 멈췄어요. 다른 탭과 앱을 닫고 다시 열어 주세요.';q.textContent='이유: '+t;q.style.cssText='font-size:13px;overflow-wrap:anywhere';b.textContent='다시 열기';b.style.cssText='min-height:54px;padding:0 28px;font-size:18px';b.onclick=again;d.append(p,q,b);e.replaceChildren(d);e.hidden=false;e.style.zIndex=90};
+addEventListener('error',e=>{if(e.message)fail(e.message+' ('+(e.lineno||0)+':'+(e.colno||0)+')')})}
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -2407,7 +2415,7 @@ el.onpointerup=el.onpointercancel=e=>{if(!d||d.id!==e.pointerId)return;const x=e
 addEventListener('keydown',e=>{if(!MAPV)return;if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);else if(e.key==='Escape')close()})}
 load();window.addEventListener('pagehide',save);
 for(const p of PS)p.look=p.look||rl();
-home();requestAnimationFrame(loop);
+home();requestAnimationFrame(loop);window.bootOk&&bootOk();
 /* 코인 그림은 첫 화면에서 쉬는 동안 하나씩 미리 만든다 */
 {const t=document.createElement('canvas'),L=Object.keys(SK);t.width=t.height=8;let i=0;const f=()=>{if(i<L.length&&!off){if(MODE==='home')coin(t,L[i++]);setTimeout(f,160)}};setTimeout(f,900)}
 }
