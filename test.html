@@ -1,48 +1,7 @@
-<!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>족구 같이하기 연결 시험</title>
-<style>
-:root{--ink:#14261c;--paper:#fffdf4;--fire:#ff6a1a;--blue:#1f5fd6;--green:#2a9d4a}
-*{box-sizing:border-box}body{margin:0;background:#8fd0ee;color:var(--ink);font:500 16px/1.5 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
-main{max-width:520px;margin:auto;padding:16px}h1{font-size:26px;margin:4px 0 12px}
-.card{background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:14px;margin-bottom:12px}.card h2{font-size:19px;margin:0 0 6px}
-button{font:700 16px/1.2 inherit;font-family:inherit;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:12px;min-height:50px;padding:0 14px;box-shadow:0 3px 0 var(--ink);width:100%;margin-top:8px}
-button.pri{background:var(--fire);color:#fff}button.blu{background:var(--blue);color:#fff}
-textarea{width:100%;height:90px;border:3px solid var(--ink);border-radius:10px;padding:8px;font:13px/1.35 ui-monospace,monospace;background:#fff;color:var(--ink)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.st{font-weight:700}.ok{color:var(--green)}.bad{color:#c2410c}.mut{color:#56655b;font-size:14px}
-#court{width:100%;aspect-ratio:1/1.3;background:#3b8f55;border:3px solid var(--ink);border-radius:14px;position:relative;touch-action:none;overflow:hidden}
-#court::after{content:"";position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;background:repeating-linear-gradient(90deg,#fff 0 6px,#14261c 6px 10px)}
-.dot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff}
-#ball{width:26px;height:26px;margin:-13px 0 0 -13px;background:#ffd43a;border:3px solid var(--ink);border-radius:50%;position:absolute}[hidden]{display:none!important}
-</style></head><body><main>
-<h1>족구 같이하기 · 연결 시험</h1>
-<div class="card"><p style="margin:0">두 휴대폰을 <b>같은 핫스팟이나 와이파이</b>에 붙이고 둘 다 이 페이지를 열어요. 한 명은 방장, 한 명은 손님.</p><p class="mut" style="margin:6px 0 0">코드는 카톡으로 복사해서 보내면 돼요.</p></div>
-<div class="card" id="pick"><h2>누구예요?</h2><div class="row"><button class="pri" id="bHost">방장</button><button class="blu" id="bGuest">손님</button></div></div>
-<div class="card" id="host" hidden><h2>방장</h2><p class="mut" style="margin:0">① 내 코드를 복사해서 손님에게 보내요</p><textarea id="hOffer" readonly placeholder="코드 만드는 중…"></textarea><button id="hCopy">내 코드 복사</button>
- <p class="mut" style="margin:10px 0 0">② 손님 답장 코드를 붙여넣어요</p><textarea id="hAns"></textarea><button class="pri" id="hGo">연결하기</button></div>
-<div class="card" id="guest" hidden><h2>손님</h2><p class="mut" style="margin:0">① 방장 코드를 붙여넣어요</p><textarea id="gOffer"></textarea><button class="blu" id="gGo">답장 코드 만들기</button>
- <p class="mut" style="margin:10px 0 0">② 답장 코드를 복사해서 방장에게 보내요</p><textarea id="gAns" readonly></textarea><button id="gCopy">답장 코드 복사</button></div>
-<div class="card"><h2>상태</h2><div class="st" id="st">방장이나 손님을 고르세요</div><div class="mut" id="det"></div></div>
-<div class="card" id="play" hidden><h2>연결됐어요!</h2><p class="mut" style="margin:0 0 8px">코트를 눌러 선수를 옮기고, 공을 눌러 차 보세요. 상대 화면에도 똑같이 보이면 성공.</p>
- <div id="court"><div class="dot" id="pA" style="background:#2f6bff">나</div><div class="dot" id="pB" style="background:#d8453a">상대</div><div id="ball"></div></div><p class="st" id="ping" style="margin:8px 0 0"></p></div>
-</main><script>
-(()=>{const $=i=>document.getElementById(i);let pc,dc,role='',me={x:.5,y:.8},op={x:.5,y:.2},ball={x:.5,y:.5,vx:0,vy:0};
-const st=(t,c)=>{$('st').textContent=t;$('st').className='st '+(c||'')},det=t=>$('det').textContent=t;
-if(!window.RTCPeerConnection){st('이 브라우저는 직접 연결을 못 해요. Safari나 크롬으로 열어 보세요','bad');$('pick').hidden=true;return}
-const enc=d=>btoa(unescape(encodeURIComponent(JSON.stringify({t:d.type,s:d.sdp})))),dec=s=>{const o=JSON.parse(decodeURIComponent(escape(atob(s.trim().replace(/\s/g,'')))));return{type:o.t,sdp:o.s}};
-function mk(){pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});pc.onconnectionstatechange=()=>{det('연결 상태: '+pc.connectionState);if(pc.connectionState==='failed')st('연결 실패. 같은 핫스팟인지 확인하고 처음부터 다시','bad')};pc.ondatachannel=e=>use(e.channel)}
-const gathered=()=>new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const t=setTimeout(r,4000);pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);r()}}});
-function copy(id){const t=$(id);t.select();t.setSelectionRange(0,99999);let ok=false;try{ok=document.execCommand('copy')}catch(e){}if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>st('복사했어요. 상대에게 보내세요','ok'),()=>st(ok?'복사했어요':'글자를 길게 눌러 직접 복사하세요'));else st(ok?'복사했어요':'글자를 길게 눌러 직접 복사하세요')}
-$('bHost').onclick=async()=>{role='host';$('pick').hidden=true;$('host').hidden=false;mk();use(pc.createDataChannel('g',{ordered:false,maxRetransmits:0}));try{await pc.setLocalDescription(await pc.createOffer());await gathered();$('hOffer').value=enc(pc.localDescription);st('코드를 만들었어요. 복사해서 보내세요')}catch(e){st('코드를 못 만들었어요: '+e.message,'bad')}};
-$('bGuest').onclick=()=>{role='guest';$('pick').hidden=true;$('guest').hidden=false;mk()};
-$('hCopy').onclick=()=>copy('hOffer');$('gCopy').onclick=()=>copy('gAns');
-$('gGo').onclick=async()=>{try{await pc.setRemoteDescription(dec($('gOffer').value));await pc.setLocalDescription(await pc.createAnswer());await gathered();$('gAns').value=enc(pc.localDescription);st('답장 코드를 만들었어요. 복사해서 보내세요')}catch(e){st('코드가 잘못됐어요. 통째로 다시 붙여넣어 보세요','bad')}};
-$('hGo').onclick=async()=>{try{await pc.setRemoteDescription(dec($('hAns').value));st('연결하는 중…')}catch(e){st('답장 코드가 잘못됐어요. 통째로 다시 붙여넣어 보세요','bad')}};
-const send=o=>{if(dc&&dc.readyState==='open')try{dc.send(JSON.stringify(o))}catch(e){}};
-function use(ch){dc=ch;ch.onopen=()=>{st('연결됐어요!','ok');$('play').hidden=false;$('host').hidden=$('guest').hidden=true;setInterval(()=>send({k:'ping',t:performance.now()}),1000)};ch.onclose=()=>st('연결이 끊겼어요','bad');
- ch.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.k==='ping')send({k:'pong',t:m.t});else if(m.k==='pong'){const r=Math.round(performance.now()-m.t);$('ping').textContent='왕복 '+r+'ms · '+(r<60?'아주 좋아요':r<150?'게임 가능':'조금 느려요')}
-  else if(m.k==='me'){op.x=1-m.x;op.y=1-m.y}else if(m.k==='ball'&&role==='guest'){ball.x=1-m.x;ball.y=1-m.y;ball.vx=-m.vx;ball.vy=-m.vy}else if(m.k==='kick'&&role==='host'){ball.vx=-m.vx;ball.vy=-m.vy}}}
-const C=$('court');C.onpointerdown=e=>{const r=C.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(Math.hypot(x-ball.x,(y-ball.y)*1.3)<.09){const v={vx:(.5-ball.x)*.6+(Math.random()-.5)*.3,vy:-.9};if(role==='host'){ball.vx=v.vx;ball.vy=v.vy}else send({k:'kick',...v});return}me.x=Math.min(.95,Math.max(.05,x));me.y=Math.min(.95,Math.max(.52,y));send({k:'me',x:me.x,y:me.y})};
-let t0=performance.now(),acc=0;function loop(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;if(role==='host'){ball.vx*=.985;ball.vy*=.985;if(ball.x<.04||ball.x>.96){ball.vx*=-1;ball.x=Math.min(.96,Math.max(.04,ball.x))}if(ball.y<.04||ball.y>.96){ball.vy*=-1;ball.y=Math.min(.96,Math.max(.04,ball.y))}acc+=dt;if(acc>.05){acc=0;send({k:'ball',x:ball.x,y:ball.y,vx:ball.vx,vy:ball.vy})}}
- const P=(el,p)=>{el.style.left=p.x*100+'%';el.style.top=p.y*100+'%'};P($('pA'),me);P($('pB'),op);P($('ball'),ball);requestAnimationFrame(loop)}requestAnimationFrame(loop)})();
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>족구 방 번호 연결 시험</title><style>body{font:16px/1.6 sans-serif;padding:16px;overflow-wrap:anywhere}</style></head><body><h1 style="font-size:20px">방 번호 연결 시험</h1><pre id="o" style="white-space:pre-wrap"></pre><script>
+const T0=performance.now(),log=t=>{document.getElementById('o').textContent+=((performance.now()-T0)/1000).toFixed(1)+'초 '+t+'\n'},rnd=()=>Math.random().toString(36).slice(2,12);
+const S='wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.4',no=String(1000+Math.floor(Math.random()*9000)),H='jokgu-jk29-'+no;
+function sig(name,id,f){const w=new WebSocket(S+'&id='+id+'&token='+rnd());w.onopen=()=>log(name+' 열림');w.onmessage=e=>{log(name+' 받음 '+String(e.data).slice(0,90));f(w,JSON.parse(e.data))};w.onerror=()=>log(name+' 오류');w.onclose=e=>log(name+' 닫힘 '+e.code+' '+e.reason);return w}
+sig('방장',H,(w,m)=>{if(m.type==='OPEN')for(let i=0;i<3;i++)setTimeout(()=>sig('친구'+i,'jokgu-jk29-f-'+rnd()+rnd(),(v,q)=>{if(q.type==='OPEN')v.send(JSON.stringify({type:'CANDIDATE',dst:H,payload:{k:'join',v:3}}))}),i*1500);if(m.type==='CANDIDATE')w.send(JSON.stringify({type:'OFFER',dst:m.src,payload:{c:'x'.repeat(3000)}}))});
+for(const[n,u]of[['emqx','wss://broker.emqx.io:8084/mqtt'],['hivemq','wss://broker.hivemq.com:8884/mqtt'],['mosquitto','wss://test.mosquitto.org:8081/mqtt']]){const w=new WebSocket(u,'mqtt');w.onopen=()=>{log(n+' 열림');w.close()};w.onerror=()=>log(n+' 오류')}
 </script></body></html>
