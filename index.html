@@ -2244,8 +2244,8 @@ const vnBgA=(bg,ev)=>'bg_'+(bg==='lot'&&ev?'lote':bg);
 /* 장면에 나올 그림을 미리 받아 둔다 */
 function vnPre(steps,bg0){const S=new Set();let bg=bg0||'street';const walk=a=>a.forEach(s=>{if(s.bg){bg=s.bg;S.add(vnBgA(bg,s.ev))}(s.cast||[]).concat(s.who||[],s.walk?'me':[]).forEach(id=>{const A=vnAid(id,bg);if(ARTM[A])ARTM[A][5].forEach(f=>S.add(A+'_'+f))});if(s.ch)s.ch.forEach(c=>{if(c[2]){const A=vnMeA(bg);ARTM[A][5].forEach(f=>S.add(A+'_'+f))}walk(c[1]||[])});if(s.y){walk(s.y);walk(s.n)}});walk(steps);[...S].forEach(art)}
 /* 표정 → 그림. 없는 표정은 가까운 것으로 */
-const FMD={calm:'c',smile:'s',joy:'s',angry:'a',shout:'a',shock:'k',sad:'w',smirk:'c',think:'w'},FSUB={a:'s',k:'s',w:'c',s:'c',c:'c'};
-function vnFr(A,md,talk,blink,listen){const F=ARTM[A][5];let f=FMD[md]||'c';if(listen&&f==='k'&&!F.includes('k'))f='c';for(let n=0;n<3&&!F.includes(f);n++)f=FSUB[f];if(talk&&f==='c'&&F.includes('co'))return'co';if(talk&&f==='s'&&F.includes('sm'))return'sm';if(blink&&f==='c'&&F.includes('cb'))return'cb';return f}
+const FMD={calm:'c',smile:'s',joy:'s',angry:'a',shout:'a',shock:'k',sad:'w',smirk:'c',think:'c'},FSUB={a:'s',k:'s',w:'c',s:'c',c:'c'};
+function vnFr(A,md,talk,blink,listen){const F=ARTM[A][5];let f=A==='ssubi'&&md==='think'?'w':FMD[md]||'c';if(listen&&f==='k'&&!F.includes('k'))f='c';for(let n=0;n<3&&!F.includes(f);n++)f=FSUB[f];if(talk&&f==='c'&&F.includes('co'))return'co';if(talk&&f==='s'&&F.includes('sm'))return'sm';if(blink&&f==='c'&&F.includes('cb'))return'cb';return f}
 let ATM=null;
 /* 얼굴 가운데 x, 머리 끝 y, 머리 높이 H로 그린다. 그림이 없으면 false */
 function vnArt(g,A,f,x,y,H,o){const m=ARTM[A];if(!m)return false;let i=art(A+'_'+f);if(!i&&i!==false)i=art(A+'_c');if(i===false)return false;if(!i)return true;
