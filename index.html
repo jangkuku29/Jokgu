@@ -1240,7 +1240,7 @@ addEventListener('resize',size);size();
 var VN={dirt:'흙 운동장',grass:'인조잔디 구장',urethane:'우레탄 코트',indoor:'실내체육관'},VLIST=['dirt','grass','urethane','indoor'];
 let charge=null,tap=null,ptr=null;const keys={};
 /* 받기 게이지는 짧다. 끝까지 차면 되돌아와서 다시 맞출 수 있다 */
-const gv=()=>{if(!charge)return 0;const u=(performance.now()-charge.t)/1000;if(!charge.rc||isServe())return Math.min(1,u/(P.gt*SK6('fg','foc')));const k=u/(P.gd*SK6('fd','foc'))%2;return k>1?2-k:k};
+const gv=()=>{if(!charge)return 0;const u=charge.u||0,F=charge.f||(charge.f=[P.gt*SK6('fg','foc'),P.gd*SK6('fd','foc')]);if(!charge.rc||isServe())return Math.min(1,u/F[0]);const k=u/F[1]%2;return k>1?2-k:k};
 const busy=()=>MODE==='home'||paused;
 const C=$('c');C.onpointerdown=e=>{if(busy())return;try{C.setPointerCapture(e.pointerId)}catch(_){}manual=true;drag={id:e.pointerId,x:e.clientX,y:e.clientY};tap={x:e.clientX,y:e.clientY,t:performance.now()};me.tx=me.x;me.tz=me.z};
 C.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10)tap=null;const k=17/Math.min(innerWidth,560);me.tx=cl(me.tx+(e.clientX-drag.x)*k*(1+zo*.5),-AX+.6,AX-.6);me.tz=cl(me.tz+(e.clientY-drag.y)*k*1.3*(1+zo*.5),.6,AZ-.7);drag.x=e.clientX;drag.y=e.clientY};
@@ -2401,6 +2401,7 @@ function advance(dt){
 function frame(dt,now){
   const go=MODE!=='home';
   if(go&&!paused){const kx=(keys.ArrowRight||0)-(keys.ArrowLeft||0),kz=(keys.ArrowDown||0)-(keys.ArrowUp||0);manual=!!(drag||kx||kz);if(kx||kz){me.tx=cl(me.x+kx*1.2,-AX+.6,AX-.6);me.tz=cl(me.z+kz*1.2,.6,AZ-.7)}}
+  if(charge&&!(go&&paused))charge.u=(charge.u||0)+Math.min(dt,.034);
   advance(dt);NET.f&&NET.f();if($('panel').hidden||$('panel').clientHeight<innerHeight)draw(now,paused&&go?0:dt);
   if(MODE==='home')return;
   if(!paused){if(msgT>0){if((msgT-=dt)<=0)$('msg').textContent=''}if(msgT<=0&&MQ.length)say(MQ.shift(),1.3)}
