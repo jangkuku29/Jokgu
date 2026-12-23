@@ -1081,8 +1081,17 @@ function mergeParts(L,fit,ol,mk=0){let nv=0,ni=0;for(const[k]of L){nv+=PMP[k].p.
   const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(P,3));g.setAttribute('normal',new T3.BufferAttribute(N,3));if(C)g.setAttribute('color',new T3.BufferAttribute(C,3));
   g.setAttribute('skinIndex',new T3.BufferAttribute(SI,4));g.setAttribute('skinWeight',new T3.BufferAttribute(SW,4));g.setIndex(new T3.BufferAttribute(I,1));return g}
 const TRUNKP={jersey:1,tank:1,side:1,hole:1,stripe:1,collar:1,shorts:1,strim:1,numF:1,numB:1},LEGP={leg:1,kneepad:1,sock:1,sockst:1,boot:1},ARMP={sleeve:1,lsleeve:1,lcuff:1,delt:1,cuff:1,arm:1,hand:1,wrist:1};
+/* 그림에 있는 소품: 둥근 안경과 안전모. 유니폼 색도 그림에 맞춘다 */
+const KITX={'#6d7552':{t:'#8f8159',cc:'#6f6443'},'#3d4f7a':{t:'#3c4658',cc:'#2b3342'},'#8a6a4a':{cc:'#6d5138'},'#3a3a40':{cc:'#26262b'},'#ffb400':{t:'#f2bd3a',cc:'#5b3a26',sl:'#5b3a26'},'#1f3b8a':{t:'#38639c',cc:'#2b4d7c'},'#7a2a2a':{t:'#9c4436',cc:'#7c3328'},'#2a9d8f':{cc:'#1f776d'}};
+const mixH=(a,b,t)=>{const A=hexC(a),B=hexC(b);return'#'+A.map((v,i)=>Math.round(255*mix(v,B[i],t)).toString(16).padStart(2,'0')).join('')};
+{const add2=(n,L)=>{const p=[],N=[],I=[];for(const[geo,s,o,r]of L){const m=new T3.Matrix4().compose(new T3.Vector3(...o),new T3.Quaternion().setFromEuler(new T3.Euler(...(r||[0,0,0]))),new T3.Vector3(...s)),b=p.length/3;geo.applyMatrix4(m);const P=geo.attributes.position,Q=geo.attributes.normal;for(let i=0;i<P.count;i++){p.push(P.getX(i),P.getY(i),P.getZ(i));N.push(Q.getX(i),Q.getY(i),Q.getZ(i))}for(const i of geo.index.array)I.push(i+b);geo.dispose()}
+  const c=p.length/3,B=new Uint8Array(c*3);for(let i=0;i<c;i++){B[i*3]=2;B[i*3+1]=2}PMP[n]={ol:1,p:Int16Array.from(p,v=>Math.round(v*1e4)),N:Int8Array.from(N,v=>Math.round(v*127)),b:B,i:Uint16Array.from(I),uv:null,s:null,m:null,a:null}};
+ const bx=k=>{const q=PMP[k].p,a=[9,9,9],b=[-9,-9,-9];for(let i=0;i<q.length;i++){const v=q[i]/1e4;a[i%3]=Math.min(a[i%3],v);b[i%3]=Math.max(b[i%3],v)}return[a,b]},H=bx('shave'),G=bx('glass');
+ const zf=G[0][2]-.004,ex=.0834,ey=1.795;add2('specs',[...[-1,1].map(s=>[new T3.TorusGeometry(.056,.0052,6,22),[1,1,1],[s*ex,ey,zf+.006],[0,s*-.22,0]]),[new T3.CylinderGeometry(.005,.005,.05,6),[1,1,1],[0,ey+.012,zf-.002],[0,0,Math.PI/2]],...[-1,1].map(s=>[new T3.CylinderGeometry(.005,.005,.2,6),[1,1,1],[s*.168,ey+.01,zf+.115],[Math.PI/2,0,s*-.27]])]);
+ const rx=(H[1][0]-H[0][0])/2+.026,rz=(H[1][2]-H[0][2])/2+.03,cz=(H[1][2]+H[0][2])/2,y0=1.872,ry=H[1][1]-y0+.035;
+ add2('helm',[[new T3.SphereGeometry(1,22,9,0,Math.PI*2,0,Math.PI/2),[rx,ry,rz],[0,y0,cz]],[new T3.SphereGeometry(1,22,6),[rx*1.07,.013,rz*1.17],[0,y0,cz-.03]],[new T3.SphereGeometry(1,8,14),[.022,ry*1.05,rz*.98],[0,y0,cz]]])}
 function mkBody(q,root){
-  const G=new T3.Group();root.add(G);const L=q.look||{},SKc=L.skin||'#f0bd90',hr=L.hair||'#3a2616',AC2=L.acc||[],has=k=>AC2.includes(k),T=q.col,D=q.sh,ink=q.ink||'#ffffff',top=L.top||0,hs=L.hs||0,ey=L.eye||0,bd=L.beard||0;
+  const G=new T3.Group();root.add(G);const L=q.look||{},SKc=L.skin||'#f0bd90',hr=L.hair||'#3a2616',AC2=L.acc||[],has=k=>AC2.includes(k),KX=KITX[q.col]||{},T=KX.t||q.col,D=q.sh,ink=q.ink||'#ffffff',top=L.top||0,hs=L.hs||0,ey=L.eye||0,bd=L.beard||0;
   /* 체형: [골반, 허리, 가슴, 팔 굵기, 다리 굵기, 배 내밀기, 얼굴 살] */
   const BW=[[.86,.76,.83,.74,.78,0,-.07],[1,1,1,1,1,0,0],[1.02,.96,1.12,1.12,1.10,0,0],[1.22,1.38,1.17,1.24,1.26,.045,.14],[1.04,1.0,1.28,1.32,1.22,0,.035],[1.10,1.27,1.06,1.0,.94,.095,.08]][L.bw??1]||[1,1,1,1,1,0,0],MK=[-.45,0,.30,-.75,.68,-.65][L.bw??1]||0,RED='#e8402f',DK='#23262e',sock=L.boot?DK:[T,'#f4f4fa',DK][L.sock|0],lng=top===2||top===4;
   /* 체형: 몸통은 폭을, 팔다리는 굵기를 바꾼다 */
@@ -1099,18 +1108,18 @@ function mkBody(q,root){
   const fit=(k,x)=>{if((k==='shorts'||k==='strim')&&x[1]<1){const l=side0(x,ax(x,RJ.hr,RJ.kr,BW[4]),Math.min(.004,Math.abs(x[0])));return lerp(l,fit('jersey',x),ss((x[1]-.90)/.10))}if(TRUNKP[k]){const y=x[1],u=y<1.17?mix(BW[0],BW[1],ss((y-.98)/.17)):mix(BW[1],BW[2],ss((y-1.17)/.24)),e=y>1.42?mix(u,1,ss((y-1.42)/.1)):u;const by=(y-1.125)/.16,bl=x[2]<0?BW[5]*Math.exp(-by*by)*Math.min(1,-x[2]/.07):0;return[x[0]*e,y,x[2]*e-bl-(k==='numF'?Math.abs(e-1)*.05+bl*.12+(BW[5]?.007:0):0)]}
     if(LEGP[k])return x[1]>.5345?side0(x,ax(x,RJ.hr,RJ.kr,BW[4]),x[1]>.74?.014:0):ax(x,RJ.kr,RJ.ar,BW[4]);if(k==='delt'){const t=ss((Math.abs(x[0])-.13)/.09);return lerp(fit('jersey',x),ax(x,RJ.sr,RJ.hdr,BW[3]),t)}if(ARMP[k])return ax(x,RJ.sr,RJ.hdr,k==='hand'?mix(1,BW[3],.45):BW[3]);if(k==='band'&&hs!==3&&hs!==5){const m=hs===8?1.06:hs===1||hs===4||hs===7||hs===12||hs===14?1.09:1.06;x=[x[0]*m,x[1],x[2]*m]}if(k==='head'){const c=[0,1.742,-.200],q=sub(x,c),g=Math.exp(-(q[0]*q[0]+q[1]*q[1]*.7+q[2]*q[2]*.3)/.0021)*ss((x[1]-1.683)/.032);x=[x[0]+q[0]*g*(NS[0]-1),x[1]+q[1]*g*(NS[1]-1),x[2]+Math.min(0,q[2])*g*(NS[2]-1)]}if(PMP[k].b[0]===2)x=face(k,x);if(BW[6]&&k!=='neck')return[x[0]*(1+BW[6]*ss((1.84-x[1])/.13)),x[1],x[2]];return x};
   const B=[],F=[];/* B: 외곽선 있는 큰 조각, F: 표면에 얹는 조각 */
-  B.push([top===1?'tank':'jersey',T],['shorts',top===4?shd(D,-.15):D],[top===1?'delt':lng?'lsleeve':'sleeve',top===1?SKc:T],['arm',SKc],['hand',SKc],['leg',SKc],['sock',sock],['shoe',L.boot?'#2b2e34':L.shoe||'#fffdf4'],['sole',L.boot?'#111214':L.shoe==='#e5453a'?'#fffdf4':'#e0913f'],['neck',shd(SKc,-.06)]);
+  B.push([top===1?'tank':'jersey',T],['shorts',top===4?shd(D,-.15):D],[top===1?'delt':lng?'lsleeve':'sleeve',top===1?SKc:KX.sl||T],['arm',SKc],['hand',SKc],['leg',SKc],['sock',sock],['shoe',L.boot?'#2b2e34':L.shoe||'#fffdf4'],['sole',L.boot?'#111214':L.shoe==='#e5453a'?'#fffdf4':'#e0913f'],['neck',shd(SKc,-.06)]);
   if(L.boot)B.push(['boot','#2b2e34']);else F.push(['shoest',L.shoe==='#e5453a'?'#fffdf4':RED],['sockst',(L.sock|0)===1?T:ink]);
-  F.push(['collar',ink],['strim',ink]);if(top===1){B.push(['side',SKc]);F.push(['hole',ink])}else F.push([lng?'lcuff':'cuff',lng&&has('wrist')?RED:ink]);if(top===3)F.push(['stripe',shd(T,.62)]);if(has('knee'))F.push(['kneepad',DK]);if(has('wrist'))F.push(['wrist',RED]);
+  F.push(['collar',KX.cc||ink],['strim',ink]);if(top===1){B.push(['side',SKc]);F.push(['hole',ink])}else F.push([lng?'lcuff':'cuff',lng&&has('wrist')?RED:ink]);if(top===3)F.push(['stripe',shd(T,.62)]);if(has('knee'))F.push(['kneepad',DK]);if(has('wrist'))F.push(['wrist',RED]);
   /* 머리: 볼터치는 색으로 물들인다 */
   const ckc=hexC('#ff7a6a'),nz=hexC(shd(SKc,-.34));B.push(['head',SKc,x=>{if(x[2]>-.06)return null;/* 코 밑과 콧볼 옆 그늘 */const ny=x[1]-1.713,nx=Math.abs(x[0])-.036,nv=x[1]-1.728,ns=Math.max(Math.exp(-(x[0]*x[0]*.7+ny*ny*4)/.0008)*.62,Math.exp(-(nx*nx+nv*nv*.5)/.00012)*.5);if(ns>.13)return[ns,nz];const dx=Math.abs(x[0])-.118,dy=x[1]-1.735,e=Math.exp(-(dx*dx+dy*dy)/.0022)*(L.ck===0?0:.11);return[e,ckc]}]);
   /* 옆을 짧게 민 머리: 위로 갈수록 머리색이 진해진다 */
   const FD={3:0,5:1,10:1,11:1,13:1}[hs];if(FD!=null)F.push(['shave',FD?'#'+hexC(SKc).map((v,j)=>Math.round(255*mix(v,hexC(hr)[j],.66)).toString(16).padStart(2,'0')).join(''):shd(SKc,-.32),FD?x=>[1-ss((x[1]-1.752)/.13),hexC(SKc)]:null]);
-  if(hs===5)B.push(['mohawk',hr]);else if(hs!==3)B.push([PMP['hair'+hs]?'hair'+hs:'hair0',hr]);
-  if(has('band'))B.push(['band',RED]);F.push([['brow0','brow1','brow2','brow3','brow4'][L.brow|0]||'brow0',shd(hr,-.2)]);if(L.dl&&ey!==1)F.push(['crease',shd(SKc,-.34)]);if(L.fp)F.push([['freck','mole','scar','tape'][L.fp-1],L.fp===4?'#f4ead8':L.fp===2?'#4a2a1c':shd(SKc,L.fp===3?-.26:-.30)]);
+  if(hs===5)B.push(['mohawk',hr]);else if(hs!==3&&!has('helm'))B.push([PMP['hair'+hs]?'hair'+hs:'hair0',hr]);
+  if(has('band'))B.push(['band',L.bc||RED]);if(has('helm'))B.push(['helm','#f4b21e']);if(has('specs'))F.push(['specs','#1b1a1c']);F.push([['brow0','brow1','brow2','brow3','brow4'][L.brow|0]||'brow0',shd(hr,-.2)]);if(L.dl&&ey!==1)F.push(['crease',shd(SKc,-.34)]);if(L.fp)F.push([['freck','mole','scar','tape'][L.fp-1],L.fp===4?'#f4ead8':L.fp===2?'#4a2a1c':shd(SKc,L.fp===3?-.26:-.30)]);
   if(ey===1)F.push(['lidfull',shd(SKc,-.03)],['smileye',INK]);else{const big=ey===3;F.push(['eyew','#ffffff'],[big?'irisB':'iris',L.iris||(hr==='#c8a050'||hr==='#d8d8e0'?'#3a5a8a':'#4a2a18')],[big?'pupilB':'pupil','#0d0806'],['eyehi','#ffffff']);if(ey===2)F.push(['lidhalf',shd(SKc,-.04)],['lashhalf',INK]);else F.push(['lash',INK])}
   const mo=L.mouth||0,lc=hexC(SKc);if(mo!==1&&mo!==3)F.push(['lip','#'+lc.map((v,j)=>Math.round(255*v*[.94,.76,.73][j]).toString(16).padStart(2,'0')).join('')]);if(mo===1)F.push(['mouth1','#6a1e1e'],['teeth','#ffffff']);else F.push([['mouth0',0,'mouth2','mouth3'][mo]||'mouth0',mo===3?'#6a1e1e':'#8f4438']);
-  if(bd===1)F.push(['mous',hr]);if(bd===2)F.push(['chinb',hr]);if(bd===3)F.push(['sideb',hr]);if(has('glass'))F.push(['glass','#17181d']);
+  if(bd===1||bd===4)F.push(['mous',hr]);if(bd===2||bd===4)F.push(['chinb',hr]);else if(L.sb)F.push(['chinb',mixH(SKc,hr,L.sb)]);if(bd===3)F.push(['sideb',hr]);if(has('glass'))F.push(['glass','#17181d']);
   const bones=PMD.bones.map(n=>{const b=new T3.Bone();b.name=n;b.matrixAutoUpdate=false;G.add(b);return b}),sk=new T3.Skeleton(bones,bones.map(()=>new T3.Matrix4())),Id=new T3.Matrix4(),gs=[];
   const mk=(g,m)=>{const o=new T3.SkinnedMesh(g,m);o.frustumCulled=false;o.bind(sk,Id);G.add(o);gs.push(g);return o};
   mk(mergeParts(B.concat(F),fit,0,MK),skinMat);mk(mergeParts(B,fit,.011,MK),skinLine);
@@ -1975,6 +1984,25 @@ const CAST={park:{n:'박반장',c:'#d8382e',kit:WORK,look:{...AJ},lv:[2,2,1,1,1,
 /* 2부 인물: 팀 명단에 있는 선수를 그대로 데려온다 */
 {const fromT=(id,tid,nm,c)=>{const tm=tmById(tid),q=tm.pl.find(x=>x.nm===nm)||tm.pl[0];CAST[id]={n:nm,c:c||tm.col,kit:{col:tm.col,sh:tm.sh,ink:tm.ink},look:{...q.look},lv:q.lv,sk:q.sk,no:q.no}};
  fromT('hun','yuja','심훈진','#c98a00');fromT('yong','yuja','김용혁','#a87400');fromT('tak','sundae','탁봉성');fromT('jang','gogu','장형배');fromT('mawon','anyeo','장민원');fromT('ssog','ssog','남궁쏘');fromT('kang','ddal','강두봉')}
+/* 스토리 그림과 경기 속 선수를 같은 사람으로 보이게: 그림을 보고 맞춘 외모 */
+{const LK={choi:{skin:'#f2c9a0',hair:'#a2a2a6',hs:9,eye:0,es:0,mouth:2,beard:0,brow:0,ck:0},
+ boss:{skin:'#f2c9a0',hair:'#23231f',hs:9,eye:0,es:0,mouth:0,acc:['specs']},
+ hwang:{skin:'#d9a273',hair:'#2a2622',hs:3,eye:0,es:0,et:2,mouth:2,beard:1,sb:.4,brow:1,ck:0,acc:['band'],bc:'#ef7f2d'},
+ ssubi:{skin:'#f2c9a0',hair:'#5a3a22',hs:14,eye:3,mouth:0,brow:2,ck:1},
+ ryu:{skin:'#e8b88a',hair:'#3f221a',hs:2,eye:0,et:2,mouth:0,brow:1,ck:0},
+ nam:{skin:'#f7d7b5',hair:'#1a1a22',hs:1,eye:0,mouth:0},
+ hun:{skin:'#f2c9a0',hair:'#1a1a22',hs:4,eye:0,mouth:0,brow:1,top:0},
+ yong:{skin:'#f2c9a0',hair:'#222a44',hs:5,eye:0,mouth:0,brow:1},
+ tak:{skin:'#f2c9a0',hair:'#5a3a28',hs:9,eye:0,es:0,et:2,mouth:2,beard:1,brow:1,ck:0,top:0},
+ jang:{skin:'#f2c9a0',hair:'#222a44',hs:7,eye:0,es:0,mouth:0,beard:1,brow:0,ck:0,top:0},
+ mawon:{skin:'#f2c9a0',hair:'#a2a2a6',hs:15,eye:0,mouth:0,brow:2,top:0},
+ ssog:{skin:'#f2c9a0',hair:'#b08a35',hs:2,eye:0,et:2,mouth:2,beard:4,brow:1,ck:0,top:0,iris:'#3a4254'},
+ kang:{skin:'#f2c9a0',hair:'#1a1a22',hs:2,eye:0,et:2,mouth:1,beard:1,brow:1,ck:0,acc:['band'],bc:'#2b2b30'},
+ park:{skin:'#d9a273',hair:'#26231f',hs:13,eye:0,es:0,mouth:0,beard:1,sb:.22,brow:1,ck:0},
+ kim:{skin:'#d9a273',hair:'#1a1a22',hs:3,eye:0,es:0,mouth:0,beard:1,sb:.22,brow:1,ck:0,acc:['helm']}};
+ const put=(L,k)=>{if(L)Object.assign(L,k,k.acc?{acc:k.acc.slice()}:{})};
+ for(const id in LK){const c=CAST[id];if(!c)continue;put(c.look,LK[id]);if(c.no||id==='nam')TEAMS.forEach(t=>t.pl.forEach(q=>{if(q.nm===c.n)put(q.look,LK[id])}))}
+ for(const[tid,k]of[['mak',{skin:'#f7d7b5',hair:'#5a3a28',hs:4,eye:0,mouth:0,beard:0,brow:0,top:0,ck:0,acc:[]}],['gogu',{skin:'#f7d7b5',hair:'#6b4226',hs:1,eye:0,mouth:0,beard:0,brow:0,top:0,ck:0,acc:[]}]]){const t=tmById(tid),q=t&&t.pl.find(p=>p.rl===3&&!p.sub);if(q)put(q.look,k)}}
 const stKit=()=>{if(!ST.club)return WORK;const tm=tmById(ST.club);return{col:tm.col,sh:tm.sh,ink:tm.ink}};
 /* 2부 우리 팀: 유자족구단 주전 중 내 자리 선수는 벤치로 */
 function stClub(id,myRl){const s=stSideT(id),L=s.pl.slice(),out=L[myRl];L[myRl]={nm:ME.name,no:7,rl:myRl,lv:[0,0,0,0,0,0],sk:ST.sk.slice(),look:ME.look};
@@ -2238,7 +2266,7 @@ function vnMood(s){const t=s.t||'',h=['hwang','ryu','tak','jang'].includes(s.who
    표정: c 평소, s 웃음, a 화남·외침, w 걱정, k 놀람 / co 말할 때, sm 웃다 입 다문 순간, cb 눈 깜빡 ===== */
 const ARTM={"choi":[216.0,5.0,220.5,463,528,["c","s","w","k","co","cb"]],"boss":[225.0,4.0,224.4,485,522,["c","s","cb"]],"hwang":[243.5,4.0,229.1,492,512,["c","s","co","sm"]],"ssubi":[172.0,4.0,241.2,391,529,["c","w","co","cb"]],"ryu":[215.5,5.0,243.5,468,547,["c","w","cb"]],"nam":[218.0,5.0,240.5,472,544,["c","s","w","k","co","sm","cb"]],"hun":[244.0,4.0,233.6,509,539,["c","s","cb"]],"yong":[237.0,4.0,250.6,505,556,["c","s","co","sm","cb"]],"mew":[212.0,4.0,243.6,465,552,["c","s","w","co","sm","cb"]],"ssog":[219.5,4.0,254.4,470,551,["c","w","cb"]],"heo":[215.0,4.0,225.6,466,531,["c","cb"]],"jeon":[209.5,4.0,235.5,465,538,["c","cb"]],"park":[334.0,5.0,375.0,696,1343,["c","s","a","k","co","sm","cb"]],"kim":[331.5,5.0,415.0,697,1383,["c","s","a","w","co","sm","cb"]],"me":[330.5,5.0,391.0,700,1359,["c","s","a","k","co","sm","cb"]],"meu":[325.0,5.0,393.0,702,1361,["c","s","a","k","co","sm","cb"]],"tak":[323.0,4.0,374.0,681,1001,["c"]],"jang":[312.0,5.0,377.0,669,1005,["c"]],"mawon":[339.0,5.0,361.0,710,989,["c"]],"kang":[310.0,5.0,381.3,674,1016,["c"]]},ARTI={};
 /* 그림 한 장. 아직 안 왔으면 null, 못 받았으면 bad */
-function art(k){let i=ARTI[k];if(!i){i=ARTI[k]=new Image();i.onload=()=>{i.ok=1;if(i.cb)i.cb()};i.onerror=()=>{if(!i.re){i.re=1;setTimeout(()=>{i.src='art/'+k+'.webp?r'+Date.now()},900)}else i.bad=1};i.src='art/'+k+'.webp?v=4'}return i.ok?i:i.bad?false:null}
+function art(k){let i=ARTI[k];if(!i){i=ARTI[k]=new Image();i.onload=()=>{i.ok=1;if(i.cb)i.cb()};i.onerror=()=>{if(!i.re){i.re=1;setTimeout(()=>{i.src='art/'+k+'.webp?r'+Date.now()},900)}else i.bad=1};i.src='art/'+k+'.webp?v=5'}return i.ok?i:i.bad?false:null}
 const vnMeA=bg=>['gym','hall','river'].includes(bg)?'meu':['lot','yard'].includes(bg)?'mew':'me',vnAid=(id,bg)=>id==='me'?vnMeA(bg):id;
 const vnBgA=(bg,ev)=>'bg_'+(bg==='lot'&&ev?'lote':bg);
 /* 장면에 나올 그림을 미리 받아 둔다 */
@@ -2400,7 +2428,7 @@ function advance(dt){
   const q=me.sw,st=q?(q.i-q.n)*DT:9,warp=q&&q.kind==='atk'&&!q.miss&&!slow&&st>-.09&&st<0?.5:1;acc+=dt*P.sp*(slow?.35:1)*warp;while(acc>=DT){acc-=DT;if(tickGame()||paused||MODE==='home'){acc=0;break}}}
 function frame(dt,now){
   const go=MODE!=='home';
-  if(go&&!paused){const kx=(keys.ArrowRight||0)-(keys.ArrowLeft||0),kz=(keys.ArrowDown||0)-(keys.ArrowUp||0);manual=!!(drag||kx||kz);if(kx||kz){me.tx=cl(me.x+kx*1.2,-AX+.6,AX-.6);me.tz=cl(me.z+kz*1.2,.6,AZ-.7)}}
+  if(go&&!paused){const kx=(keys.ArrowRight||0)-(keys.ArrowLeft||0),kz=(keys.ArrowDown||0)-(keys.ArrowUp||0);manual=!!(drag||kx||kz);if((kx||kz)&&charge){if(!charge.st&&!me.sw){charge.st=1;me.tx=cl(me.x+me.vx*.08,-AX+.6,AX-.6);me.tz=cl(me.z+me.vz*.08,.6,AZ-.7)}}else if(kx||kz){me.tx=cl(me.x+kx*1.2,-AX+.6,AX-.6);me.tz=cl(me.z+kz*1.2,.6,AZ-.7)}}
   if(charge&&!(go&&paused))charge.u=(charge.u||0)+Math.min(dt,.034);
   advance(dt);NET.f&&NET.f();if($('panel').hidden||$('panel').clientHeight<innerHeight)draw(now,paused&&go?0:dt);
   if(MODE==='home')return;
