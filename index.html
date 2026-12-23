@@ -1594,7 +1594,12 @@ SCR.tut={t:'튜토리얼',b:'home',f(p){const d=HTM(p,`<p class="mut">하나씩 
 /* ===== 레벨: 보정 스킬 6가지 (0~5단계) =====
    내 선수와 컴퓨터 선수가 같은 표를 쓴다. 완벽하게 입력하면 레벨과 상관없이 되고,
    대충 입력한 것을 레벨이 살려 준다. 위력은 레벨에 따라 크게 벌어진다. */
-const SKT=[['tim','타이밍','회피 성능'],['foc','집중','집중'],['reach','발 닿기','회피 거리'],['guard','버티기','가드 성능'],['pow','위력','공격'],['sta','체력','체력']];
+const SKT=[['tim','타이밍','초록 구간이 넓어져요. 버튼을 조금 빨리 떼거나 늦게 떼도 공이 덜 빗나가요.','모든 자리'],
+ ['foc','집중','게이지가 천천히 차서 맞출 시간이 늘어요. 휘는 공도 더 빨리 알아채요.','세터, 수비'],
+ ['reach','발 닿기','먼 공에도 발이 닿고 더 빨리 달려요. 3단계부터는 몸을 던져서 받아요.','수비, 세터'],
+ ['guard','버티기','센 공을 받아도 덜 튕겨 나가요. 3단계부터는 공을 죽여서 부드럽게 받아요.','수비'],
+ ['pow','위력','공격과 서브가 더 빨라지고, 스핀도 더 많이 걸려요.','공격수'],
+ ['sta','체력','덜 지쳐요. 몸을 던진 뒤에도 더 빨리 일어나요.','공격수, 세터']];
 const T6={hw:[.08,.1,.12,.145,.17,.2],sl:[1.8,1.6,1.45,1.3,1.15,1],tk:[1.4,1.2,1,.82,.65,.5],er:[1.5,1.25,1.05,.9,.75,.6],bk:[.85,.89,.93,.95,.97,.985],
   fd:[.85,.92,1,1.07,1.15,1.25],fg:[.8,.88,.96,1.05,1.15,1.27],
   rc:[.8,.88,.96,1.06,1.17,1.3],rv:[.9,.95,1,1.04,1.08,1.12],dv:[1,1.25,1.5,1.7,1.95,2.2],
@@ -1614,10 +1619,10 @@ function lvSet(p,V,hero){p.lv={...Z6,...V};const sum=usedP(p.lv);p.ov=cl(Math.ro
   if(hero){p.S=Object.fromEntries(STK.map(k=>[k,60]));p.s6=S60()}else{const f=cl(p.ov,50,72);p.S=Object.fromEntries(STK.map(k=>[k,f]));p.s6=six(p.S)}tune(p)}
 function lvHero(p){lvSet(p,ME.lv6,true)}
 const pc0=v=>Math.round(v*100)+'%';
-const DESC={tim:l=>`초록 구간 ${pc0(T6.hw[l]*2)}, 흔들림 ${pc0(T6.er[l])}, 검정은 ${pc0(T6.bk[l])}부터`,
+const DESC={tim:l=>`초록 구간 ${pc0(T6.hw[l]*2)}, 빗나가는 정도 ${pc0(T6.er[l])}, 검정 구간은 ${pc0(T6.bk[l])}부터`,
  foc:l=>`받기 게이지 ${(P.gd*T6.fd[l]).toFixed(2)}초, 토스·공격·서브 ${(P.gt*T6.fg[l]).toFixed(2)}초, 휘는 공 알아채기 ${DV6.tf[l]}초`,
  reach:l=>`닿는 거리 ${pc0(T6.rc[l])}, 달리기 ${pc0(T6.rv[l])}, 첫발 ${pc0(DV6.fs[l])}, ${l>=3?'몸 던지기 '+(1.25+T6.dv[l]).toFixed(1)+'m까지':'몸 던지기는 3단계부터'}`,
- guard:l=>`감당 속도 ${Math.round((11+1.4*l)*3.6)}km/h쯤, 센 공 ${l>=3?'감속해서 받기':'은 튀어 나감'}, 흔들림 ${pc0(T6.gh[l])}`,
+ guard:l=>`시속 ${Math.round((11+1.4*l)*3.6)}km쯤까지 버팀, 더 센 공은 ${l>=3?'죽여서 받기':'튀어 나감'}, 센 공에 흔들리는 정도 ${pc0(T6.gh[l])}`,
  pow:l=>`주황 공격 ×${(1/T6.po[l]).toFixed(2)}, 빨강 ×${(1/T6.pw[l]).toFixed(2)}, 서브 ×${(1/T6.ps[l]).toFixed(2)}, 스핀 ${pc0(T6.sp[l])}`,
  sta:l=>`지치는 빠르기 ${pc0(T6.st[l])}, 몸 던진 뒤 일어나기 ${(1.35*T6.rf[l]).toFixed(1)}초`};
 /* ----- 내 선수: 레벨, 포인트 나누기 (초기화는 공짜), 꾸미기 ----- */
@@ -1628,7 +1633,7 @@ SCR.me={t:'내 선수',b:'home',f(p){const V=ME.lv6,cap=meCap(),u=usedP(V),need=
    <div class="pts" style="margin:10px 0 4px"><b>포인트 ${u} / ${cap}</b> <span class="mut">레벨이 오를 때마다 1포인트. 만렙은 Lv.21 (20포인트)</span></div>
    <p class="mut" style="margin:0 0 6px">완벽하게 하면 레벨이 낮아도 돼요. 대충 했을 때를 살려 주고, 위력은 레벨에 따라 크게 벌어져요. 다시 나누기는 언제든 공짜예요.</p>
    <div class="pre"><button data-rs="1">다시 나누기</button><button data-rec="def">수비형 추천</button><button data-rec="atk">공격형 추천</button><button data-rec="set">세터형 추천</button></div>
-   ${SKT.map(([k,n,m])=>`<div class="srow"><div><b>${n}</b> <span class="mut">몬헌의 ${m}</span></div><div class="lv">${[0,1,2,3,4,5].map(l=>`<button data-lv="${k},${l}" aria-pressed="${V[k]===l}" ${l&&l<=V[k]?'class="on"':''}>${l}</button>`).join('')}</div><small>${DESC[k](V[k]|0)}</small></div>`).join('')}`);
+   ${SKT.map(([k,n,m,w])=>`<div class="srow"><div><b>${n}</b> <span class="mut">추천: ${w}</span></div><p class="sm" style="margin:2px 0 6px;line-height:1.45">${m}</p><div class="lv">${[0,1,2,3,4,5].map(l=>`<button data-lv="${k},${l}" aria-pressed="${V[k]===l}" ${l&&l<=V[k]?'class="on"':''}>${l}</button>`).join('')}</div><small>지금 ${V[k]|0}단계: ${DESC[k](V[k]|0)}</small></div>`).join('')}`);
   shot($('mecv'),{look:ME.look,...HOMEC,num:7,az:Math.PI-.3});$('mename').onchange=e=>{ME.name=e.target.value.trim()||'나';save()};$('golk').onclick=()=>open2('look');
   const REC={def:[5,4,5,5,0,1],atk:[4,3,3,2,5,3],set:[5,5,5,2,0,3]};
   on(d,'[data-rs]',()=>{ME.lv6={...Z6};save();sfx('tick');redo()});
@@ -2485,10 +2490,10 @@ const GUIDE=[['초보','1레벨~6레벨',`<ul><li><b>한 걸음 뒤에 서기</b
   <li><b>궤적 끝까지 보기</b> 휘는 공과 앞회전 공은 처음 방향에 속지 말고 끝까지 봐요. 집중이 높을수록 빨리 알아채요.</li>
   <li><b>스핀과 코스</b> 공격은 옆회전으로 수비 사이를 노리고, 서브는 상대의 약한 수비 쪽으로 넣어요.</li>
   <li><b>전술판</b> 상대가 짧은 공을 잘 쓰면 수비 때 앞으로 압박, 강타 팀이면 깊게 서기로 바꿔요.</li>
-  <li><b>빌드</b> 몬헌처럼 자기 자리에 맞게 몰아요. 수비형은 버티기·발 닿기, 공격형은 위력·타이밍, 세터형은 타이밍·집중·발 닿기.</li></ul>`]];
+  <li><b>포인트 나누기</b> 자기 자리에 맞는 스탯에 몰아줘요. 수비형은 버티기·발 닿기, 공격형은 위력·타이밍, 세터형은 타이밍·집중·발 닿기.</li></ul>`]];
 SCR.guide={t:'단계별 공략',b:'prac',f(p){HTM(p,GUIDE.map(([n,l,h])=>`<div class="card"><h3>${n} <span class="mut" style="font-size:14px">${l}</span></h3>${h}</div>`).join(''))}};
 SCR.lvhelp={t:'레벨이 하는 일',b:'prac',f(p){HTM(p,`<div class="card"><p>레벨이 오를 때마다 포인트 1개. 여섯 가지 보정 스킬에 나눠요 (0~5단계). 완벽하게 하면 레벨이 낮아도 되고, 대충 했을 때를 레벨이 살려 줘요. 위력은 레벨에 따라 크게 벌어져요. 컴퓨터 선수도 같은 표로 움직여요.</p></div>
-  ${SKT.map(([k,n,m])=>`<div class="card"><h3>${n} <span class="mut" style="font-size:14px">몬헌의 ${m}</span></h3><table class="dvt"><tr><th>0단계</th><td>${DESC[k](0)}</td></tr><tr><th>3단계</th><td>${DESC[k](3)}</td></tr><tr><th>5단계</th><td>${DESC[k](5)}</td></tr></table></div>`).join('')}
+  ${SKT.map(([k,n,m,w])=>`<div class="card"><h3>${n} <span class="mut" style="font-size:14px">추천: ${w}</span></h3><p style="margin:2px 0 8px">${m}</p><table class="dvt"><tr><th>0단계</th><td>${DESC[k](0)}</td></tr><tr><th>3단계</th><td>${DESC[k](3)}</td></tr><tr><th>5단계</th><td>${DESC[k](5)}</td></tr></table></div>`).join('')}
   <div class="card"><h3>실수는 이유가 있을 때만</h3><ul><li>공이 감당 속도보다 빠를 때</li><li>반대로 움직이던 중일 때 (역동작)</li><li>휘거나 떨어지는 공에 속았을 때</li><li>닿지 않을 때 (몸 던지기는 발 닿기 3단계부터)</li></ul></div>`)}};
 /* ===== 8. 반복: 입력 → 동작 → 충돌 → 공 → 화면 ===== */
 let last0=0,acc=0,staT=0,slowN=0,slowT=0;
