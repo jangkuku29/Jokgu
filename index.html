@@ -2668,7 +2668,7 @@ let fxTr=0;
    3. This notice may not be removed or altered from any source distribution. (zlib License) */
 const SW={t:9,d:.45,p:[0,0,0],k:1,md:0,n:0,last:null,bad:false,m:null,tex:null,warm:0};
 /* k: 크기 (레전드 1, 크리티컬 .65, 레전드의 크리티컬 1.25), cr: 크리티컬이면 팡 소리, md: 0 충격파, 1 색 번쩍 */
-function swGo(p,k=1,cr=0,md=0){SW.n++;SW.p=[...p];SW.k=k;SW.md=md;SW.d=md?.2:.45;SW.last=[...SW.p.map(v=>Math.round(v*100)/100),k,cr?1:0,md];if(SET.shk&&!still)SW.t=0;
+function swGo(p,k=1,cr=0,md=0){SW.n++;SW.p=[...p];SW.k=k;SW.md=md;SW.d=md?.3:.45;SW.last=[...SW.p.map(v=>Math.round(v*100)/100),k,cr?1:0,md];if(SET.shk&&!still)SW.t=0;
   if(cr&&SET.sfx&&live()){noise('sfx',.13,{ty:'bandpass',f:1500,to:450,v:.6});tone('sfx',460,.1,{ty:'square',to:150,v:.2});tone('sfx',72,.42,{ty:'sine',to:32,v:.75,dl:.01})}}
 /* 색 번쩍은 pixi-filters 의 rgb-split 을 고쳐 쓴 것이다 (공 둘레에서만, 바깥쪽으로 갈라지게).
    https://github.com/pixijs/filters  Copyright (c) 2013-2025 Mathew Groves, Chad Engler (MIT License, 원문은 설정의 오픈소스 알림) */
@@ -2687,18 +2687,18 @@ function swWarm(){SW.t=9;SW.warm=2;for(let i=0;i<3;i++)fxRing([0,1,0],[0,0,1],.0
 function swDraw(dt){ren.render(scene,cam);const w=SW.warm>0;if(w)SW.warm--;if(!w&&SW.t>=SW.d||SW.bad)return;const u=w?0:SW.t/SW.d,md=w?0:SW.md;if(!w)SW.t+=dt;
   try{if(!SW.m)swInit();const z=ren.getDrawingBufferSize(SW.z),U=SW.m.uniforms,gl=ren.getContext();
     const a=w?SW.a.set(0,1,0):SW.a.set(...SW.p),b=SW.b.set(0,1,0).applyQuaternion(cam.quaternion).add(a);a.project(cam);b.project(cam);const k1=Math.abs(b.y-a.y)/2,k=k1*(w?1.25:SW.k),e=1-Math.pow(1-u,2.2);   // k: 1미터가 화면 높이의 얼마인지
-    const cx=(a.x+1)/2,cy=(a.y+1)/2,rr=(md?.95:2.3)*k*z.y+3,x0=Math.max(0,Math.floor(cx*z.x-rr)),y0=Math.max(0,Math.floor(cy*z.y-rr)),W=Math.min(z.x,Math.ceil(cx*z.x+rr))-x0,H=Math.min(z.y,Math.ceil(cy*z.y+rr))-y0;if(W<4||H<4)return;
+    const cx=(a.x+1)/2,cy=(a.y+1)/2,rr=(md?1.25:2.3)*k*z.y+3,x0=Math.max(0,Math.floor(cx*z.x-rr)),y0=Math.max(0,Math.floor(cy*z.y-rr)),W=Math.min(z.x,Math.ceil(cx*z.x+rr))-x0,H=Math.min(z.y,Math.ceil(cy*z.y+rr))-y0;if(W<4||H<4)return;
     /* 공 둘레 네모만 복사한다. 종이(텍스처)는 한 번 만들어 계속 쓴다 */
     if(!SW.tex||SW.tex.image.width<Math.max(W,H)){if(SW.tex)SW.tex.dispose();const n=Math.ceil(Math.max(W,H)*1.15),t=SW.tex=new T3.DataTexture(null,n,n,T3.RGBFormat);t.minFilter=t.magFilter=T3.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;ren.initTexture(t)}
     ren.state.activeTexture(gl.TEXTURE0);ren.state.bindTexture(gl.TEXTURE_2D,ren.properties.get(SW.tex).__webglTexture);gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,x0,y0,W,H);
     U.map.value=SW.tex;U.ts.value=SW.tex.image.width;U.px.value.copy(z);U.org.value.set(x0,y0);U.lim.value.set(W-.5,H-.5);U.rect.value.set(x0/z.x,y0/z.y,(x0+W)/z.x,(y0+H)/z.y);U.center.value.set(cx,cy);U.aspect.value=z.x/z.y;
-    if(md){U.rad.value=.95*k;U.split.value=.075*k*Math.pow(1-u,1.5);U.glow.value=.1*Math.max(0,1-u*1.6);U.amplitude.value=0}
+    if(md){U.rad.value=1.25*k;U.split.value=.115*k*(1-u*u);U.glow.value=.12*(1-u);U.amplitude.value=0}
     else{U.rad.value=U.split.value=0;U.maxRadius.value=1.8*k;U.waveSize.value=mix(.4,.75,e)*k;U.radius.value=mix(-.1,1.45,e)*k;U.amplitude.value=w?0:.24*k*(1-u*u);U.glow.value=w?0:.17*(1-u)}
     const ac=ren.autoClear;ren.autoClear=false;try{ren.render(SW.s,SW.c)}finally{ren.autoClear=ac}}catch(x){SW.bad=true}}
 /* 때리는 순간 (공은 때린 선수 좌표, 그래서 세상 좌표로 바꾼다) */
 function fxAtk(p,z,ty,cr){const v=len(ball.v),lg=p.tdiv==='레전드',big=cr||z===2&&(p.tdiv==='최강부'||LVk(p,'pow')>=4||v>27),w=q=>p.tm?[-q[0],q[1],-q[2]]:q,P0=w(ball.p),D=w(ball.v),k=cl((v-22)/12,0,1);
   /* 크리티컬과 레전드는 충격파, 나머지 센 공격은 색 번쩍 */
-  if(cr||big&&lg){fxRing(P0,D,.12,1.25+.5*k,.24,.95);fxRing(P0,D,.08,.8+.3*k,.34,.55);swGo(P0,lg?cr?1.25:1:.65,cr)}else if(z===2)swGo(P0,big?1:.75,0,1);
+  if(cr||big&&lg){fxRing(P0,D,.12,1.25+.5*k,.24,.95);fxRing(P0,D,.08,.8+.3*k,.34,.55);swGo(P0,lg?cr?1.25:1:.65,cr)}else if(z===2){const q=big?1:.75;/* 번쩍이지 않고 퍼지는 고리 */fxRing(P0,D,.14,(.95+.25*k)*q,.32,.9);fxRing(P0,D,.06,.55*q,.24,.6);swGo(P0,q,0,1)}
   if(!big)return;fxTr=.42+.2*k;
   puff.push({p:w([p.x,0,p.z]),t:0});if(SET.shk)shake=Math.max(shake,.28+.2*k);hold=Math.max(hold,.05+.04*k+(cr?.04:0));
   if(SET.sfx&&live()){tone('sfx',95,.32,{ty:'sine',to:38,v:.7});noise('sfx',.09,{ty:'highpass',f:2200,v:.35});noise('sfx',.22,{ty:'lowpass',f:500,to:120,v:.4,dl:.01})}}
