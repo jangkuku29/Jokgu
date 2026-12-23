@@ -2648,7 +2648,7 @@ function fxRing(p,dir,r0,r1,dur,op,col='#ffffff'){let m=FXR.find(q=>!q.on);if(!m
 function fxGhost(p,s,op){let g=FXG.find(q=>!q.on);if(!g){g={m:new T3.Mesh(sph(R,10,8),new T3.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,depthWrite:false}))};scene.add(g.m);FXG.push(g)}g.on=1;g.t=0;g.o=op;g.m.position.set(p[0],p[1],p[2]);g.m.scale.setScalar(s);g.m.visible=true}
 let fxTr=0;
 /* ===== 레전드 강타: 공기가 물결처럼 휘는 충격파 =====
-   화면을 그린 뒤 한 장 복사해서, 고리 부분만 밀어 다시 그린다. 충격파가 있는 동안(0.6초)만 돈다.
+   화면을 그린 뒤 한 장 복사해서, 고리 부분만 밀어 다시 그린다. 충격파가 있는 동안(0.45초)만 돈다.
    계산식은 postprocessing 라이브러리의 ShockWave 효과를 고쳐 쓴 것이다 (원본과 다름: Three.js r128용으로 줄이고, 세로 화면 비율 보정과 밝은 테를 더함).
    https://github.com/pmndrs/postprocessing
    Copyright (c) 2015 Raoul van Rüschen
@@ -2657,7 +2657,7 @@ let fxTr=0;
    1. The origin of this software must not be misrepresented; you must not claim that you wrote the original software. If you use this software in a product, an acknowledgment in the product documentation would be appreciated but is not required.
    2. Altered source versions must be plainly marked as such, and must not be misrepresented as being the original software.
    3. This notice may not be removed or altered from any source distribution. (zlib License) */
-const SW={t:9,d:.6,p:[0,0,0],n:0,last:null,bad:false,m:null,tex:null};
+const SW={t:9,d:.45,p:[0,0,0],n:0,last:null,bad:false,m:null,tex:null};
 function swGo(p){SW.n++;SW.p=[...p];SW.last=SW.p.map(v=>Math.round(v*100)/100);if(SET.shk&&!still)SW.t=0}
 function swInit(){const m=SW.m=new T3.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{map:{value:null},center:{value:new T3.Vector2()},aspect:{value:1},radius:{value:0},waveSize:{value:.1},maxRadius:{value:1},amplitude:{value:0},glow:{value:0}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
@@ -2671,7 +2671,7 @@ function swDraw(dt){ren.render(scene,cam);if(SW.t>=SW.d||SW.bad)return;const u=S
   try{if(!SW.m)swInit();const z=ren.getDrawingBufferSize(SW.z),U=SW.m.uniforms;
     if(!SW.tex||SW.tex.image.width!==z.x||SW.tex.image.height!==z.y){if(SW.tex)SW.tex.dispose();const t=SW.tex=new T3.DataTexture(null,z.x,z.y,T3.RGBFormat);t.minFilter=t.magFilter=T3.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true}
     const a=SW.a.set(...SW.p),b=SW.b.set(0,1,0).applyQuaternion(cam.quaternion).add(a);a.project(cam);b.project(cam);const k=Math.abs(b.y-a.y)/2,e=1-Math.pow(1-u,2.2);   // k: 1미터가 화면 높이의 얼마인지
-    U.center.value.set((a.x+1)/2,(a.y+1)/2);U.aspect.value=z.x/z.y;U.maxRadius.value=3.6*k;U.waveSize.value=mix(.7,1.5,e)*k;U.radius.value=mix(-.2,3,e)*k;U.amplitude.value=.42*k*(1-u*u);U.glow.value=.2*(1-u);U.map.value=SW.tex;
+    U.center.value.set((a.x+1)/2,(a.y+1)/2);U.aspect.value=z.x/z.y;U.maxRadius.value=1.8*k;U.waveSize.value=mix(.4,.75,e)*k;U.radius.value=mix(-.1,1.45,e)*k;U.amplitude.value=.24*k*(1-u*u);U.glow.value=.17*(1-u);U.map.value=SW.tex;
     ren.copyFramebufferToTexture(SW.o,SW.tex);const ac=ren.autoClear;ren.autoClear=false;try{ren.render(SW.s,SW.c)}finally{ren.autoClear=ac}}catch(x){SW.bad=true}}
 /* 때리는 순간 (공은 때린 선수 좌표, 그래서 세상 좌표로 바꾼다) */
 function fxAtk(p,z,ty){const v=len(ball.v),big=z===2&&(p.tdiv==='최강부'||LVk(p,'pow')>=4||v>27);if(!big)return;
