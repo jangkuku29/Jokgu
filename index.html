@@ -1339,6 +1339,8 @@ const skFix=X=>SKD.map((D,r)=>{const L=[];(Array.isArray(X&&X[r])?X[r]:D).forEac
  /* 처음 골라져 있는 서브: 그 선수의 고유 서브가 있으면 그것 */
  mySv=()=>{const p=MC&&!MC.story&&!CM&&!DR&&me&&me.pd;return p&&(p.sk||[]).find(k=>SK[k]&&SK[k].k==='serve')||SVK||'safe'};
 const coinOf=(p,k)=>{if(k!=='serve'){const M=my3(p);if(M){const L=M.filter(x=>SK[x]&&SK[x].k===k);return L.length?L[tid%L.length]:null}}if(p.pd&&!DR){const L=plCoins(p,k);if(L.length||k!=='serve')return L[0]||null}const id=k==='serve'?(isMe(p)?SVK:p.svk):isMe(p)?SKL[p.r]:p.sk;return id&&SK[id]&&SK[id].k===k?id:null};
+/* 크리티컬: 주황으로 때릴 때 열 번에 한 번쯤. 검정 바로 앞에서 뗄수록 잘 터지고(5~25%), 지치면 덜 터진다. 컴퓨터 선수는 10% */
+const critP=(p,g)=>(isMe(p)?.05+.2*cl((g-.65)/Math.max(.05,BK()-.65),0,1)**3:.1)*(p.f||1);
 const coinP=(id,p)=>SK[id].p*(.5+p.s6[SK[id].st]/100)*(p.f||1);
 function trig(p,k,ok){const M3=k!=='serve'&&my3(p),L0=(M3?M3.filter(x=>SK[x]&&SK[x].k===k):p.pd&&!DR?[...new Set([...plCoins(p,k),coinOf(p,k)])]:[coinOf(p,k)]).filter(x=>x&&ok(x)),id=L0.length?L0[rI(L0.length)]:null;if(!id)return null;
   const q=coinP(id,p)+(isMe(p)?ME.prof[p.r]/1000:0)+(p.sig===id?.15:0)+(k==='atk'?(CHEM[p.tm]?.1:0)+(COMBO[p.tm]==='blade'?.2:0):0);
@@ -1392,6 +1394,7 @@ function snap(){if(MC)return;if(DR||MODE!=='match'||state==='over')return;RES={v
 function swapIn(tm,rl,bi){const p=PS[tm*4+rl],b=BN[tm][bi],o=packP(p);dress(p,{...b,sk:b.sk});BN[tm][bi]=o;dressAll();calcChem();lowW[rl]=0}
 function aiSub(){if(DR||MODE!=='match')return;for(const p of PS){if(p.sta>50)lowW[p.tm*4+p.rl]=0;if(p.sta>=35||p.hu)continue;
   if(p.tm&&BN[1].length){const i=BN[1].length>1&&BN[1][1].sta>BN[1][0].sta?1:0;if(BN[1][i].sta>p.sta+30){swapIn(1,p.rl,i);sayL('상대 선수 교체')}}
+  else if(!p.tm&&!p.hero&&p.sta<20&&(lowW[p.rl]|0)<2&&!(MC&&MC.mode==='net')&&BN[0].some(b=>(b.sta??100)>p.sta+30)){lowW[p.rl]=2;sayL(ROLE[p.r]+' 지쳤어요! 교체해 볼까요?')}
   else if(!p.hero&&!lowW[p.rl]){lowW[p.rl]=1;sayL(ROLE[p.r]+' 체력이 떨어졌어요')}}}
 let path=[],path2=[],pathT=0,land2=null;
 /* path: 지금부터 첫 낙하까지, path2: 그 뒤 두 번째 낙하까지 */
@@ -1537,9 +1540,9 @@ function contact(p,s){
   else{const z=s.g>=.65?2:s.g>=.4?1:0,c=coinOf(p,'atk'),kS=shortK(-s.aim[1],s.g);s.kS=kS*mix(.62,.27,ss((Math.hypot(tx-ball.p[0],tz-ball.p[2])-3.2)/1.4));id=trig(p,'atk',k=>z===2&&k===s.ty||k==='curve'&&z>0);
     if(hum){if(bad)tz=-(RN()<.2?rnd(9.5,13):rnd(7.75,8.6));else{const e=(sp?.24:.15)*erOf(p,'ATK',120)*SK6('er','tim');tx+=rnd(-e,e);tz+=rnd(-e,e)}}
     else{const e=.3*erOf(p,'ATK',160)*(p.lv?SKp(p,'er','tim')*.8:1);tx+=rnd(-e,e);tz+=rnd(-e,e);if(kS>.5)tx=cl(tx,-3.3,3.3);if(RN()<cl((tq?tq.d-.9:.5)*.3,.04,.45)*p.k.er){if(RN()<.5)tz=-rnd(7.8,9);else tx=(tx<0?-1:1)*rnd(3.5,4.3)}}
-    const SP6=p.lv?SKp(p,'sp','pow'):1,T=[1.1,.78,.43][z]*spd(p,'ATK')*(p.lv?SKp(p,z===1?'po':'pw','pow'):1)*(id==='over'?.84:id==='spike'||id==='roll'?.89:1)*(z===2&&s.ty==='spike'?.78:1)*(tq&&tq.high?.94:1)*(2-p.f*.15-.85),sd=sp?(sp.k==='side'?-sp.d*(c==='curve'?78:60)*(z?1:.6):0):c==='curve'&&z?(id?70:34)*(tx>ball.p[0]?1:-1):0,tp=sp&&sp.k==='top',rl2=sp&&sp.k==='side'?-sp.d*80:0;if(sp)spn=sp.k;else if(sd)spn='side';
-    Object.assign(ball,solve(ball.p,tx,tz,kS&&!bad?mix(T*(tp?.94:1),Math.min(T,Math.hypot(tx-ball.p[0],tz-ball.p[2])/SHV[z]*(p.lv?SKp(p,'pw','pow'):1)),kS):T*(tp?.94:1),(tp?[45,75,110][z]:[8,30,60][z]*(sd?.5:1))*(sp?SP6:1),true,sd*(sp?SP6:1),rl2*SP6));ball.hot=s.ty==='spike'&&!DR?[0,.5,1][z]:0;fxAtk(p,z,s.ty);fkTick=tick;react=[.22,.46,s.ty==='spike'?.76:.56][z]+opr+qk+(id==='roll'||id==='curve'?.06:0);big=[.35,.68,1.15][z];
-    say(pre+(sp?SPLB[sp.k]:'')+(kS>.6&&!bad?'네트 앞 공격!!':sd&&!sp?'감아차기!!':z===2?HIT[s.ty]||'강한 공격!!':z?'공격!':'약한 공격'),1)}
+    const CR=z===2&&!bad&&!DR&&kS<.5&&RN()<critP(p,s.g),SP6=p.lv?SKp(p,'sp','pow'):1,T=(CR?.85:1)*[1.1,.78,.43][z]*spd(p,'ATK')*(p.lv?SKp(p,z===1?'po':'pw','pow'):1)*(id==='over'?.84:id==='spike'||id==='roll'?.89:1)*(z===2&&s.ty==='spike'?.78:1)*(tq&&tq.high?.94:1)*(2-p.f*.15-.85),sd=sp?(sp.k==='side'?-sp.d*(c==='curve'?78:60)*(z?1:.6):0):c==='curve'&&z?(id?70:34)*(tx>ball.p[0]?1:-1):0,tp=sp&&sp.k==='top',rl2=sp&&sp.k==='side'?-sp.d*80:0;if(sp)spn=sp.k;else if(sd)spn='side';
+    Object.assign(ball,solve(ball.p,tx,tz,kS&&!bad?mix(T*(tp?.94:1),Math.min(T,Math.hypot(tx-ball.p[0],tz-ball.p[2])/SHV[z]*(p.lv?SKp(p,'pw','pow'):1)),kS):T*(tp?.94:1),(tp?[45,75,110][z]:[8,30,60][z]*(sd?.5:1))*(sp?SP6:1),true,sd*(sp?SP6:1),rl2*SP6));ball.hot=s.ty==='spike'&&!DR?[0,.5,1][z]:0;fxAtk(p,z,s.ty,CR);fkTick=tick;react=[.22,.46,s.ty==='spike'?.76:.56][z]+opr+qk+(id==='roll'||id==='curve'?.06:0);big=[.35,.68,1.15][z];
+    say(pre+(CR?'크리티컬! ':'')+(sp?SPLB[sp.k]:'')+(kS>.6&&!bad?'네트 앞 공격!!':sd&&!sp?'감아차기!!':z===2?HIT[s.ty]||'강한 공격!!':z?'공격!':'약한 공격'),1)}
   if(mode!=='serve'){shD=mode==='fake'?1:depOf(-tz);const a=SH[t];for(let i=0;i<3;i++)a[i]=a[i]*.8+[.2,.24,.32][i];a[shD]+=1;if(!DR&&RCT[mode])react=readT(1-t,mode,shD)+opr+qk*.5+(id?.06:0)+(mode==='atk'&&s.kS?SHR[s.g>=.65?2:1]*s.kS:0)}
   if(mode==='atk'||mode==='fake'){const M=mem[t],L2=s.g>=.65?2.6:1.2,a=[-tx*(1+L2/8),-tz+L2];if(mode==='fake'){a[0]=-s.fk[0];a[1]=-s.fk[1]+1.2}   // 같은 곳으로 또 오면 상대가 자리를 잡고 기다린다
       const same=Math.hypot(a[0]-M.x,a[1]-M.z)<1.5;M.c=cl(M.c+(same?.34:-.4),0,1);const k=same?.5:1;M.x=mix(M.x,a[0],k);M.z=mix(M.z,a[1],k)}
@@ -2110,12 +2113,12 @@ let HB=null,hLook='',hT=-1.1,hI=0;const HP=mkPl(0,3),HSEQ=[['over',1.75],['roll'
 /* 맵 보기: 사람, 공, 점수판 없이 경기장만 */
 let MAPV=null;
 function drawMap(now){
-  for(const b of BD)if(b)b.G.visible=false;[bm,goal,goal2,spot,spot1,aimM,arrow,bs,burst,mark,...mark2,...trail,...inS,...inD,...outS,...hits,...dust].forEach(m=>m.visible=false);if(HB)HB.G.visible=false;NETG.visible=true;
+  for(const b of BD)if(b)b.G.visible=false;[bm,goal,goal2,spot,spot1,aimM,arrow,bs,burst,mark,...mark2,...trail,...inS,...inD,...outS,...hits,...dust,TRG].forEach(m=>m.visible=false);if(HB)HB.G.visible=false;NETG.visible=true;
   if(GV&&GV.cr)GV.cr.forEach(q=>q.position.y=q.y0==null?(q.y0=q.position.y):q.y0+Math.max(0,Math.sin(now*3+q.ph))*.06);
   const a=innerWidth/innerHeight,fv=a<1?50:40,o=still?0:Math.sin((now-MAPV.t0)*.22),w=Math.tan(fv*Math.PI/360)*a,D=cl(6.4/w,17,27);if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}
   cam.position.set(Math.sin(o*.3)*D,D*.36,-2+Math.cos(o*.3)*D);cam.lookAt(0,a<1?1.2:1.6,-2);ren.render(scene,cam)}
 function drawHome(now,dt){
-  for(const b of BD)if(b)b.G.visible=false;[goal,goal2,spot,spot1,aimM,arrow,bs,burst,mark,...mark2,...trail,...inS,...inD,...outS,...hits,...dust].forEach(m=>m.visible=false);NETG.visible=false;
+  for(const b of BD)if(b)b.G.visible=false;[goal,goal2,spot,spot1,aimM,arrow,bs,burst,mark,...mark2,...trail,...inS,...inD,...outS,...hits,...dust,TRG].forEach(m=>m.visible=false);NETG.visible=false;
   const key=JSON.stringify(ME.look)+myi;if(key!==hLook||!HB){hLook=key;if(HB)HB.free();HB=mkBody({look:ME.look,num:NUM[R2RL[myi]],...HOMEC},scene)}HB.G.visible=true;
   const[ty,cy]=HSEQ[hI],T=TY[ty],p=HP,near=Math.abs(hT);if(!still)hT+=dt*(near<.08?.1:near<.3?.42:.85);else hT=0;if(hT>1.9){hT=-1.1;hI=(hI+1)%HSEQ.length}
   const a=T.yaw,c=add(add([0,cy,3.6],fwd(a),T.f),rgt(a),T.r),t=cl(hT,-.7,1.35);p.x=0;p.z=3.6;p.vx=p.vz=0;
@@ -2157,7 +2160,7 @@ function draw(now,dt){
   shake=Math.max(0,shake-dt*.5);const sh=still?0:shake,fv=30-(still?0:punch*punch*3);if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}{const over=Math.max(0,me.z-10.6,Math.abs(me.x)-5),k=Math.min(1,dt*(over>zo*6?3.2:1.5));
     zo+=(Math.min(1,over/6)-zo)*k;fx2+=((me.x*mix(.1,.8,Math.min(1,zo*1.6)))-fx2)*k;fz+=((Math.max(0,me.z-8)*.85*Math.min(1,zo*1.8))-fz)*k}
   const D=cd*(1+zo*.45),zc=cl0+fz;cam.position.set(fx2+Math.sin(now*70)*sh,.7+D*.42+Math.cos(now*60)*sh,zc+D*.9);cam.lookAt(fx2,.7,zc);swDraw(dt);
-  fxTick(dt);/* 말풍선과 발동한 코인 */
+  fxTick(dt);tireFx(dt);/* 말풍선과 발동한 코인 */
   const bb=$('bubs').children;for(const b of BUBS)b.l-=dt;BUBS=BUBS.filter(b=>b.l>0&&!b.p.off);for(let i=0;i<5;i++){const b=BUBS[i],e=bb[i];if(!b||!b.p.J){if(!e.hidden)e.hidden=true;e.k=null;continue}const k=b.id||b.t;if(e.k!==k+b.p.rl+b.p.tm){e.k=k+b.p.rl+b.p.tm;e.className=b.id?'ck':b.p.tm?'op':'';e.textContent=b.id?SK[b.id].n:b.t}e.hidden=false;const n=b.p.J.neck;V.set(n[0],n[1]+(b.p===me?1:.62)+(b.id?(1.3-b.l)*.2:0),n[2]).project(cam);e.style.transform=`translate(-50%,-100%) translate(${(V.x+1)/2*innerWidth}px,${(1-V.y)/2*innerHeight}px)`;e.style.opacity=Math.min(1,b.l*4)}}
 let cd=30,cl0=1,PRX=2;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function size(){const w=innerWidth,h=innerHeight,a=w/h;ren.setPixelRatio(Math.min(PRX,devicePixelRatio||1));ren.setSize(w,h,false);cam.aspect=a;cam.updateProjectionMatrix();const d=cl(4.95/(Math.tan(Math.PI/12)*a),27,38);cd=d;cl0=a<1?4.5:2.4}
@@ -2323,12 +2326,18 @@ SCR.set={t:'설정',b:()=>setFrom,f(p){const yn=k=>seg(k,SET[k],[[true,'켜기']
   <div class="card"><div class="fld"><b>상대 실력</b>${seg('diff',SET.diff,[[0,'쉬움'],[1,'보통'],[2,'어려움']])}<p class="mut">${['우리 공격을 열 번에 4번쯤 막아요. 짧은 공을 잘 못 읽고, 스핀은 거의 안 써요','우리 공격을 열 번에 7번쯤 막아요. 짧은 공도 읽고, 공격 넷 중 하나에 스핀을 걸어요','우리 공격을 열 번에 8번쯤 막아요. 짧은 공은 거의 다 막고, 공격 절반에 스핀을 걸어요'][SET.diff]}</p></div><div class="fld"><b>박빙 보정</b>${yn('close')}<p class="mut">지고 있는 팀의 컴퓨터 선수가 조금 더 집중하고, 크게 앞선 팀은 조금 느슨해져요</p></div><div class="fld"><b>경기 길이</b>${seg('len',SET.len,LENS)}<p class="mut">${LEND()}. 다음 세트부터 바뀌어요</p></div><div class="fld" style="margin:0"><b>내가 움직일 선수</b>${seg('ctl',SET.ctl,[['one','고른 선수만'],['ball','공 오는 선수로']])}<p class="mut" style="margin-bottom:0">경기 중에 우리 선수를 톡 치면 언제든 바뀌어요</p></div></div>
   <div class="card"><div class="fld"><b>효과음</b>${yn('sfx')}</div><div class="fld"><b>목소리와 함성</b>${yn('vox')}</div><div class="fld"><b>배경 음악</b>${yn('bgm')}</div><div class="fld"><b>진동</b>${yn('vib')}</div><div class="fld" style="margin:0"><b>화면 흔들림</b>${yn('shk')}</div></div>
   <div class="gr3" style="grid-template-columns:1fr 1fr"><button id="gofe">동작 세부 조절</button><button id="wipe">저장 지우기</button></div><p class="mut">모든 진행은 이 기기에만 저장돼요.</p>${appCard()}
-  <div class="card"><h3>기록 옮기기</h3><p class="mut" style="margin:2px 0 8px">레벨, 구단, 스토리 기록을 글자로 복사해서 다른 폰이나 홈 화면 앱에 붙여넣어요.</p><button id="bkout" style="width:100%;min-height:50px">내 기록 복사</button><textarea id="bkt" aria-label="기록 글자" placeholder="복사한 기록을 여기에 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false" style="${NTA};margin:8px 0"></textarea><button id="bkin" class="blu" style="width:100%;min-height:50px">이 기록으로 바꾸기</button><p id="bkm" style="font-weight:700;color:#b3341b;margin:6px 0 0"></p></div>`);bkUI(d);if($('appgo'))$('appgo').onclick=()=>{audio();INST.prompt();INST=null;redo()};
+  <div class="card"><h3>기록 옮기기</h3><p class="mut" style="margin:2px 0 8px">레벨, 구단, 스토리 기록을 글자로 복사해서 다른 폰이나 홈 화면 앱에 붙여넣어요.</p><button id="bkout" style="width:100%;min-height:50px">내 기록 복사</button><textarea id="bkt" aria-label="기록 글자" placeholder="복사한 기록을 여기에 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false" style="${NTA};margin:8px 0"></textarea><button id="bkin" class="blu" style="width:100%;min-height:50px">이 기록으로 바꾸기</button><p id="bkm" style="font-weight:700;color:#b3341b;margin:6px 0 0"></p></div>
+  <button id="gooss" style="width:100%;min-height:50px">오픈소스 알림</button>`);$('gooss').onclick=()=>{sfx('tick');open2('oss')};bkUI(d);if($('appgo'))$('appgo').onclick=()=>{audio();INST.prompt();INST=null;redo()};
   coin(d.querySelector('canvas'),SKX[myi][0]||'roll');segs(d);$('gosk').onclick=()=>{sfx('good');open2('skill')};$('gofe').onclick=()=>open2('feel');let n=0;$('wipe').onclick=e=>{if(!n++){e.target.textContent='한 번 더 누르면 모두 지워요';e.target.style.background='#ffb3a3';return}NOSAVE=true;try{localStorage.removeItem(SKEY)}catch(_){}location.reload()}}};
 const SLD=[['rh','받은 공 높이',2.4,5,.1,v=>v.toFixed(1)+'m'],['th','토스 높이',2,4.6,.1,v=>v.toFixed(1)+'m'],['gt','게이지 시간',.5,2.5,.1,v=>v.toFixed(1)+'초'],['gd','수비 게이지 시간',.3,1.5,.05,v=>v.toFixed(2)+'초'],['dv','수비 때 달리기',1,1.6,.05,v=>pc(v)+'%'],['rv','달리기',4,14,.2,v=>v.toFixed(1)],['rc','받는 범위',.4,1.8,.05,v=>pc(v)+'cm'],['sp','경기 속도',.4,1.2,.05,v=>pc(v)+'%'],['amp','동작 크기',.6,1.8,.05,v=>pc(v)+'%'],['sway','상체 반동',0,2.5,.1,v=>pc(v)+'%'],['g','중력',3,16,.2,v=>v.toFixed(1)],['fg','내려올 때 빠르기',1,2,.05,v=>pc(v)+'%'],['e','공 탄성',.4,.88,.01,v=>pc(v)+'%'],['mag','공 회전',0,3,.1,v=>v.toFixed(1)+'배']];
 SCR.feel={t:'동작 세부 조절',b:'set',f(p){const d=HTM(p,`<div class="card">${SLD.map(([k,n,a,b,s,f])=>`<label class="sl" for="sl-${k}">${n}<input id="sl-${k}" type="range" min="${a}" max="${b}" step="${s}" value="${P[k]}"><output>${f(P[k])}</output></label>`).join('')}</div><div class="go"><button id="fers">처음 값으로</button></div>`);
   SLD.forEach(([k,,,,,f])=>{const e=$('sl-'+k);e.oninput=()=>{P[k]=+e.value;e.nextSibling.textContent=f(P[k])};e.onchange=save});$('fers').onclick=()=>{Object.assign(P,DEF);save();redo()}}};
 /* ----- 기술 셋팅 ----- */
+/* ----- 오픈소스 알림: 게임에 쓴 무료 오픈소스와 라이선스 원문 ----- */
+const OSS=[["Three.js r128", "3D 화면", "MIT", "https://github.com/mrdoob/three.js", "The MIT License\n\nCopyright © 2010-2021 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE."], ["postprocessing", "강타 충격파 (계산식을 고쳐서 씀)", "zlib", "https://github.com/pmndrs/postprocessing", "Copyright © 2015 Raoul van Rüschen\n This software is provided 'as-is', without any express or implied warranty. In no event will the authors be held liable for any damages arising from the use of this software.\n Permission is granted to anyone to use this software for any purpose, including commercial applications, and to alter it and redistribute it freely, subject to the following restrictions:\n\n1. The origin of this software must not be misrepresented; you must not claim    that you wrote the original software. If you use this software in a product,    an acknowledgment in the product documentation would be appreciated but is    not required.\n\n2. Altered source versions must be plainly marked as such, and must not be    misrepresented as being the original software.\n\n3. This notice may not be removed or altered from any source distribution."], ["canvas-confetti 1.9.4", "이겼을 때 꽃가루", "ISC", "https://github.com/catdad/canvas-confetti", "ISC License\n\nCopyright (c) 2020, Kiril Vatev\n\nPermission to use, copy, modify, and/or distribute this software for any\npurpose with or without fee is hereby granted, provided that the above\ncopyright notice and this permission notice appear in all copies.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES\nWITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF\nMERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR\nANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES\nWHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN\nACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF\nOR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE."]];
+SCR.oss={t:'오픈소스 알림',b:'set',f(p){HTM(p,`<p class="mut" style="margin:0 0 10px">이 게임은 아래의 무료 오픈소스를 써서 만들었어요. 만들어 준 분들께 고마워요.</p>${OSS.map(([n,w,l,u,t])=>`<div class="card"><h3>${n}</h3><p style="margin:2px 0">${w}</p><p class="mut" style="margin:2px 0 8px;overflow-wrap:anywhere">${l} 라이선스<br>${u}</p><details><summary style="min-height:44px;line-height:44px;font-weight:700;cursor:pointer">라이선스 원문 보기</summary><p lang="en" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;margin:4px 0 0;user-select:text;-webkit-user-select:text">${esc(t)}</p></details></div>`).join('')}
+  <div class="card"><h3>글꼴</h3><p style="margin:2px 0">Black Han Sans, Noto Sans KR</p><p class="mut" style="margin:2px 0;overflow-wrap:anywhere">SIL Open Font License 1.1<br>https://openfontlicense.org</p></div>
+  <div class="card"><h3>같이하기 방 번호</h3><p style="margin:2px 0">폰끼리 처음 만날 때 PeerJS 공개 서버를 써요.</p><p class="mut" style="margin:2px 0;overflow-wrap:anywhere">https://peerjs.com</p></div>`)}};
 /* ----- 홈 화면 앱과 기록 옮기기 ----- */
 const WEB=/\.github\.io$/.test(location.hostname),APP=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;let INST=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;if(CUR==='set'&&!$('panel').hidden)redo()});
@@ -2657,8 +2666,10 @@ let fxTr=0;
    1. The origin of this software must not be misrepresented; you must not claim that you wrote the original software. If you use this software in a product, an acknowledgment in the product documentation would be appreciated but is not required.
    2. Altered source versions must be plainly marked as such, and must not be misrepresented as being the original software.
    3. This notice may not be removed or altered from any source distribution. (zlib License) */
-const SW={t:9,d:.45,p:[0,0,0],n:0,last:null,bad:false,m:null,tex:null};
-function swGo(p){SW.n++;SW.p=[...p];SW.last=SW.p.map(v=>Math.round(v*100)/100);if(SET.shk&&!still)SW.t=0}
+const SW={t:9,d:.45,p:[0,0,0],k:1,n:0,last:null,bad:false,m:null,tex:null};
+/* k: 크기 (레전드 1, 크리티컬 .65, 레전드의 크리티컬 1.25), cr: 크리티컬이면 팡 소리 */
+function swGo(p,k=1,cr){SW.n++;SW.p=[...p];SW.k=k;SW.last=[...SW.p.map(v=>Math.round(v*100)/100),k,cr?1:0];if(SET.shk&&!still)SW.t=0;
+  if(cr&&SET.sfx&&live()){noise('sfx',.13,{ty:'bandpass',f:1500,to:450,v:.6});tone('sfx',460,.1,{ty:'square',to:150,v:.2});tone('sfx',72,.42,{ty:'sine',to:32,v:.75,dl:.01})}}
 function swInit(){const m=SW.m=new T3.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{map:{value:null},center:{value:new T3.Vector2()},aspect:{value:1},radius:{value:0},waveSize:{value:.1},maxRadius:{value:1},amplitude:{value:0},glow:{value:0}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`uniform sampler2D map;uniform vec2 center;uniform float aspect,radius,waveSize,maxRadius,amplitude,glow;varying vec2 vUv;
@@ -2670,14 +2681,14 @@ void main(){vec2 uv=vUv,asp=vec2(aspect,1.),diff=(uv-center)*asp;float dist=leng
 function swDraw(dt){ren.render(scene,cam);if(SW.t>=SW.d||SW.bad)return;const u=SW.t/SW.d;SW.t+=dt;
   try{if(!SW.m)swInit();const z=ren.getDrawingBufferSize(SW.z),U=SW.m.uniforms;
     if(!SW.tex||SW.tex.image.width!==z.x||SW.tex.image.height!==z.y){if(SW.tex)SW.tex.dispose();const t=SW.tex=new T3.DataTexture(null,z.x,z.y,T3.RGBFormat);t.minFilter=t.magFilter=T3.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true}
-    const a=SW.a.set(...SW.p),b=SW.b.set(0,1,0).applyQuaternion(cam.quaternion).add(a);a.project(cam);b.project(cam);const k=Math.abs(b.y-a.y)/2,e=1-Math.pow(1-u,2.2);   // k: 1미터가 화면 높이의 얼마인지
+    const a=SW.a.set(...SW.p),b=SW.b.set(0,1,0).applyQuaternion(cam.quaternion).add(a);a.project(cam);b.project(cam);const k=Math.abs(b.y-a.y)/2*SW.k,e=1-Math.pow(1-u,2.2);   // k: 1미터가 화면 높이의 얼마인지
     U.center.value.set((a.x+1)/2,(a.y+1)/2);U.aspect.value=z.x/z.y;U.maxRadius.value=1.8*k;U.waveSize.value=mix(.4,.75,e)*k;U.radius.value=mix(-.1,1.45,e)*k;U.amplitude.value=.24*k*(1-u*u);U.glow.value=.17*(1-u);U.map.value=SW.tex;
     ren.copyFramebufferToTexture(SW.o,SW.tex);const ac=ren.autoClear;ren.autoClear=false;try{ren.render(SW.s,SW.c)}finally{ren.autoClear=ac}}catch(x){SW.bad=true}}
 /* 때리는 순간 (공은 때린 선수 좌표, 그래서 세상 좌표로 바꾼다) */
-function fxAtk(p,z,ty){const v=len(ball.v),big=z===2&&(p.tdiv==='최강부'||LVk(p,'pow')>=4||v>27);if(!big)return;
+function fxAtk(p,z,ty,cr){const v=len(ball.v),big=cr||z===2&&(p.tdiv==='최강부'||LVk(p,'pow')>=4||v>27);if(!big)return;
   const w=q=>p.tm?[-q[0],q[1],-q[2]]:q,P0=w(ball.p),D=w(ball.v),k=cl((v-22)/12,0,1);
-  fxRing(P0,D,.12,1.25+.5*k,.24,.95);fxRing(P0,D,.08,.8+.3*k,.34,.55);fxTr=.42+.2*k;if(p.tdiv==='레전드')swGo(P0);
-  puff.push({p:w([p.x,0,p.z]),t:0});if(SET.shk)shake=Math.max(shake,.28+.2*k);hold=Math.max(hold,.05+.04*k);
+  fxRing(P0,D,.12,1.25+.5*k,.24,.95);fxRing(P0,D,.08,.8+.3*k,.34,.55);fxTr=.42+.2*k;if(p.tdiv==='레전드'||cr)swGo(P0,p.tdiv==='레전드'?cr?1.25:1:.65,cr);
+  puff.push({p:w([p.x,0,p.z]),t:0});if(SET.shk)shake=Math.max(shake,.28+.2*k);hold=Math.max(hold,.05+.04*k+(cr?.04:0));
   if(SET.sfx&&live()){tone('sfx',95,.32,{ty:'sine',to:38,v:.7});noise('sfx',.09,{ty:'highpass',f:2200,v:.35});noise('sfx',.22,{ty:'lowpass',f:500,to:120,v:.4,dl:.01})}}
 /* 센 공을 받는 순간: 감속을 못 하면 몸이 밀리고 공기가 팡 */
 function fxRecv(p,vin,c){if(vin<13)return;const k=cl((vin-13)/7,0,1)*(1-c*.8),w=q=>p.tm?[-q[0],q[1],-q[2]]:q,P0=w(ball.p),D=w(ball.v);
@@ -2688,6 +2699,12 @@ function fxTick(dt){for(const m of FXR){if(!m.on)continue;m.t+=dt;const u=m.t/m.
   for(const g of FXG){if(!g.on)continue;g.t+=dt;const u=g.t/.18;if(u>=1){g.on=0;g.m.visible=false;continue}g.m.material.opacity=g.o*(1-u)}
   if(fxTr>0){fxTr-=dt;if(len(ball.v)>15)fxGhost(ball.p,1,.45*Math.min(1,fxTr/.2))}}
 /* 밀림: 몸 전체를 잠깐 뒤로 */
+/* 지친 선수 (체력 20 밑): 땀방울이 튀고, 랠리 사이에 헉헉댄다 */
+const TRG=new T3.Group(),TRD=[];scene.add(TRG);
+function tireFx(dt){TRG.visible=true;for(const d of TRD){if(!d.on)continue;d.t+=dt;if(d.t>.75){d.on=0;d.m.visible=false;continue}d.v[1]-=7*dt;d.m.position.x+=d.v[0]*dt;d.m.position.y+=d.v[1]*dt;d.m.position.z+=d.v[2]*dt}
+  if(!dt||MODE!=='match')return;for(const p of PS){if(p.off||!p.J||p.sta>=20)continue;
+    if((p.swT=(p.swT??Math.random()*.4)-dt)<0){p.swT=.22+Math.random()*.25;let d=TRD.find(q=>!q.on);if(!d&&TRD.length<18)TRD.push(d={m:part(sph(.095,8,6),flat('#7fd4ff'),.024,TRG)});if(d){const n=p.J.neck,s=Math.random()<.5?-1:1;d.on=1;d.t=0;d.v=[s*(.7+Math.random()*.5),1.5+Math.random()*.6,(Math.random()-.5)*.6];d.m.position.set(n[0]+s*.24,n[1]+.42,n[2]);d.m.scale.set(1,1.35,1);d.m.visible=true}}
+    if((p.hfT=(p.hfT??1+Math.random()*3)-dt)<0&&(state==='wait'||state==='end')){p.hfT=7+Math.random()*6;if(!BUBS.some(b=>b.p===p))bub(p,['헉헉…','후우…','아이고 다리야…'][Math.random()*3|0])}}}
 const FXD=['tl','tr','ul','ur','f','r','b'];   // 위치가 아니라 방향인 것들은 밀지 않는다
 function fxKB(p,J){const b=p.kb;if(!b)return J;const e=(tick-b.t)*DT;if(e>.45){p.kb=null;return J}const a=(e<.06?e/.06:Math.max(0,1-(e-.06)/.38))*b.d,f=p.tm?-1:1;
   for(const k in J){if(FXD.includes(k))continue;const Q=J[k];if(Array.isArray(Q)&&Q.length===3&&typeof Q[0]==='number'){Q[0]+=b.x*a;Q[2]+=f*a}}return J}
@@ -3433,6 +3450,7 @@ const GUIDE=[['초보','1레벨~6레벨',`<ul><li><b>한 걸음 뒤에 서기</b
  ['중수','7레벨~14레벨',`<ul><li><b>읽고 서기</b> 상대가 같은 곳으로 두 번 때리면 세 번째도 그쪽이에요. 미리 반 걸음 옮겨 서요.</li>
   <li><b>짧은 공은 앞줄이</b> 살짝 놓기는 세터와 공격수가, 긴 공은 수비가 맡아요. MY로 부르면 동료가 비켜 줘요.</li>
   <li><b>몸 던지기 열기</b> 발 닿기를 3단계로 올리면 몸 던지기가 나와요. 못 닿던 공을 살려요.</li>
+  <li><b>크리티컬</b> 주황으로 때리면 가끔 터져요. 검정 바로 앞에서 뗄수록 잘 터지고, 지치면 덜 터져요. 공이 더 빨리 날아가요.</li>
   <li><b>공격은 섞기</b> 빨강 강타와 살짝 놓기를 섞으면 상대 수비가 앞뒤로 흔들려요.</li>
   <li><b>튕겨 넘어간 공</b> 센 공이 튕겨 네트를 넘어가도 상대 코트 안이면 살아 있는 공이에요. 밖이면 실점이고 서브권을 넘겨줘요.</li></ul>`],
  ['고수','15레벨~만렙',`<ul><li><b>감속해서 받기</b> 버티기가 높으면 센 공을 머리는 몸을 젖혀, 발은 다리를 살짝 빼서 죽여 받아요. 받자마자 반격하기 좋아요.</li>
@@ -3462,7 +3480,7 @@ function frame(dt,now){
   if(charge){let bg;const K=(BK()*100).toFixed(1),H6=HWD();if(isServe())bg='#fff3b8 0%,#ffb21f 93%,#111 93%';else if(i===2)bg='#e6f3fb 40%,#35b653 40% 65%,#ff8a2a 65% 93%,#111 93%';else if(isOver())bg='#e3d2ff 0%,#a866ff 93%,#111 93%';else if(i===0){const a=(59-H6*100).toFixed(1),b=(59+H6*100).toFixed(1);bg=`#ffd9cc 0%,#e6f3fb ${a}%,#35b653 ${a}% ${b}%,#ff8a2a ${b}% 93%,#111 93%`}else{const c=goalG(),w=.6/(tossAim(.5,0,0).mx-.5)*BK()/SK6('tk','tim'),a=Math.max(0,c-w)*100,b=Math.min(.9,c+w)*100;bg=`#e6f3fb ${a}%,#35b653 ${a}% ${b}%,#ff8a2a ${b}% 93%,#111 93%`}
     bg=bg.replace(/93%/g,K+'%');pg.style.background=`linear-gradient(90deg,${bg})`;V.set(joints.neck[0],joints.neck[1]+.62,joints.neck[2]).project(cam);pg.style.transform=`translate(${cl((V.x+1)/2*innerWidth,66,innerWidth-66)}px,${(1-V.y)/2*innerHeight-8}px)`;pg.firstChild.style.left=G*95+'%'}
   $('rcv').classList.toggle('on',!!ready);$('my').hidden=!!DR&&!DR.st.my;showMy()}
-window.__t={SW,swGo,fxAtk,netSnap,netApply,NET,ren,gv,hqT(){const q=hq(0,.5,BT(0),'lift',2.5);return q?{t:q.n*DT,x:q.x,z:q.z}:null},get paused(){return paused},MC:()=>MC,ST:()=>ST,vnTap,vnSkip,vnBack,vnExit,get SVN(){return SVN},fxOn:()=>FXR.filter(r=>r.on).length,step,solve,get spn(){return spn},sc:()=>sc,sco:()=>sc,get AC(){return AC},BUS,VB,audio,sfx,hit,vox,myShout,bgmTick,ptSnd,nextIdx,PS,SHD:()=>[shD,GS[0].d===shD&&poss===0||GS[1].d===shD&&poss===1],get srvP(){return server()},get me(){return me},SET,P,ME,SCR,LES,log,setMe,startMatch,startTut,open2,home,coin,shot,SK,hook(f){dbgHit=f},setDemo(v){demo=v},get DR(){return DR},get who(){return who},get sc(){return sc},get sets(){return sets},get tq(){return tq},get by(){return by},get CL(){return CL},set CL(v){CL=v},get RES(){return RES},newClub,cam,frame,ball,setOv(t,o){PS.forEach(p=>{if(p.tm===t&&!p.hero){p.ov=o;tune(p)}})},get s(){return{state,touch,bn,poss,serving,srv,land,MODE,paused,msg:$('msg').textContent,zo,hold,tick,setNo}},stop(){off=true}};let off=false;
+window.__t={critP,BN:()=>BN,aiSub,MQ,TRD,BUBS:()=>BUBS,SW,swGo,fxAtk,netSnap,netApply,NET,ren,gv,hqT(){const q=hq(0,.5,BT(0),'lift',2.5);return q?{t:q.n*DT,x:q.x,z:q.z}:null},get paused(){return paused},MC:()=>MC,ST:()=>ST,vnTap,vnSkip,vnBack,vnExit,get SVN(){return SVN},fxOn:()=>FXR.filter(r=>r.on).length,step,solve,get spn(){return spn},sc:()=>sc,sco:()=>sc,get AC(){return AC},BUS,VB,audio,sfx,hit,vox,myShout,bgmTick,ptSnd,nextIdx,PS,SHD:()=>[shD,GS[0].d===shD&&poss===0||GS[1].d===shD&&poss===1],get srvP(){return server()},get me(){return me},SET,P,ME,SCR,LES,log,setMe,startMatch,startTut,open2,home,coin,shot,SK,hook(f){dbgHit=f},setDemo(v){demo=v},get DR(){return DR},get who(){return who},get sc(){return sc},get sets(){return sets},get tq(){return tq},get by(){return by},get CL(){return CL},set CL(v){CL=v},get RES(){return RES},newClub,cam,frame,ball,setOv(t,o){PS.forEach(p=>{if(p.tm===t&&!p.hero){p.ov=o;tune(p)}})},get s(){return{state,touch,bn,poss,serving,srv,land,MODE,paused,msg:$('msg').textContent,zo,hold,tick,setNo}},stop(){off=true}};let off=false;
 function loop(t){if(off)return;requestAnimationFrame(loop);const raw=(t-last0)/1000||0,dt=Math.min(.04,raw);last0=t;
   /* 느린 폰에서는 화면 해상도를 낮춰 끊김을 줄인다 */
   if(MODE!=='home'&&!paused&&raw<.2){slowN++;slowT+=raw;if(slowN>=100){if(slowT/slowN>1/43&&PRX>1.01){PRX=Math.max(1,PRX-.35);size()}slowN=slowT=0}}
@@ -3602,7 +3620,7 @@ function netApply(m){if(!NET.guest||MODE!=='match'||!Array.isArray(m.p)||!Array.
   const b=m.b;ball.p=[g*b[0],b[1],g*b[2]];ball.v=[g*b[3],b[4],g*b[5]];ball.w=[g*b[6],b[7],g*b[8]];
   m.p.forEach((q,i)=>{const p=PS[(i+o)%8];if(!q)return;if(p===me){const k={tx:p.tx,tz:p.tz,x:p.x,z:p.z,vx:p.vx,vz:p.vz},near=Math.hypot(q.x-p.x,q.z-p.z)<.6&&!q.sw;Object.assign(p,q);p.tx=k.tx;p.tz=k.tz;if(near){p.x=k.x;p.z=k.z;p.vx=k.vx;p.vz=k.vz}}else Object.assign(p,q)});
   /* 레전드 강타 충격파: 번호가 바뀌면 새로 터진 것 */
-  {const a=Array.isArray(m.aw)?m.aw:[0],n0=NET.aw;NET.aw=a[0];if(n0!=null&&a[0]>n0&&a.length===4)swGo([g*a[1],+a[2]||0,g*a[3]])}
+  {const a=Array.isArray(m.aw)?m.aw:[0],n0=NET.aw;NET.aw=a[0];if(n0!=null&&a[0]>n0&&a.length>3)swGo([g*a[1],+a[2]||0,g*a[3]],cl(+a[4]||1,.3,1.5),a[5])}
   if(who===me&&wh0!==me&&state==='play'&&!serving&&poss===0)say(touch===2?'공격!':touch?'토스!':'내 공!',.9);
   if(st0!==state||sv0!==serving)showServe();predict()}
 /* 손님의 한 틱: 계산은 하지 않고 움직임만 이어 그린다 */
