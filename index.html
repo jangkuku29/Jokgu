@@ -1996,7 +1996,7 @@ const CAST={park:{n:'박반장',c:'#d8382e',kit:WORK,look:{...AJ},lv:[2,2,1,1,1,
  tak:{skin:'#f2c9a0',hair:'#5a3a28',hs:9,eye:0,es:0,et:2,mouth:2,beard:1,brow:1,ck:0,top:0},
  jang:{skin:'#f2c9a0',hair:'#222a44',hs:7,eye:0,es:0,mouth:0,beard:1,brow:0,ck:0,top:0},
  mawon:{skin:'#f2c9a0',hair:'#a2a2a6',hs:15,eye:0,mouth:0,brow:2,top:0},
- ssog:{skin:'#f2c9a0',hair:'#b08a35',hs:2,eye:0,et:2,mouth:2,beard:4,brow:1,ck:0,top:0,iris:'#3a4254'},
+ ssog:{skin:'#f2c9a0',hair:'#b08a35',hs:2,eye:0,et:1,mouth:0,beard:4,brow:0,ck:0,top:0,iris:'#3a4254'},
  kang:{skin:'#f2c9a0',hair:'#1a1a22',hs:2,eye:0,et:2,mouth:1,beard:1,brow:1,ck:0,acc:['band'],bc:'#2b2b30'},
  park:{skin:'#d9a273',hair:'#26231f',hs:13,eye:0,es:0,mouth:0,beard:1,sb:.22,brow:1,ck:0},
  kim:{skin:'#d9a273',hair:'#1a1a22',hs:3,eye:0,es:0,mouth:0,beard:1,sb:.22,brow:1,ck:0,acc:['helm']}};
@@ -2266,7 +2266,7 @@ function vnMood(s){const t=s.t||'',h=['hwang','ryu','tak','jang'].includes(s.who
    표정: c 평소, s 웃음, a 화남·외침, w 걱정, k 놀람 / co 말할 때, sm 웃다 입 다문 순간, cb 눈 깜빡 ===== */
 const ARTM={"choi":[216.0,5.0,220.5,463,528,["c","s","w","k","co","cb"]],"boss":[225.0,4.0,224.4,485,522,["c","s","cb"]],"hwang":[243.5,4.0,229.1,492,512,["c","s","co","sm"]],"ssubi":[172.0,4.0,241.2,391,529,["c","w","co","cb"]],"ryu":[215.5,5.0,243.5,468,547,["c","w","cb"]],"nam":[218.0,5.0,240.5,472,544,["c","s","w","k","co","sm","cb"]],"hun":[244.0,4.0,233.6,509,539,["c","s","cb"]],"yong":[237.0,4.0,250.6,505,556,["c","s","co","sm","cb"]],"mew":[212.0,4.0,243.6,465,552,["c","s","w","co","sm","cb"]],"ssog":[219.5,4.0,254.4,470,551,["c","w","cb"]],"heo":[215.0,4.0,225.6,466,531,["c","cb"]],"jeon":[209.5,4.0,235.5,465,538,["c","cb"]],"park":[334.0,5.0,375.0,696,1343,["c","s","a","k","co","sm","cb"]],"kim":[331.5,5.0,415.0,697,1383,["c","s","a","w","co","sm","cb"]],"me":[330.5,5.0,391.0,700,1359,["c","s","a","k","co","sm","cb"]],"meu":[325.0,5.0,393.0,702,1361,["c","s","a","k","co","sm","cb"]],"tak":[323.0,4.0,374.0,681,1001,["c"]],"jang":[312.0,5.0,377.0,669,1005,["c"]],"mawon":[339.0,5.0,361.0,710,989,["c"]],"kang":[310.0,5.0,381.3,674,1016,["c"]]},ARTI={};
 /* 그림 한 장. 아직 안 왔으면 null, 못 받았으면 bad */
-function art(k){let i=ARTI[k];if(!i){i=ARTI[k]=new Image();i.onload=()=>{i.ok=1;if(i.cb)i.cb()};i.onerror=()=>{if(!i.re){i.re=1;setTimeout(()=>{i.src='art/'+k+'.webp?r'+Date.now()},900)}else i.bad=1};i.src='art/'+k+'.webp?v=5'}return i.ok?i:i.bad?false:null}
+function art(k){let i=ARTI[k];if(!i){i=ARTI[k]=new Image();i.onload=()=>{i.ok=1;if(i.cb)i.cb()};i.onerror=()=>{if(!i.re){i.re=1;setTimeout(()=>{i.src='art/'+k+'.webp?r'+Date.now()},900)}else i.bad=1};i.src='art/'+k+'.webp?v=6'}return i.ok?i:i.bad?false:null}
 const vnMeA=bg=>['gym','hall','river'].includes(bg)?'meu':['lot','yard'].includes(bg)?'mew':'me',vnAid=(id,bg)=>id==='me'?vnMeA(bg):id;
 const vnBgA=(bg,ev)=>'bg_'+(bg==='lot'&&ev?'lote':bg);
 /* 장면에 나올 그림을 미리 받아 둔다 */
