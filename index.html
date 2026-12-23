@@ -2,6 +2,7 @@
 <title>족구 3D 블렌더 시험판</title>
 <meta name="claude:search" content="만화풍 3D 족구 게임. 화면을 끌어 이동하고 버튼 하나로 서브, 받기, 토스, 공격을 하는 4대4 경기. 구단을 만들어 4부 리그에서 최강부 우승까지 올라가는 시즌 모드, 친선 경기, 선수 꾸미기와 능력치 성장, 그림 코인으로 고르는 기술 셋팅, 수비·토스·공격·서브 튜토리얼이 있다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" type="image/png" href="icons/icon-192.png"><meta name="theme-color" content="#14261c"><meta name="apple-mobile-web-app-title" content="족구"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light;--ink:#14261c;--paper:#fffdf4;--blue:#1f5fd6;--fire:#ff6a1a;--sun:#ffd43a;--green:#2a9d4a;--mut:#56655b;--soft:#eef0e2}
@@ -155,6 +156,911 @@ addEventListener('error',e=>{if(e.message)fail(e.message+' ('+(e.lineno||0)+':'+
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+/* canvas-confetti 1.9.4 (https://github.com/catdad/canvas-confetti)
+ISC License
+
+Copyright (c) 2020, Kiril Vatev
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+*/
+// canvas-confetti v1.9.4 built on 2025-10-25T05:14:56.640Z
+!(function (window, module) {
+// source content
+/* globals Map */
+
+(function main(global, module, isWorker, workerSize) {
+  var canUseWorker = !!(
+    global.Worker &&
+    global.Blob &&
+    global.Promise &&
+    global.OffscreenCanvas &&
+    global.OffscreenCanvasRenderingContext2D &&
+    global.HTMLCanvasElement &&
+    global.HTMLCanvasElement.prototype.transferControlToOffscreen &&
+    global.URL &&
+    global.URL.createObjectURL);
+
+  var canUsePaths = typeof Path2D === 'function' && typeof DOMMatrix === 'function';
+  var canDrawBitmap = (function () {
+    // this mostly supports ssr
+    if (!global.OffscreenCanvas) {
+      return false;
+    }
+
+    try {
+      var canvas = new OffscreenCanvas(1, 1);
+      var ctx = canvas.getContext('2d');
+      ctx.fillRect(0, 0, 1, 1);
+      var bitmap = canvas.transferToImageBitmap();
+      ctx.createPattern(bitmap, 'no-repeat');
+    } catch (e) {
+      return false;
+    }
+
+    return true;
+  })();
+
+  function noop() {}
+
+  // create a promise if it exists, otherwise, just
+  // call the function directly
+  function promise(func) {
+    var ModulePromise = module.exports.Promise;
+    var Prom = ModulePromise !== void 0 ? ModulePromise : global.Promise;
+
+    if (typeof Prom === 'function') {
+      return new Prom(func);
+    }
+
+    func(noop, noop);
+
+    return null;
+  }
+
+  var bitmapMapper = (function (skipTransform, map) {
+    // see https://github.com/catdad/canvas-confetti/issues/209
+    // creating canvases is actually pretty expensive, so we should create a
+    // 1:1 map for bitmap:canvas, so that we can animate the confetti in
+    // a performant manner, but also not store them forever so that we don't
+    // have a memory leak
+    return {
+      transform: function(bitmap) {
+        if (skipTransform) {
+          return bitmap;
+        }
+
+        if (map.has(bitmap)) {
+          return map.get(bitmap);
+        }
+
+        var canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(bitmap, 0, 0);
+
+        map.set(bitmap, canvas);
+
+        return canvas;
+      },
+      clear: function () {
+        map.clear();
+      }
+    };
+  })(canDrawBitmap, new Map());
+
+  var raf = (function () {
+    var TIME = Math.floor(1000 / 60);
+    var frame, cancel;
+    var frames = {};
+    var lastFrameTime = 0;
+
+    if (typeof requestAnimationFrame === 'function' && typeof cancelAnimationFrame === 'function') {
+      frame = function (cb) {
+        var id = Math.random();
+
+        frames[id] = requestAnimationFrame(function onFrame(time) {
+          if (lastFrameTime === time || lastFrameTime + TIME - 1 < time) {
+            lastFrameTime = time;
+            delete frames[id];
+
+            cb();
+          } else {
+            frames[id] = requestAnimationFrame(onFrame);
+          }
+        });
+
+        return id;
+      };
+      cancel = function (id) {
+        if (frames[id]) {
+          cancelAnimationFrame(frames[id]);
+        }
+      };
+    } else {
+      frame = function (cb) {
+        return setTimeout(cb, TIME);
+      };
+      cancel = function (timer) {
+        return clearTimeout(timer);
+      };
+    }
+
+    return { frame: frame, cancel: cancel };
+  }());
+
+  var getWorker = (function () {
+    var worker;
+    var prom;
+    var resolves = {};
+
+    function decorate(worker) {
+      function execute(options, callback) {
+        worker.postMessage({ options: options || {}, callback: callback });
+      }
+      worker.init = function initWorker(canvas) {
+        var offscreen = canvas.transferControlToOffscreen();
+        worker.postMessage({ canvas: offscreen }, [offscreen]);
+      };
+
+      worker.fire = function fireWorker(options, size, done) {
+        if (prom) {
+          execute(options, null);
+          return prom;
+        }
+
+        var id = Math.random().toString(36).slice(2);
+
+        prom = promise(function (resolve) {
+          function workerDone(msg) {
+            if (msg.data.callback !== id) {
+              return;
+            }
+
+            delete resolves[id];
+            worker.removeEventListener('message', workerDone);
+
+            prom = null;
+
+            bitmapMapper.clear();
+
+            done();
+            resolve();
+          }
+
+          worker.addEventListener('message', workerDone);
+          execute(options, id);
+
+          resolves[id] = workerDone.bind(null, { data: { callback: id }});
+        });
+
+        return prom;
+      };
+
+      worker.reset = function resetWorker() {
+        worker.postMessage({ reset: true });
+
+        for (var id in resolves) {
+          resolves[id]();
+          delete resolves[id];
+        }
+      };
+    }
+
+    return function () {
+      if (worker) {
+        return worker;
+      }
+
+      if (!isWorker && canUseWorker) {
+        var code = [
+          'var CONFETTI, SIZE = {}, module = {};',
+          '(' + main.toString() + ')(this, module, true, SIZE);',
+          'onmessage = function(msg) {',
+          '  if (msg.data.options) {',
+          '    CONFETTI(msg.data.options).then(function () {',
+          '      if (msg.data.callback) {',
+          '        postMessage({ callback: msg.data.callback });',
+          '      }',
+          '    });',
+          '  } else if (msg.data.reset) {',
+          '    CONFETTI && CONFETTI.reset();',
+          '  } else if (msg.data.resize) {',
+          '    SIZE.width = msg.data.resize.width;',
+          '    SIZE.height = msg.data.resize.height;',
+          '  } else if (msg.data.canvas) {',
+          '    SIZE.width = msg.data.canvas.width;',
+          '    SIZE.height = msg.data.canvas.height;',
+          '    CONFETTI = module.exports.create(msg.data.canvas);',
+          '  }',
+          '}',
+        ].join('\n');
+        try {
+          worker = new Worker(URL.createObjectURL(new Blob([code])));
+        } catch (e) {
+          // eslint-disable-next-line no-console
+          typeof console !== 'undefined' && typeof console.warn === 'function' ? console.warn('🎊 Could not load worker', e) : null;
+
+          return null;
+        }
+
+        decorate(worker);
+      }
+
+      return worker;
+    };
+  })();
+
+  var defaults = {
+    particleCount: 50,
+    angle: 90,
+    spread: 45,
+    startVelocity: 45,
+    decay: 0.9,
+    gravity: 1,
+    drift: 0,
+    ticks: 200,
+    x: 0.5,
+    y: 0.5,
+    shapes: ['square', 'circle'],
+    zIndex: 100,
+    colors: [
+      '#26ccff',
+      '#a25afd',
+      '#ff5e7e',
+      '#88ff5a',
+      '#fcff42',
+      '#ffa62d',
+      '#ff36ff'
+    ],
+    // probably should be true, but back-compat
+    disableForReducedMotion: false,
+    scalar: 1
+  };
+
+  function convert(val, transform) {
+    return transform ? transform(val) : val;
+  }
+
+  function isOk(val) {
+    return !(val === null || val === undefined);
+  }
+
+  function prop(options, name, transform) {
+    return convert(
+      options && isOk(options[name]) ? options[name] : defaults[name],
+      transform
+    );
+  }
+
+  function onlyPositiveInt(number){
+    return number < 0 ? 0 : Math.floor(number);
+  }
+
+  function randomInt(min, max) {
+    // [min, max)
+    return Math.floor(Math.random() * (max - min)) + min;
+  }
+
+  function toDecimal(str) {
+    return parseInt(str, 16);
+  }
+
+  function colorsToRgb(colors) {
+    return colors.map(hexToRgb);
+  }
+
+  function hexToRgb(str) {
+    var val = String(str).replace(/[^0-9a-f]/gi, '');
+
+    if (val.length < 6) {
+        val = val[0]+val[0]+val[1]+val[1]+val[2]+val[2];
+    }
+
+    return {
+      r: toDecimal(val.substring(0,2)),
+      g: toDecimal(val.substring(2,4)),
+      b: toDecimal(val.substring(4,6))
+    };
+  }
+
+  function getOrigin(options) {
+    var origin = prop(options, 'origin', Object);
+    origin.x = prop(origin, 'x', Number);
+    origin.y = prop(origin, 'y', Number);
+
+    return origin;
+  }
+
+  function setCanvasWindowSize(canvas) {
+    canvas.width = document.documentElement.clientWidth;
+    canvas.height = document.documentElement.clientHeight;
+  }
+
+  function setCanvasRectSize(canvas) {
+    var rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+  }
+
+  function getCanvas(zIndex) {
+    var canvas = document.createElement('canvas');
+
+    canvas.style.position = 'fixed';
+    canvas.style.top = '0px';
+    canvas.style.left = '0px';
+    canvas.style.pointerEvents = 'none';
+    canvas.style.zIndex = zIndex;
+
+    return canvas;
+  }
+
+  function ellipse(context, x, y, radiusX, radiusY, rotation, startAngle, endAngle, antiClockwise) {
+    context.save();
+    context.translate(x, y);
+    context.rotate(rotation);
+    context.scale(radiusX, radiusY);
+    context.arc(0, 0, 1, startAngle, endAngle, antiClockwise);
+    context.restore();
+  }
+
+  function randomPhysics(opts) {
+    var radAngle = opts.angle * (Math.PI / 180);
+    var radSpread = opts.spread * (Math.PI / 180);
+
+    return {
+      x: opts.x,
+      y: opts.y,
+      wobble: Math.random() * 10,
+      wobbleSpeed: Math.min(0.11, Math.random() * 0.1 + 0.05),
+      velocity: (opts.startVelocity * 0.5) + (Math.random() * opts.startVelocity),
+      angle2D: -radAngle + ((0.5 * radSpread) - (Math.random() * radSpread)),
+      tiltAngle: (Math.random() * (0.75 - 0.25) + 0.25) * Math.PI,
+      color: opts.color,
+      shape: opts.shape,
+      tick: 0,
+      totalTicks: opts.ticks,
+      decay: opts.decay,
+      drift: opts.drift,
+      random: Math.random() + 2,
+      tiltSin: 0,
+      tiltCos: 0,
+      wobbleX: 0,
+      wobbleY: 0,
+      gravity: opts.gravity * 3,
+      ovalScalar: 0.6,
+      scalar: opts.scalar,
+      flat: opts.flat
+    };
+  }
+
+  function updateFetti(context, fetti) {
+    fetti.x += Math.cos(fetti.angle2D) * fetti.velocity + fetti.drift;
+    fetti.y += Math.sin(fetti.angle2D) * fetti.velocity + fetti.gravity;
+    fetti.velocity *= fetti.decay;
+
+    if (fetti.flat) {
+      fetti.wobble = 0;
+      fetti.wobbleX = fetti.x + (10 * fetti.scalar);
+      fetti.wobbleY = fetti.y + (10 * fetti.scalar);
+
+      fetti.tiltSin = 0;
+      fetti.tiltCos = 0;
+      fetti.random = 1;
+    } else {
+      fetti.wobble += fetti.wobbleSpeed;
+      fetti.wobbleX = fetti.x + ((10 * fetti.scalar) * Math.cos(fetti.wobble));
+      fetti.wobbleY = fetti.y + ((10 * fetti.scalar) * Math.sin(fetti.wobble));
+
+      fetti.tiltAngle += 0.1;
+      fetti.tiltSin = Math.sin(fetti.tiltAngle);
+      fetti.tiltCos = Math.cos(fetti.tiltAngle);
+      fetti.random = Math.random() + 2;
+    }
+
+    var progress = (fetti.tick++) / fetti.totalTicks;
+
+    var x1 = fetti.x + (fetti.random * fetti.tiltCos);
+    var y1 = fetti.y + (fetti.random * fetti.tiltSin);
+    var x2 = fetti.wobbleX + (fetti.random * fetti.tiltCos);
+    var y2 = fetti.wobbleY + (fetti.random * fetti.tiltSin);
+
+    context.fillStyle = 'rgba(' + fetti.color.r + ', ' + fetti.color.g + ', ' + fetti.color.b + ', ' + (1 - progress) + ')';
+
+    context.beginPath();
+
+    if (canUsePaths && fetti.shape.type === 'path' && typeof fetti.shape.path === 'string' && Array.isArray(fetti.shape.matrix)) {
+      context.fill(transformPath2D(
+        fetti.shape.path,
+        fetti.shape.matrix,
+        fetti.x,
+        fetti.y,
+        Math.abs(x2 - x1) * 0.1,
+        Math.abs(y2 - y1) * 0.1,
+        Math.PI / 10 * fetti.wobble
+      ));
+    } else if (fetti.shape.type === 'bitmap') {
+      var rotation = Math.PI / 10 * fetti.wobble;
+      var scaleX = Math.abs(x2 - x1) * 0.1;
+      var scaleY = Math.abs(y2 - y1) * 0.1;
+      var width = fetti.shape.bitmap.width * fetti.scalar;
+      var height = fetti.shape.bitmap.height * fetti.scalar;
+
+      var matrix = new DOMMatrix([
+        Math.cos(rotation) * scaleX,
+        Math.sin(rotation) * scaleX,
+        -Math.sin(rotation) * scaleY,
+        Math.cos(rotation) * scaleY,
+        fetti.x,
+        fetti.y
+      ]);
+
+      // apply the transform matrix from the confetti shape
+      matrix.multiplySelf(new DOMMatrix(fetti.shape.matrix));
+
+      var pattern = context.createPattern(bitmapMapper.transform(fetti.shape.bitmap), 'no-repeat');
+      pattern.setTransform(matrix);
+
+      context.globalAlpha = (1 - progress);
+      context.fillStyle = pattern;
+      context.fillRect(
+        fetti.x - (width / 2),
+        fetti.y - (height / 2),
+        width,
+        height
+      );
+      context.globalAlpha = 1;
+    } else if (fetti.shape === 'circle') {
+      context.ellipse ?
+        context.ellipse(fetti.x, fetti.y, Math.abs(x2 - x1) * fetti.ovalScalar, Math.abs(y2 - y1) * fetti.ovalScalar, Math.PI / 10 * fetti.wobble, 0, 2 * Math.PI) :
+        ellipse(context, fetti.x, fetti.y, Math.abs(x2 - x1) * fetti.ovalScalar, Math.abs(y2 - y1) * fetti.ovalScalar, Math.PI / 10 * fetti.wobble, 0, 2 * Math.PI);
+    } else if (fetti.shape === 'star') {
+      var rot = Math.PI / 2 * 3;
+      var innerRadius = 4 * fetti.scalar;
+      var outerRadius = 8 * fetti.scalar;
+      var x = fetti.x;
+      var y = fetti.y;
+      var spikes = 5;
+      var step = Math.PI / spikes;
+
+      while (spikes--) {
+        x = fetti.x + Math.cos(rot) * outerRadius;
+        y = fetti.y + Math.sin(rot) * outerRadius;
+        context.lineTo(x, y);
+        rot += step;
+
+        x = fetti.x + Math.cos(rot) * innerRadius;
+        y = fetti.y + Math.sin(rot) * innerRadius;
+        context.lineTo(x, y);
+        rot += step;
+      }
+    } else {
+      context.moveTo(Math.floor(fetti.x), Math.floor(fetti.y));
+      context.lineTo(Math.floor(fetti.wobbleX), Math.floor(y1));
+      context.lineTo(Math.floor(x2), Math.floor(y2));
+      context.lineTo(Math.floor(x1), Math.floor(fetti.wobbleY));
+    }
+
+    context.closePath();
+    context.fill();
+
+    return fetti.tick < fetti.totalTicks;
+  }
+
+  function animate(canvas, fettis, resizer, size, done) {
+    var animatingFettis = fettis.slice();
+    var context = canvas.getContext('2d');
+    var animationFrame;
+    var destroy;
+
+    var prom = promise(function (resolve) {
+      function onDone() {
+        animationFrame = destroy = null;
+
+        context.clearRect(0, 0, size.width, size.height);
+        bitmapMapper.clear();
+
+        done();
+        resolve();
+      }
+
+      function update() {
+        if (isWorker && !(size.width === workerSize.width && size.height === workerSize.height)) {
+          size.width = canvas.width = workerSize.width;
+          size.height = canvas.height = workerSize.height;
+        }
+
+        if (!size.width && !size.height) {
+          resizer(canvas);
+          size.width = canvas.width;
+          size.height = canvas.height;
+        }
+
+        context.clearRect(0, 0, size.width, size.height);
+
+        animatingFettis = animatingFettis.filter(function (fetti) {
+          return updateFetti(context, fetti);
+        });
+
+        if (animatingFettis.length) {
+          animationFrame = raf.frame(update);
+        } else {
+          onDone();
+        }
+      }
+
+      animationFrame = raf.frame(update);
+      destroy = onDone;
+    });
+
+    return {
+      addFettis: function (fettis) {
+        animatingFettis = animatingFettis.concat(fettis);
+
+        return prom;
+      },
+      canvas: canvas,
+      promise: prom,
+      reset: function () {
+        if (animationFrame) {
+          raf.cancel(animationFrame);
+        }
+
+        if (destroy) {
+          destroy();
+        }
+      }
+    };
+  }
+
+  function confettiCannon(canvas, globalOpts) {
+    var isLibCanvas = !canvas;
+    var allowResize = !!prop(globalOpts || {}, 'resize');
+    var hasResizeEventRegistered = false;
+    var globalDisableForReducedMotion = prop(globalOpts, 'disableForReducedMotion', Boolean);
+    var shouldUseWorker = canUseWorker && !!prop(globalOpts || {}, 'useWorker');
+    var worker = shouldUseWorker ? getWorker() : null;
+    var resizer = isLibCanvas ? setCanvasWindowSize : setCanvasRectSize;
+    var initialized = (canvas && worker) ? !!canvas.__confetti_initialized : false;
+    var preferLessMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion)').matches;
+    var animationObj;
+
+    function fireLocal(options, size, done) {
+      var particleCount = prop(options, 'particleCount', onlyPositiveInt);
+      var angle = prop(options, 'angle', Number);
+      var spread = prop(options, 'spread', Number);
+      var startVelocity = prop(options, 'startVelocity', Number);
+      var decay = prop(options, 'decay', Number);
+      var gravity = prop(options, 'gravity', Number);
+      var drift = prop(options, 'drift', Number);
+      var colors = prop(options, 'colors', colorsToRgb);
+      var ticks = prop(options, 'ticks', Number);
+      var shapes = prop(options, 'shapes');
+      var scalar = prop(options, 'scalar');
+      var flat = !!prop(options, 'flat');
+      var origin = getOrigin(options);
+
+      var temp = particleCount;
+      var fettis = [];
+
+      var startX = canvas.width * origin.x;
+      var startY = canvas.height * origin.y;
+
+      while (temp--) {
+        fettis.push(
+          randomPhysics({
+            x: startX,
+            y: startY,
+            angle: angle,
+            spread: spread,
+            startVelocity: startVelocity,
+            color: colors[temp % colors.length],
+            shape: shapes[randomInt(0, shapes.length)],
+            ticks: ticks,
+            decay: decay,
+            gravity: gravity,
+            drift: drift,
+            scalar: scalar,
+            flat: flat
+          })
+        );
+      }
+
+      // if we have a previous canvas already animating,
+      // add to it
+      if (animationObj) {
+        return animationObj.addFettis(fettis);
+      }
+
+      animationObj = animate(canvas, fettis, resizer, size , done);
+
+      return animationObj.promise;
+    }
+
+    function fire(options) {
+      var disableForReducedMotion = globalDisableForReducedMotion || prop(options, 'disableForReducedMotion', Boolean);
+      var zIndex = prop(options, 'zIndex', Number);
+
+      if (disableForReducedMotion && preferLessMotion) {
+        return promise(function (resolve) {
+          resolve();
+        });
+      }
+
+      if (isLibCanvas && animationObj) {
+        // use existing canvas from in-progress animation
+        canvas = animationObj.canvas;
+      } else if (isLibCanvas && !canvas) {
+        // create and initialize a new canvas
+        canvas = getCanvas(zIndex);
+        document.body.appendChild(canvas);
+      }
+
+      if (allowResize && !initialized) {
+        // initialize the size of a user-supplied canvas
+        resizer(canvas);
+      }
+
+      var size = {
+        width: canvas.width,
+        height: canvas.height
+      };
+
+      if (worker && !initialized) {
+        worker.init(canvas);
+      }
+
+      initialized = true;
+
+      if (worker) {
+        canvas.__confetti_initialized = true;
+      }
+
+      function onResize() {
+        if (worker) {
+          // TODO this really shouldn't be immediate, because it is expensive
+          var obj = {
+            getBoundingClientRect: function () {
+              if (!isLibCanvas) {
+                return canvas.getBoundingClientRect();
+              }
+            }
+          };
+
+          resizer(obj);
+
+          worker.postMessage({
+            resize: {
+              width: obj.width,
+              height: obj.height
+            }
+          });
+          return;
+        }
+
+        // don't actually query the size here, since this
+        // can execute frequently and rapidly
+        size.width = size.height = null;
+      }
+
+      function done() {
+        animationObj = null;
+
+        if (allowResize) {
+          hasResizeEventRegistered = false;
+          global.removeEventListener('resize', onResize);
+        }
+
+        if (isLibCanvas && canvas) {
+          if (document.body.contains(canvas)) {
+            document.body.removeChild(canvas);
+          }
+          canvas = null;
+          initialized = false;
+        }
+      }
+
+      if (allowResize && !hasResizeEventRegistered) {
+        hasResizeEventRegistered = true;
+        global.addEventListener('resize', onResize, false);
+      }
+
+      if (worker) {
+        return worker.fire(options, size, done);
+      }
+
+      return fireLocal(options, size, done);
+    }
+
+    fire.reset = function () {
+      if (worker) {
+        worker.reset();
+      }
+
+      if (animationObj) {
+        animationObj.reset();
+      }
+    };
+
+    return fire;
+  }
+
+  // Make default export lazy to defer worker creation until called.
+  var defaultFire;
+  function getDefaultFire() {
+    if (!defaultFire) {
+      defaultFire = confettiCannon(null, { useWorker: true, resize: true });
+    }
+    return defaultFire;
+  }
+
+  function transformPath2D(pathString, pathMatrix, x, y, scaleX, scaleY, rotation) {
+    var path2d = new Path2D(pathString);
+
+    var t1 = new Path2D();
+    t1.addPath(path2d, new DOMMatrix(pathMatrix));
+
+    var t2 = new Path2D();
+    // see https://developer.mozilla.org/en-US/docs/Web/API/DOMMatrix/DOMMatrix
+    t2.addPath(t1, new DOMMatrix([
+      Math.cos(rotation) * scaleX,
+      Math.sin(rotation) * scaleX,
+      -Math.sin(rotation) * scaleY,
+      Math.cos(rotation) * scaleY,
+      x,
+      y
+    ]));
+
+    return t2;
+  }
+
+  function shapeFromPath(pathData) {
+    if (!canUsePaths) {
+      throw new Error('path confetti are not supported in this browser');
+    }
+
+    var path, matrix;
+
+    if (typeof pathData === 'string') {
+      path = pathData;
+    } else {
+      path = pathData.path;
+      matrix = pathData.matrix;
+    }
+
+    var path2d = new Path2D(path);
+    var tempCanvas = document.createElement('canvas');
+    var tempCtx = tempCanvas.getContext('2d');
+
+    if (!matrix) {
+      // attempt to figure out the width of the path, up to 1000x1000
+      var maxSize = 1000;
+      var minX = maxSize;
+      var minY = maxSize;
+      var maxX = 0;
+      var maxY = 0;
+      var width, height;
+
+      // do some line skipping... this is faster than checking
+      // every pixel and will be mostly still correct
+      for (var x = 0; x < maxSize; x += 2) {
+        for (var y = 0; y < maxSize; y += 2) {
+          if (tempCtx.isPointInPath(path2d, x, y, 'nonzero')) {
+            minX = Math.min(minX, x);
+            minY = Math.min(minY, y);
+            maxX = Math.max(maxX, x);
+            maxY = Math.max(maxY, y);
+          }
+        }
+      }
+
+      width = maxX - minX;
+      height = maxY - minY;
+
+      var maxDesiredSize = 10;
+      var scale = Math.min(maxDesiredSize/width, maxDesiredSize/height);
+
+      matrix = [
+        scale, 0, 0, scale,
+        -Math.round((width/2) + minX) * scale,
+        -Math.round((height/2) + minY) * scale
+      ];
+    }
+
+    return {
+      type: 'path',
+      path: path,
+      matrix: matrix
+    };
+  }
+
+  function shapeFromText(textData) {
+    var text,
+        scalar = 1,
+        color = '#000000',
+        // see https://nolanlawson.com/2022/04/08/the-struggle-of-using-native-emoji-on-the-web/
+        fontFamily = '"Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "EmojiOne Color", "Android Emoji", "Twemoji Mozilla", "system emoji", sans-serif';
+
+    if (typeof textData === 'string') {
+      text = textData;
+    } else {
+      text = textData.text;
+      scalar = 'scalar' in textData ? textData.scalar : scalar;
+      fontFamily = 'fontFamily' in textData ? textData.fontFamily : fontFamily;
+      color = 'color' in textData ? textData.color : color;
+    }
+
+    // all other confetti are 10 pixels,
+    // so this pixel size is the de-facto 100% scale confetti
+    var fontSize = 10 * scalar;
+    var font = '' + fontSize + 'px ' + fontFamily;
+
+    var canvas = new OffscreenCanvas(fontSize, fontSize);
+    var ctx = canvas.getContext('2d');
+
+    ctx.font = font;
+    var size = ctx.measureText(text);
+    var width = Math.ceil(size.actualBoundingBoxRight + size.actualBoundingBoxLeft);
+    var height = Math.ceil(size.actualBoundingBoxAscent + size.actualBoundingBoxDescent);
+
+    var padding = 2;
+    var x = size.actualBoundingBoxLeft + padding;
+    var y = size.actualBoundingBoxAscent + padding;
+    width += padding + padding;
+    height += padding + padding;
+
+    canvas = new OffscreenCanvas(width, height);
+    ctx = canvas.getContext('2d');
+    ctx.font = font;
+    ctx.fillStyle = color;
+
+    ctx.fillText(text, x, y);
+
+    var scale = 1 / scalar;
+
+    return {
+      type: 'bitmap',
+      // TODO these probably need to be transfered for workers
+      bitmap: canvas.transferToImageBitmap(),
+      matrix: [scale, 0, 0, scale, -width * scale / 2, -height * scale / 2]
+    };
+  }
+
+  module.exports = function() {
+    return getDefaultFire().apply(this, arguments);
+  };
+  module.exports.reset = function() {
+    getDefaultFire().reset();
+  };
+  module.exports.create = confettiCannon;
+  module.exports.shapeFromPath = shapeFromPath;
+  module.exports.shapeFromText = shapeFromText;
+}((function () {
+  if (typeof window !== 'undefined') {
+    return window;
+  }
+
+  if (typeof self !== 'undefined') {
+    return self;
+  }
+
+  return this || {};
+})(), module, false));
+
+// end source content
+
+  window.confetti = module.exports;
+}(window, {}));
+</script>
+<script>
 {
 var NET={};const RN=Math.random;
 const $=i=>document.getElementById(i),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),mix=(a,b,t)=>a+(b-a)*t;
@@ -273,7 +1179,7 @@ function myPO(){return CL.po?CL.po.filter(function(q){return q.a===0||q.b===0})[
 function curOpp(){var e=CL.ev[CL.wk];if(!e)return null;if(e.k==='lg'){var p=myPair(CL.tier,e.r);return p?(p[0]===0?p[1]:p[0]):null}if(e.k==='cup'){var c=CL.cups[e.c];if(!c||c.alive.indexOf(0)<0)return null;var a=c.alive,i=a.indexOf(0);return a[i%2?i-1:i+1]}if(e.k==='po'){var q=myPO();return q&&q.w==null?(q.a===0?q.b:q.a):null}return null}
 function cupInit(c){var pool=CL.teams.filter(function(x){return x.id&&(c==='kc'||Math.abs(x.tier-CL.tier)<=1)});shuffle(pool);var ids=shuffle([0].concat(pool.slice(0,7).map(function(x){return x.id})));CL.cups[c]={ids:ids,alive:ids.slice(),rd:0,champ:null}}
 function cupRound(c,m){var cu=CL.cups[c],a=cu.alive,nw=[];for(var i=0;i<a.length;i+=2){var x=a[i],y=a[i+1],w;if(x===0||y===0)w=m&&m.w===0?0:(x===0?y:x);else w=simMatch(tSix(x),tSix(y)).w===0?x:y;nw.push(w)}cu.alive=nw;cu.rd++;
-if(nw.length===1){cu.champ=nw[0];if(nw[0]===0){var pz=Math.round(TIERS[CL.tier].prize*.5);CL.G+=pz;CL.last2=CUPN[c]+' 우승! 상금 +'+money(pz)+(c==='nat'?' · 다음 시즌 와일드카드 승격권 획득':'');if(c==='nat')CL.wild=true}else CL.last2=CUPN[c]+' 우승: '+team(nw[0]).name}}
+if(nw.length===1){cu.champ=nw[0];if(nw[0]===0){var pz=Math.round(TIERS[CL.tier].prize*.5);CL.G+=pz;setTimeout(()=>party(1,[HOMEC0.col]),60);CL.last2=CUPN[c]+' 우승! 상금 +'+money(pz)+(c==='nat'?' · 다음 시즌 와일드카드 승격권 획득':'');if(c==='nat')CL.wild=true}else CL.last2=CUPN[c]+' 우승: '+team(nw[0]).name}}
 function poPairs(){var P=[];for(var t=1;t<=3;t++){var u=standing(t),l=standing(t+1);P.push({t:t,a:u[TIERS[t].dnPO-1],b:l[TIERS[t+1].upPO-1],w:null})}return P}
 function poSim(m){CL.po.forEach(function(q){if(q.w!=null)return;if(q.a===0||q.b===0)q.w=m&&m.w===0?0:(q.a===0?q.b:q.a);else q.w=simMatch(tSix(q.a),tSix(q.b)).w===0?q.a:q.b})}
 function prepEv(){var e=CL.ev[CL.wk];if(!e)return;if(e.k==='cup'&&!CL.cups[e.c])cupInit(e.c);
@@ -294,7 +1200,7 @@ function fillDn(tt){var c=st[tt].slice().reverse().filter(function(x){return !ha
 if(C.wild&&old>1&&!has(up,0)){if(has(dn,0)){rm(dn,0);fillDn(old);msg.push('전국체전 우승 와일드카드로 강등을 면했어요')}else{up.push(0);fillDn(old-1);msg.push('전국체전 우승 와일드카드로 승격!')}}
 if(has(up,0)&&old===2&&!licOK()){rm(up,0);fillUp(2);msg.push('최강부 라이선스 미달(전용 실내체육관 + 연봉 총액 '+money(LIC_SAL)+' 이상)로 승격이 보류됐어요')}
 var rk=st[old].indexOf(0)+1,me2=C.tbl[old][0],head='<b style="font-size:17px">시즌 '+C.season+' 결산</b><br>'+TIERS[old].n+' '+rk+'위 ('+me2.w+'승 '+me2.l+'패 · 승점 '+me2.pt+')';
-if(rk===1){C.G+=TIERS[old].prize;msg.push(TIERS[old].n+' 우승! 상금 +'+money(TIERS[old].prize))}
+if(rk===1){setTimeout(()=>party(1,[HOMEC0.col]),60);C.G+=TIERS[old].prize;msg.push(TIERS[old].n+' 우승! 상금 +'+money(TIERS[old].prize))}
 if(has(up,0)){C.G+=TIERS[old].bonus;msg.push('승격 보너스 +'+money(TIERS[old].bonus))}else if(old===1&&!has(dn,0)){C.G+=TIERS[1].bonus;msg.push('최강부 잔류 보너스 +'+money(TIERS[1].bonus))}
 if(has(dn,0))msg.push('강등… 다음 시즌은 '+TIERS[old+1].n);
 C.SP+=TIERS[old].sp;msg.push('스카우트 포인트 +'+TIERS[old].sp);var sl=salT();C.G-=sl;msg.push('선수 연봉 지급 -'+money(sl));
@@ -1388,7 +2294,7 @@ $('bubs').innerHTML='<div hidden></div>'.repeat(5);
 let CUR=null,NOTE='';
 const note=t=>`<p style="min-height:22px;font-weight:700;color:#b3341b;margin:6px 0">${t||''}</p>`;
 function hud(o){{const t=$('t0');t.style.background=MC?HOMEC.col:'';t.style.color=MC?HOMEC.ink:''}$('hud').hidden=!o;$('home').hidden=true;$('panel').hidden=true;$('ps').hidden=$('rz').hidden=true;$('sb').hidden=!!DR;$('tut').hidden=!DR;document.documentElement.style.setProperty('--t1',OC.col);document.documentElement.style.setProperty('--t1i',OC.ink);infoBox()}
-function home(){NET.guest=false;NET.frs=[];NET.cl=NET.q=null;PS.forEach(p=>{p.hu=null});if(NET.ctl0!=null){SET.ctl=NET.ctl0;NET.ctl0=null}MODE='home';if(MC&&MC.prevDiff!=null)SET.diff=MC.prevDiff;MC=null;TACX=[null,null];Object.assign(HOMEC,HOMEC0);DR=null;CM=null;paused=false;clrIn();$('hud').hidden=$('panel').hidden=$('ps').hidden=$('rz').hidden=true;$('home').hidden=false;CUR=null;hT=-1.1;setVenue('urethane')}
+function home(){partyOff();NET.guest=false;NET.frs=[];NET.cl=NET.q=null;PS.forEach(p=>{p.hu=null});if(NET.ctl0!=null){SET.ctl=NET.ctl0;NET.ctl0=null}MODE='home';if(MC&&MC.prevDiff!=null)SET.diff=MC.prevDiff;MC=null;TACX=[null,null];Object.assign(HOMEC,HOMEC0);DR=null;CM=null;paused=false;clrIn();$('hud').hidden=$('panel').hidden=$('ps').hidden=$('rz').hidden=true;$('home').hidden=false;CUR=null;hT=-1.1;setVenue('urethane')}
 /* k 화면 이름. 내용은 다시 그려도 스크롤이 유지된다 */
 var MAPO;function open2(k,keep){if(k==='maps')return MAPO();const s=SCR[k],y=keep?pb.scrollTop:0;if(!keep)NOTE='';CUR=k;$('home').hidden=true;$('panel').hidden=false;$('ptt').textContent=typeof s.t==='function'?s.t():s.t;pb.innerHTML='';s.f(pb);pb.scrollTop=y}
 const redo=()=>open2(CUR,true);
@@ -1416,12 +2322,29 @@ SCR.set={t:'설정',b:()=>setFrom,f(p){const yn=k=>seg(k,SET[k],[[true,'켜기']
   const d=HTM(p,`<button class="pickrow" id="gosk" style="--c:#ffe9a8"><canvas width="184" height="184"></canvas><div><b>기술 셋팅</b><span>포지션마다 쓸 기술 코인을 골라요<br>포지션마다 금색 2개, 은색 1개</span></div></button>
   <div class="card"><div class="fld"><b>상대 실력</b>${seg('diff',SET.diff,[[0,'쉬움'],[1,'보통'],[2,'어려움']])}<p class="mut">${['우리 공격을 열 번에 4번쯤 막아요. 짧은 공을 잘 못 읽고, 스핀은 거의 안 써요','우리 공격을 열 번에 7번쯤 막아요. 짧은 공도 읽고, 공격 넷 중 하나에 스핀을 걸어요','우리 공격을 열 번에 8번쯤 막아요. 짧은 공은 거의 다 막고, 공격 절반에 스핀을 걸어요'][SET.diff]}</p></div><div class="fld"><b>박빙 보정</b>${yn('close')}<p class="mut">지고 있는 팀의 컴퓨터 선수가 조금 더 집중하고, 크게 앞선 팀은 조금 느슨해져요</p></div><div class="fld"><b>경기 길이</b>${seg('len',SET.len,LENS)}<p class="mut">${LEND()}. 다음 세트부터 바뀌어요</p></div><div class="fld" style="margin:0"><b>내가 움직일 선수</b>${seg('ctl',SET.ctl,[['one','고른 선수만'],['ball','공 오는 선수로']])}<p class="mut" style="margin-bottom:0">경기 중에 우리 선수를 톡 치면 언제든 바뀌어요</p></div></div>
   <div class="card"><div class="fld"><b>효과음</b>${yn('sfx')}</div><div class="fld"><b>목소리와 함성</b>${yn('vox')}</div><div class="fld"><b>배경 음악</b>${yn('bgm')}</div><div class="fld"><b>진동</b>${yn('vib')}</div><div class="fld" style="margin:0"><b>화면 흔들림</b>${yn('shk')}</div></div>
-  <div class="gr3" style="grid-template-columns:1fr 1fr"><button id="gofe">동작 세부 조절</button><button id="wipe">저장 지우기</button></div><p class="mut">모든 진행은 이 기기에만 저장돼요.</p>`);
+  <div class="gr3" style="grid-template-columns:1fr 1fr"><button id="gofe">동작 세부 조절</button><button id="wipe">저장 지우기</button></div><p class="mut">모든 진행은 이 기기에만 저장돼요.</p>${appCard()}
+  <div class="card"><h3>기록 옮기기</h3><p class="mut" style="margin:2px 0 8px">레벨, 구단, 스토리 기록을 글자로 복사해서 다른 폰이나 홈 화면 앱에 붙여넣어요.</p><button id="bkout" style="width:100%;min-height:50px">내 기록 복사</button><textarea id="bkt" aria-label="기록 글자" placeholder="복사한 기록을 여기에 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false" style="${NTA};margin:8px 0"></textarea><button id="bkin" class="blu" style="width:100%;min-height:50px">이 기록으로 바꾸기</button><p id="bkm" style="font-weight:700;color:#b3341b;margin:6px 0 0"></p></div>`);bkUI(d);if($('appgo'))$('appgo').onclick=()=>{audio();INST.prompt();INST=null;redo()};
   coin(d.querySelector('canvas'),SKX[myi][0]||'roll');segs(d);$('gosk').onclick=()=>{sfx('good');open2('skill')};$('gofe').onclick=()=>open2('feel');let n=0;$('wipe').onclick=e=>{if(!n++){e.target.textContent='한 번 더 누르면 모두 지워요';e.target.style.background='#ffb3a3';return}NOSAVE=true;try{localStorage.removeItem(SKEY)}catch(_){}location.reload()}}};
 const SLD=[['rh','받은 공 높이',2.4,5,.1,v=>v.toFixed(1)+'m'],['th','토스 높이',2,4.6,.1,v=>v.toFixed(1)+'m'],['gt','게이지 시간',.5,2.5,.1,v=>v.toFixed(1)+'초'],['gd','수비 게이지 시간',.3,1.5,.05,v=>v.toFixed(2)+'초'],['dv','수비 때 달리기',1,1.6,.05,v=>pc(v)+'%'],['rv','달리기',4,14,.2,v=>v.toFixed(1)],['rc','받는 범위',.4,1.8,.05,v=>pc(v)+'cm'],['sp','경기 속도',.4,1.2,.05,v=>pc(v)+'%'],['amp','동작 크기',.6,1.8,.05,v=>pc(v)+'%'],['sway','상체 반동',0,2.5,.1,v=>pc(v)+'%'],['g','중력',3,16,.2,v=>v.toFixed(1)],['fg','내려올 때 빠르기',1,2,.05,v=>pc(v)+'%'],['e','공 탄성',.4,.88,.01,v=>pc(v)+'%'],['mag','공 회전',0,3,.1,v=>v.toFixed(1)+'배']];
 SCR.feel={t:'동작 세부 조절',b:'set',f(p){const d=HTM(p,`<div class="card">${SLD.map(([k,n,a,b,s,f])=>`<label class="sl" for="sl-${k}">${n}<input id="sl-${k}" type="range" min="${a}" max="${b}" step="${s}" value="${P[k]}"><output>${f(P[k])}</output></label>`).join('')}</div><div class="go"><button id="fers">처음 값으로</button></div>`);
   SLD.forEach(([k,,,,,f])=>{const e=$('sl-'+k);e.oninput=()=>{P[k]=+e.value;e.nextSibling.textContent=f(P[k])};e.onchange=save});$('fers').onclick=()=>{Object.assign(P,DEF);save();redo()}}};
 /* ----- 기술 셋팅 ----- */
+/* ----- 홈 화면 앱과 기록 옮기기 ----- */
+const WEB=/\.github\.io$/.test(location.hostname),APP=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;let INST=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;if(CUR==='set'&&!$('panel').hidden)redo()});
+function appCard(){if(!WEB||APP)return'';const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1;
+  return`<div class="card"><h3>홈 화면에 앱으로 넣기</h3>${INST?'<button id="appgo" class="pri" style="width:100%;min-height:52px">앱으로 넣기</button>':`<p style="margin:2px 0">${ios?'Safari 아래 <b>공유 버튼</b> → <b>홈 화면에 추가</b> → <b>추가</b>':'브라우저 <b>메뉴(⋮)</b> → <b>홈 화면에 추가</b>'}</p>`}<p class="mut" style="margin:6px 0 0">주소창 없이 크게 보이고, 한 번 다 받으면 인터넷이 없어도 켜져요. 같이하기는 인터넷이 있어야 해요.${ios?' <b>아이폰 앱은 기록이 따로 저장돼요.</b> 먼저 아래에서 내 기록을 복사한 뒤, 앱을 열고 같은 자리에 붙여넣으세요.':''}</p></div>`}
+const BKK={m:SKEY,t:'jokgu_tac_v1',v:'jokgu_vs_v1',s:'jokgu_story_v1'};
+const bkMake=()=>{save();const o={};for(const k in BKK){try{const v=localStorage.getItem(BKK[k]);if(v)o[k]=JSON.parse(v)}catch(e){}}return'JG1.'+nEnc(o)};
+const bkRead=t=>{const m=String(t).match(/JG1\.([A-Za-z0-9+/=]+)/);if(!m)return null;try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))),(k,v)=>typeof v==='string'?v.replace(/[<>]/g,''):v),r={};for(const k in BKK)if(o[k]&&typeof o[k]==='object')r[k]=o[k];return r.m&&r.m.me?r:null}catch(e){return null}};
+const nEnc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+function bkUI(d){const M=t=>{$('bkm').textContent=t},T=$('bkt');let n=0;T.onkeydown=e=>e.stopPropagation();T.oninput=()=>{n=0;$('bkin').textContent='이 기록으로 바꾸기';M('')};
+  $('bkout').onclick=async()=>{const c=bkMake();sfx('tick');try{await navigator.clipboard.writeText(c);M('복사했어요. 옮길 곳에 붙여넣으세요.')}catch(e){T.value=c;T.focus();T.select();M('위 글자를 전부 복사해 주세요.')}};
+  $('bkin').onclick=()=>{const r=bkRead(T.value.replace(/\s+/g,''));if(!r){n=0;M('기록 글자가 아니에요. 처음부터 끝까지 복사했는지 봐 주세요.');sfx('lose');return}
+    if(!n++){$('bkin').textContent=`한 번 더 누르면 바꿔요 (${String(r.m.me.name||'나').slice(0,8)} Lv.${r.m.me.lv|0})`;M('지금 이 기기의 기록은 사라져요.');return}
+    NOSAVE=true;try{for(const k in BKK)r[k]?localStorage.setItem(BKK[k],JSON.stringify(r[k])):localStorage.removeItem(BKK[k])}catch(e){M('저장하지 못했어요.');return}location.reload()}}
+/* 인터넷이 없어도 켜지게: 깃허브 주소에서만. 앱으로 열면 그림을 미리 다 받는다 */
+if(WEB&&'serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(r=>{if(APP)setTimeout(()=>r.active&&r.active.postMessage('art'),6000)}).catch(()=>{}));
 let skTab=0;
 SCR.skill={t:'기술 셋팅',b:'set',f(p){const T=[...ROLE,'서브'],sv=skTab>3,X=sv?[SVK]:SKX[skTab],L=Object.keys(SK).filter(k=>sv?SK[k].k==='serve':SK[k].r.includes(skTab)).sort((a,b)=>sv?0:TIER[b]-TIER[a]),pl0={s6:six(ME.base),f:1};
   const G=X.filter(k=>TIER[k]>2),N=X.filter(k=>TIER[k]<3),slot=(k,n)=>`<div class="sl3">${k?`<canvas width="156" height="156" data-c="${k}"></canvas><b>${SK[k].n}</b><small>발동 ${pc(coinP(k,pl0))}%</small>`:`<div class="empty"></div><b>빈칸</b>`}<em class="t${n==='금'?3:2}">${n}</em></div>`,g2=[...G],n2=[...N],sl=[g2.shift()||null,g2.shift()||null,n2.shift()||null];for(let i=0;i<2;i++)if(!sl[i]&&n2.length)sl[i]=n2.shift();
@@ -1522,7 +2445,7 @@ function subOpen(out){const p=$('ps'),L=out==null?PS.slice(0,4).filter(q=>!q.her
   on(p,'[data-v]',q=>{if(q.v==='x')return pauseOpen();if(out==null)return subOpen(+q.v);swapIn(0,out,+q.v);snap();sfx('good');infoBox();pauseOpen('교체했어요')})}
 function skipNow(){const X=t=>six4(PS.slice(t*4,t*4+4),q=>q.s6),r=simFrom(setBrk?[0,0]:sc,sets,srv,X(0),X(1));MS.sp[0]+=r.pts[0];MS.sp[1]+=r.pts[1];sets=r.sets;state='over';paused=false;$('ps').hidden=true;showSc();finishMatch()}
 /* 경기 끝 */
-function finishMatch(){if(DR)return;if(MC&&MC.onEnd){paused=true;clrIn();const w=sets[0]>sets[1]?0:1;ME.rec.g++;w?ME.rec.l++:ME.rec.w++;save();return MC.onEnd(w)}sfx('wh3');const w=sets[0]>sets[1]?0:1,ex=30+(w?0:40)+sets[0]*10+MS.pts*3+Math.min(30,MS.tch),up=gainExp(ex);ME.rec.g++;w?ME.rec.l++:ME.rec.w++;ME.prof[myi]=Math.min(100,ME.prof[myi]+4);RES=null;let cr=null;if(CM&&CL){CL.ss.pts+=MS.pts;CL.ss.tch+=MS.tch;cr=afterMy({w,sets:sets.slice(),pts:MS.sp})}save();paused=true;sfx(w?'lose':'point');
+function finishMatch(){if(DR)return;if(MC&&MC.onEnd){paused=true;clrIn();const w=sets[0]>sets[1]?0:1;ME.rec.g++;w?ME.rec.l++:ME.rec.w++;save();return MC.onEnd(w)}sfx('wh3');const w=sets[0]>sets[1]?0:1,ex=30+(w?0:40)+sets[0]*10+MS.pts*3+Math.min(30,MS.tch),up=gainExp(ex);ME.rec.g++;w?ME.rec.l++:ME.rec.w++;ME.prof[myi]=Math.min(100,ME.prof[myi]+4);RES=null;let cr=null;if(CM&&CL){CL.ss.pts+=MS.pts;CL.ss.tch+=MS.tch;cr=afterMy({w,sets:sets.slice(),pts:MS.sp})}save();paused=true;sfx(w?'lose':'point');if(!w)party(0,[HOMEC.col]);
   const p=$('rz');p.hidden=false;p.innerHTML=`<section><canvas width="300" height="300"></canvas><h2 style="color:${w?'#56655b':'var(--fire)'}">${w?'졌어요':'이겼어요!'}</h2><p style="font-size:20px;font-weight:700;margin:0">세트 ${sets[0]} : ${sets[1]}</p><p>내 터치 ${MS.tch}번, 득점 ${MS.pts}점<br>EXP +${ex}, Lv.${ME.lv}${up?` <b style="color:#d2451a">레벨 업! 포인트 +${up*3}</b>`:''}<br>${ROLE[myi]} 숙련도 ${ME.prof[myi]}</p>${cr?`<p class="mut">${esc(cr.txt)}</p>`:''}<div class="go"><button class="pri" data-a="${cr?'club':'again'}">${cr?'구단으로':'한 판 더'}</button><button data-a="me">내 선수 키우기</button><button class="drk" data-a="home">처음으로</button></div></section>`;
   shot(p.querySelector('canvas'),{look:ME.look,...HOMEC,num:NUM[R2RL[myi]],...(w?{az:Math.PI-.3}:{ty:'over',cy:1.75,az:2.2,ball:true})});
   on(p,'[data-a]',q=>{paused=false;const a=q.a;home();if(a==='club')open2('club');if(a==='again')open2('pick');if(a==='me')open2('me')})}
@@ -1910,7 +2833,7 @@ function vsStart(){const t=tmById(VS.my);let o=tmById(VS.op);if(!o){const c=TEAM
   mcGo()}
 function mcGo(){MC.prevDiff=SET.diff;SET.diff=MC.diff==null?SET.diff:MC.diff;CM=null;myi=RL2R[MC.myRl];startMatch();
   if(MC.tips){const T=['공이 오면 버튼을 누르고, 화살표가 초록일 때 떼요',{3:'세게 때리려면 주황이나 빨강에서 떼요',0:'공 떨어지는 자리보다 한 걸음 뒤에 서요',2:'수비가 받은 공을 공격수 앞으로 올려요'}[MC.myRl]];T.forEach((t,i)=>setTimeout(()=>{if(MODE==='match'&&MC&&MC.tips)say(t,2.6)},2400+i*3200))}}
-function vsEnd(w){const p=$('rz'),h=PS[R2RL[myi]];sfx(w?'lose':'point');const ex=20+(w?0:30)+sets[0]*8;const up=gainExp(ex);save();
+function vsEnd(w){const p=$('rz'),h=PS[R2RL[myi]];sfx(w?'lose':'point');if(!w)party(0,[HOMEC.col]);const ex=20+(w?0:30)+sets[0]*8;const up=gainExp(ex);save();
   p.hidden=false;p.innerHTML=`<section><canvas width="300" height="300"></canvas><h2 style="color:${w?'#56655b':'var(--fire)'}">${w?'졌어요':'이겼어요!'}</h2><p style="font-size:20px;font-weight:700;margin:0">${esc(MC.us.name)} ${sets[0]} : ${sets[1]} ${esc(MC.them.name)}</p>
    <p>${esc(h.name)} (${POSN[MC.myRl]}) 내 터치 ${MS.tch}번, 득점 ${MS.pts}점<br><span class="mut">내 캐릭터 EXP +${ex}${up?' · 레벨 업!':''}</span></p><div class="go"><button class="pri" data-a="again">한 판 더</button><button data-a="sel">선수 바꾸기</button><button class="drk" data-a="home">처음으로</button></div></section>`;
   plShot(p.querySelector('canvas'),h.pd||MC.us.pl[MC.myRl],MC.us.team,w?{az:Math.PI-.3}:{ty:'over',cy:1.75,az:2.2,ball:true});
@@ -2100,13 +3023,13 @@ const CH=[
   {ti:['제8장','일반부 결승']},{bg:'street',cast:['yong']},{who:'yong',t:'결승 상대가 아니여쓰마트야. 우리 집 앞 마트 직원들이라 매일 얼굴 보는데 말이지.'},{who:'yong',t:'떨어지는 물건은 꼭 받아 낸대. 공도 똑같아. 한 번은 꼭 받아 내.'},
   {bg:'gym',ev:1,cast:['yong','nam','hun']},{who:'nam',t:'한 번 받아 낸 다음이 기회예요. 두 번째 공은 길게, 빈 데로. 세게 차는 척하다 네트 앞에 톡 놓아도 좋고요.'},{who:'hun',t:'결승은 15점이라 길어요. 체력도 아껴요.'},
   {bg:'hall',ev:1,cast:['mawon']},{who:'mawon',t:'어서 오세요, 결승전입니다. 오늘 점수는 환불 안 됩니다!'},{cast:['nam','mawon']},{who:'nam',t:'환불할 일 없을 거예요. 우승은 우리가 가져갈게요.'},{nar:'일반부 결승전. 관중석에 희망인력 아재들도 보인다.'},{match:'c7'}],
-  win:()=>[{bg:'hall',ev:1,cast:['yong','nam','hun']},{who:'yong',t:'우승이다아아!'},{who:'hun',t:'유자족구단이 일반부 우승이라니… 볼 좀 꼬집어 봐요.'},{who:'nam',t:'{me} 씨, 승격전 신청할게요. 최강부에 도전해요.'},{who:'me',t:'네. 가요, 최강부.'},
+  win:()=>[{bg:'hall',ev:1,cast:['yong','nam','hun']},{who:'yong',t:'우승이다아아!',cf:1},{who:'hun',t:'유자족구단이 일반부 우승이라니… 볼 좀 꼬집어 봐요.'},{who:'nam',t:'{me} 씨, 승격전 신청할게요. 최강부에 도전해요.'},{who:'me',t:'네. 가요, 최강부.'},
    {give:{exp:300,money:300000,why:'일반부 우승 상금',sk:['blade','kick']}}],
   lose:()=>[{bg:'hall',ev:1,cast:['nam']},{who:'nam',t:'한 번 받아 낸 다음 공을 노려요. 다시 가요.'}]},
  {id:'c8',t:'승격전',d:'최강부 쏘가리레미파드. 이기면 최강부',steps:()=>[
   {ti:['제9장','승격전']},{bg:'gym',ev:1,cast:['nam']},{who:'nam',t:'승격전 상대가 정해졌어요. 최강부 쏘가리레미파드.'},{who:'nam',t:'주장 남궁쏘는 넘어차기까지 하는 공격수예요. 높이 뜬 공을 주면 그대로 끝나요.'},{cast:['nam','yong']},{who:'yong',t:'그러니까 첫 공부터 흔들어야지. 서브를 받기 어려운 데로 넣어 봐.'},
   {bg:'hall',ev:2,cast:['ssog']},{who:'ssog',t:'우리도 처음엔 강가에서 족구하던 동네 팀이었어요. 여기까지 오는 데 십 년 걸렸죠.'},{who:'ssog',t:'그래서 이 자리, 쉽게는 못 내줍니다.'},{cast:['nam','ssog']},{who:'nam',t:'쉽게 받을 생각 없어요. 제대로 이기고 가져갈게요.'},{nar:'15점, 세 세트를 먼저 따는 팀이 최강부다.'},{match:'c8'}],
-  win:()=>[{bg:'hall',ev:2,cast:['yong','nam','hun']},{who:'yong',t:'최강부다! 우리가 최강부야!'},{who:'nam',t:'{me} 씨… 고마워요. 진짜로.'},{cast:['ssog']},{who:'ssog',t:'졌네요. 멋진 경기였어요. 우리도 금방 다시 올라갈게요.'},{cast:['kim','park','choi']},{who:'kim',t:'우리 막내가 최강부여! 동네방네 다 알려야 혀!'},{who:'park',t:'…장하다.'},
+  win:()=>[{bg:'hall',ev:2,cast:['yong','nam','hun']},{who:'yong',t:'최강부다! 우리가 최강부야!',cf:1},{who:'nam',t:'{me} 씨… 고마워요. 진짜로.'},{cast:['ssog']},{who:'ssog',t:'졌네요. 멋진 경기였어요. 우리도 금방 다시 올라갈게요.'},{cast:['kim','park','choi']},{who:'kim',t:'우리 막내가 최강부여! 동네방네 다 알려야 혀!'},{who:'park',t:'…장하다.'},
    {give:{exp:360,money:100000,why:'최강부 승격 축하금',sk:['roll']}},{bg:'hall',ev:2,cast:['kang']},{nar:'관중석 맨 위. 딸기농사 유니폼을 입은 사람이 천천히 일어섰다.'},{who:'kang',t:'유자 7번이라… 최강부에서 보자고.'},{nar:'딸기농사족구단의 에이스, 강두봉이었다.'}],
   lose:()=>[{bg:'hall',ev:2,cast:['nam']},{who:'nam',t:'최강부는 역시 달라요. 그래도 해 볼 만했어요. 한 번 더 가요.'}]},
  /* ===== 3부 최강부 ===== */
@@ -2144,7 +3067,7 @@ const CH=[
   {q:'박반장이 흙바닥의 흰 줄을 발로 고쳐 긋는다.',ch:[['그날 불러 주셔서 고마워요',[{mood:10},{who:'park',t:'…뭘. 내일 재밌게만 혀.',e:'smile'}],'그날 불러 주셔서 고마워요, 반장님.'],['내일 이기면 짜장면 쏘세요',[{mood:10},{who:'park',t:'허허! 탕수육까지 쏠 테니께 이기기만 혀!',e:'joy'}],'내일 이기면 짜장면 쏘세요!']]},
   {bg:'hall',ev:5,cast:['yong','nam','hun']},{who:'hun',t:'결승이라니. 손이 다 떨리네요.',e:'calm'},{who:'yong',t:'족구는 발로 하니까 괜찮아!'},{who:'nam',t:'여기까지 왔으니까 하나만 말할게요. 재밌게 해요.',e:'smile'},
   {cast:['kang']},{who:'kang',t:'나는 열 살부터 딸기밭에서 공을 찼어. 넌 언제 시작했어?'},{who:'me',t:'얼마 안 됐어요. 점심 먹다가요.',e:'smile'},{who:'kang',t:'…뭐?'},{nar:'15점, 세 세트. 이기면 전국 우승이다.'},{match:'d5'}],
-  win:()=>[{bg:'hall',ev:5,cast:['yong','nam','hun']},{who:'yong',t:'우승이다아아아!',big:1,e:'joy'},{who:'hun',t:'우리가… 전국에서 제일 잘한대요!',e:'joy'},{who:'nam',t:'{me} 씨. 문 열고 들어와 줘서 고마워요.',e:'smile'},{cast:['kang']},{who:'kang',t:'점심 먹다가 시작한 놈한테 졌네.'},{who:'kang',t:'내년에 또 보자. 그땐 내가 점심 산다.'},{cast:['kim','park','choi']},{who:'kim',t:'우리 막내가 전국 우승이여! 전국!',e:'joy'},{who:'choi',t:'…주전 중에 주전이구먼.',e:'smile'},{who:'park',t:'그날 밥 많이 먹이길 잘혔네.',e:'smile'},{give:{exp:600,money:1000000,why:'전국대회 우승 상금'}},
+  win:()=>[{bg:'hall',ev:5,cast:['yong','nam','hun']},{who:'yong',t:'우승이다아아아!',big:1,e:'joy',cf:1},{who:'hun',t:'우리가… 전국에서 제일 잘한대요!',e:'joy'},{who:'nam',t:'{me} 씨. 문 열고 들어와 줘서 고마워요.',e:'smile'},{cast:['kang']},{who:'kang',t:'점심 먹다가 시작한 놈한테 졌네.'},{who:'kang',t:'내년에 또 보자. 그땐 내가 점심 산다.'},{cast:['kim','park','choi']},{who:'kim',t:'우리 막내가 전국 우승이여! 전국!',e:'joy'},{who:'choi',t:'…주전 중에 주전이구먼.',e:'smile'},{who:'park',t:'그날 밥 많이 먹이길 잘혔네.',e:'smile'},{give:{exp:600,money:1000000,why:'전국대회 우승 상금'}},
    {ti:['에필로그','새벽 다섯 시 반']},{bg:'office',cast:['boss']},{nar:'일 년 뒤. 희망인력 사무소의 문이 열렸다.',sfx:'door'},{who:'boss',t:'처음 왔슈? 이름 적고 저짝에 앉아 있어유.'},{nar:'낯선 젊은이가 어깨를 움츠리고 앉았다. 어디서 많이 본 모습이었다.'},{bg:'lunch',cast:['kim','me','park']},{who:'me',t:'많이 드세요. 일 없을 땐 밥심이에요.',e:'smile'},{nar:'젊은이는 고개만 끄덕였다. 밥을 너무 조용히 먹었다.'},{nar:'나는 숟가락을 내려놓았다.'},{who:'me',t:'혹시, 족구 한판 할래요?',big:1,e:'joy'},{nar:'끝. 그리고 다시, 시작.'}],
   lose:()=>[{bg:'hall',ev:5,cast:['nam']},{who:'nam',t:'한 번 더. 재밌게요.',e:'smile'}]}];
 /* 경기 */
@@ -2440,7 +3363,7 @@ function vnNext(){const V=SVN;if(!V)return;V.i++;const s=V.steps[V.i];if(!s){con
       setTimeout(()=>{if(SVN!==V)return;V.lock=0;q.hidden=true;V.steps.splice(V.i+1,0,...(c[2]?[{who:'me',t:c[2]}]:[]),...(c[1]||[]));vnNext()},560)});return}
   const nb=box.querySelector('b');box.hidden=false;V.big=!!s.big;box.classList.toggle('big',!!s.big);box.classList.toggle('nar',!s.who);
   if(s.who){nb.style.display='';nb.textContent=vnName(s.who);nb.style.background=vnCol(s.who);if(!V.cast.includes(s.who))vnCast(V.cast.slice(V.bg==='lunch'?-3:-2).concat([s.who]));V.who=s.who;V.hop=V.t;{const a=V.act[s.who],md=vnMood(s);if(a){if(a.md!==md||s.big)a.mt=V.t;a.md=md}if(s.big)for(const id of V.cast)if(id!==s.who){V.act[id].md='shock';V.act[id].mt=V.t}}if(s.big)V.bigT=V.t}else{nb.style.display='none';V.who=null}
-  V.txt=vnFill(s.t||s.nar||'');V.tk=V.t+vnTk(V.txt);V.shown=0;V.typing=1;vnMark();if(s.who)tone&&live()&&tone('sfx',s.who==='me'?520:300+(s.who.length*37)%200,.05,{ty:'triangle',v:.08})}
+  if(s.cf)party(1,['#ffb400']);V.txt=vnFill(s.t||s.nar||'');V.tk=V.t+vnTk(V.txt);V.shown=0;V.typing=1;vnMark();if(s.who)tone&&live()&&tone('sfx',s.who==='me'?520:300+(s.who.length*37)%200,.05,{ty:'triangle',v:.08})}
 function vnTap(){const V=SVN;if(V&&V.vs){if(V.t-V.vs.t0>.6)vnGo();return}if(!V||V.lock||!V.el.querySelector('.svq').hidden)return;if(V.typing){V.shown=V.txt.length;V.typing=0;V.el.querySelector('.svb p').textContent=V.txt;return}sfx('tick');vnNext()}
 function vnSkip(){const V=SVN;if(!V||V.lock)return;const j=V.steps.findIndex((s,i)=>i>V.i&&(s.q||s.match||s.give||s.buy||s.name||s.pay||s.set||s.mood||s.iff));if(j<0){V.i=V.steps.length;return vnNext()}V.i=j-1;vnNext()}
 /* 이전 대사로: 그때의 배경·인물·대본을 되살린다. 선택지 앞으로 가면 다시 고를 수 있다 */
@@ -2679,7 +3602,14 @@ function netStart(m){const N=NET,L=m.L,host=N.role==='host',mine=L&&Array.isArra
   mcGo();N.guest=!host;N.side=rel;PS.forEach(p=>{p.hu=null;p.nid=null});N.frs=[];
   L.seats.forEach(s=>{if(s.id===N.my)return;const p=PS[(s.side===sd?0:4)+s.rl];p.nid=s.id;N.frs.push(p);if(host){const q=N.peers.find(x=>x.id===s.id);if(q){q.p=p;p.hu=q;q.zz=0;q.seen=performance.now()}}});
   say((one?'한 팀으로':'편 갈라')+' 시작! 파란 표시가 친구예요',2.2)}
-function netEnd(w){const p=$('rz'),H=NET.role==='host';paused=true;clrIn();if(H)nCast({k:'end',w});sfx(w?'lose':'point');p.hidden=false;
+/* ===== 꽃가루: 이기면 한 번, 우승하면 크게 ===== */
+var FCT=0;
+function party(big,cols){if(typeof confetti!=='function')return;const C=(cols||[]).filter(c=>/^#[0-9a-f]{6}$/i.test(c)&&!/^#(14261c|000000)$/i.test(c)).concat(['#ffd43a','#ff6a1a','#fffdf4','#35b653']),o={colors:C,zIndex:95,disableForReducedMotion:true,ticks:big?230:170};
+  try{if(!big){confetti({...o,particleCount:70,spread:75,startVelocity:38,origin:{x:.5,y:.42}});return}
+    const id=++FCT;let n=0;const f=()=>{if(id!==FCT||document.hidden)return;for(const x of[0,1])confetti({...o,particleCount:26,angle:x?122:58,spread:58,startVelocity:52,origin:{x,y:.72}});if(++n<9)setTimeout(f,300)};
+    confetti({...o,particleCount:90,spread:110,startVelocity:42,origin:{x:.5,y:.38}});f();if(live())[523,659,784,1047].forEach((q,i)=>SET.sfx&&tone('sfx',q,i===3?.5:.2,{ty:'triangle',v:.2,dl:i*.12}))}catch(e){}}
+const partyOff=()=>{FCT++;try{confetti.reset()}catch(e){}};
+function netEnd(w){const p=$('rz'),H=NET.role==='host';paused=true;clrIn();if(H)nCast({k:'end',w});sfx(w?'lose':'point');if(!w)party(0,[HOMEC.col]);p.hidden=false;
   p.innerHTML=`<section><h2 style="color:${w?'#56655b':'var(--fire)'}">${w?'졌어요':'이겼어요!'}</h2><p style="font-size:20px;font-weight:700;margin:0">${esc(MC?MC.us.name:'')} ${sets[0]} : ${sets[1]} ${esc(MC?MC.them.name:'')}</p><div class="go">${H&&nOn()?'<button class="pri" data-a="again">한 판 더</button>':nOn()?'<p class="mut">방장이 한 판 더를 누르면 바로 이어져요</p>':''}${nOn()?'<button data-a="lobby">팀 다시 고르기</button>':''}<button class="drk" data-a="out">나가기</button></div></section>`;
   on(p,'[data-a]',q=>{if(q.a==='again'&&nOn()){netGo();return}p.hidden=true;home();if(q.a==='lobby')open2('net');else netClose()})}
 const RLN=[[3,'공격수'],[2,'세터'],[0,'좌수비'],[1,'우수비']],NTA='width:100%;height:84px;border:3px solid var(--ink);border-radius:10px;padding:8px;font:16px/1.3 ui-monospace,monospace;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text';
