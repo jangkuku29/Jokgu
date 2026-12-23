@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.jangkuku29.jokgu",
+  "appName": "족구",
+  "webDir": "www",
+  "backgroundColor": "#8fd0ee",
+  "ios": { "contentInset": "never", "scrollEnabled": false }
+}
