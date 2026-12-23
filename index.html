@@ -1369,7 +1369,7 @@ function calcChem(){[0,1].forEach(t=>{CHEM[t]=PS[t*4+2].s6.TOS+PS[t*4+3].s6.ATK>
 /* r: 이어하기 저장 */
 function shReset(){for(const a of SH){a[0]=1;a[1]=1.2;a[2]=1.6}}
 function startMatch(r){
-  MODE='match';DR=null;TACX=MC?[tacOf(MC.us.key),MC.them.tac||null]:[null,null];demo=false;paused=false;hold=0;smash=null;MQ.length=0;BUBS=[];
+  MODE='match';DR=null;TACX=MC?[tacOf(MC.us.key),MC.them.tac||null]:[null,null];demo=false;paused=false;hold=0;smash=null;SW.t=9;NET.aw=null;MQ.length=0;BUBS=[];
   const oo=CM?team(CM.opp).ovr-6:[46,54,62][SET.diff]-(0);CMLU=null;
   if(CM&&!r){const L=lineup(myi);CMLU=L;OC=teamCol(team(CM.opp).col)}else if(!CM)OC=teamCol('#ffc928');if(MC){OC={...MC.them.kit};Object.assign(HOMEC,MC.us.kit)}
   homePos();
@@ -1670,7 +1670,7 @@ function tickGame(){if(NET.guest)return NET.lite();
     if(Math.abs(ball.p[0])>AX+.6||Math.abs(ball.p[2])>AZ+.6)point(touch===0&&!bn?poss:1-poss,touch===0&&!bn?'out':'crowd') /* 관중석을 넘으면 랠리 끝 */}
   let hitNow=false;
   for(const p of PS){const s=p.sw;if(!s||p.off)continue;s.i++;
-    if(s.i===s.n){if(state==='play'&&!s.miss){const big=asP(p,()=>{lastGap=len(sub(ball.p,s.c));return lastGap<.22?(dbgHit(p,s),netC(p,s)):-1});if(last===p&&big>=0&&state==='play'){if(big>0)smash={p:[...ball.p],t:0,s:big};after();hitNow=true}}}
+    if(s.i===s.n){if(state==='play'&&!s.miss){const big=asP(p,()=>{lastGap=len(sub(ball.p,s.c));return lastGap<.22?(dbgHit(p,s),netC(p,s)):-1});if(last===p&&big>=0&&state==='play'){if(big>0&&SW.t>0)smash={p:[...ball.p],t:0,s:big};/* 레전드 충격파가 막 터졌으면 별 무늬는 겹치지 않는다 */after();hitNow=true}}}
     else if((s.i-s.n)*DT>s.end)p.sw=null}
   pl=me;return hitNow}
 let dbgHit=()=>{};
@@ -2156,7 +2156,7 @@ function draw(now,dt){
   net=Math.max(0,net-dt*1.8);strands.forEach((m,i)=>{m.position.z=Math.sin(now*38+i)*.05*net});tape.position.z=Math.sin(now*38)*.03*net;
   shake=Math.max(0,shake-dt*.5);const sh=still?0:shake,fv=30-(still?0:punch*punch*3);if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}{const over=Math.max(0,me.z-10.6,Math.abs(me.x)-5),k=Math.min(1,dt*(over>zo*6?3.2:1.5));
     zo+=(Math.min(1,over/6)-zo)*k;fx2+=((me.x*mix(.1,.8,Math.min(1,zo*1.6)))-fx2)*k;fz+=((Math.max(0,me.z-8)*.85*Math.min(1,zo*1.8))-fz)*k}
-  const D=cd*(1+zo*.45),zc=cl0+fz;cam.position.set(fx2+Math.sin(now*70)*sh,.7+D*.42+Math.cos(now*60)*sh,zc+D*.9);cam.lookAt(fx2,.7,zc);ren.render(scene,cam);
+  const D=cd*(1+zo*.45),zc=cl0+fz;cam.position.set(fx2+Math.sin(now*70)*sh,.7+D*.42+Math.cos(now*60)*sh,zc+D*.9);cam.lookAt(fx2,.7,zc);swDraw(dt);
   fxTick(dt);/* 말풍선과 발동한 코인 */
   const bb=$('bubs').children;for(const b of BUBS)b.l-=dt;BUBS=BUBS.filter(b=>b.l>0&&!b.p.off);for(let i=0;i<5;i++){const b=BUBS[i],e=bb[i];if(!b||!b.p.J){if(!e.hidden)e.hidden=true;e.k=null;continue}const k=b.id||b.t;if(e.k!==k+b.p.rl+b.p.tm){e.k=k+b.p.rl+b.p.tm;e.className=b.id?'ck':b.p.tm?'op':'';e.textContent=b.id?SK[b.id].n:b.t}e.hidden=false;const n=b.p.J.neck;V.set(n[0],n[1]+(b.p===me?1:.62)+(b.id?(1.3-b.l)*.2:0),n[2]).project(cam);e.style.transform=`translate(-50%,-100%) translate(${(V.x+1)/2*innerWidth}px,${(1-V.y)/2*innerHeight}px)`;e.style.opacity=Math.min(1,b.l*4)}}
 let cd=30,cl0=1,PRX=2;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -2647,10 +2647,36 @@ function fxRing(p,dir,r0,r1,dur,op,col='#ffffff'){let m=FXR.find(q=>!q.on);if(!m
   m.on=1;m.t=0;m.d=dur;m.r0=r0;m.r1=r1;m.o=op;m.m.material.color.set(col);m.m.position.set(p[0],p[1],p[2]);const h=Math.hypot(dir[0],dir[2]);m.m.rotation.y=Math.atan2(dir[0],dir[2]);m.m.rotation.x=-Math.atan2(dir[1],h||1e-4);m.m.visible=true}
 function fxGhost(p,s,op){let g=FXG.find(q=>!q.on);if(!g){g={m:new T3.Mesh(sph(R,10,8),new T3.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,depthWrite:false}))};scene.add(g.m);FXG.push(g)}g.on=1;g.t=0;g.o=op;g.m.position.set(p[0],p[1],p[2]);g.m.scale.setScalar(s);g.m.visible=true}
 let fxTr=0;
+/* ===== 레전드 강타: 공기가 물결처럼 휘는 충격파 =====
+   화면을 그린 뒤 한 장 복사해서, 고리 부분만 밀어 다시 그린다. 충격파가 있는 동안(0.6초)만 돈다.
+   계산식은 postprocessing 라이브러리의 ShockWave 효과를 고쳐 쓴 것이다 (원본과 다름: Three.js r128용으로 줄이고, 세로 화면 비율 보정과 밝은 테를 더함).
+   https://github.com/pmndrs/postprocessing
+   Copyright (c) 2015 Raoul van Rüschen
+   This software is provided 'as-is', without any express or implied warranty. In no event will the authors be held liable for any damages arising from the use of this software.
+   Permission is granted to anyone to use this software for any purpose, including commercial applications, and to alter it and redistribute it freely, subject to the following restrictions:
+   1. The origin of this software must not be misrepresented; you must not claim that you wrote the original software. If you use this software in a product, an acknowledgment in the product documentation would be appreciated but is not required.
+   2. Altered source versions must be plainly marked as such, and must not be misrepresented as being the original software.
+   3. This notice may not be removed or altered from any source distribution. (zlib License) */
+const SW={t:9,d:.6,p:[0,0,0],n:0,last:null,bad:false,m:null,tex:null};
+function swGo(p){SW.n++;SW.p=[...p];SW.last=SW.p.map(v=>Math.round(v*100)/100);if(SET.shk&&!still)SW.t=0}
+function swInit(){const m=SW.m=new T3.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{map:{value:null},center:{value:new T3.Vector2()},aspect:{value:1},radius:{value:0},waveSize:{value:.1},maxRadius:{value:1},amplitude:{value:0},glow:{value:0}},
+  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:`uniform sampler2D map;uniform vec2 center;uniform float aspect,radius,waveSize,maxRadius,amplitude,glow;varying vec2 vUv;
+void main(){vec2 uv=vUv,asp=vec2(aspect,1.),diff=(uv-center)*asp;float dist=length(diff),k=0.;
+  if(dist>radius&&dist<radius+waveSize){float ang=(dist-radius)*6.2831853/waveSize,dn=dist/maxRadius,ext=1.+waveSize/maxRadius;k=(1.-cos(ang))*.5*max(ext-dn*dn,0.)/ext;uv-=k*amplitude*diff/max(dist,1e-4)/asp;}
+  gl_FragColor=vec4(texture2D(map,uv).rgb+vec3(k*glow),1.);}`});
+  const q=new T3.Mesh(new T3.PlaneGeometry(2,2),m);q.frustumCulled=false;SW.s=new T3.Scene();SW.s.add(q);SW.c=new T3.Camera();SW.o=new T3.Vector2();SW.z=new T3.Vector2();SW.a=new T3.Vector3();SW.b=new T3.Vector3()}
+/* 경기 화면 그리기. 문제가 생기면 충격파만 끄고 경기는 그대로 간다 */
+function swDraw(dt){ren.render(scene,cam);if(SW.t>=SW.d||SW.bad)return;const u=SW.t/SW.d;SW.t+=dt;
+  try{if(!SW.m)swInit();const z=ren.getDrawingBufferSize(SW.z),U=SW.m.uniforms;
+    if(!SW.tex||SW.tex.image.width!==z.x||SW.tex.image.height!==z.y){if(SW.tex)SW.tex.dispose();const t=SW.tex=new T3.DataTexture(null,z.x,z.y,T3.RGBFormat);t.minFilter=t.magFilter=T3.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true}
+    const a=SW.a.set(...SW.p),b=SW.b.set(0,1,0).applyQuaternion(cam.quaternion).add(a);a.project(cam);b.project(cam);const k=Math.abs(b.y-a.y)/2,e=1-Math.pow(1-u,2.2);   // k: 1미터가 화면 높이의 얼마인지
+    U.center.value.set((a.x+1)/2,(a.y+1)/2);U.aspect.value=z.x/z.y;U.maxRadius.value=3.6*k;U.waveSize.value=mix(.7,1.5,e)*k;U.radius.value=mix(-.2,3,e)*k;U.amplitude.value=.42*k*(1-u*u);U.glow.value=.2*(1-u);U.map.value=SW.tex;
+    ren.copyFramebufferToTexture(SW.o,SW.tex);const ac=ren.autoClear;ren.autoClear=false;try{ren.render(SW.s,SW.c)}finally{ren.autoClear=ac}}catch(x){SW.bad=true}}
 /* 때리는 순간 (공은 때린 선수 좌표, 그래서 세상 좌표로 바꾼다) */
 function fxAtk(p,z,ty){const v=len(ball.v),big=z===2&&(p.tdiv==='최강부'||LVk(p,'pow')>=4||v>27);if(!big)return;
   const w=q=>p.tm?[-q[0],q[1],-q[2]]:q,P0=w(ball.p),D=w(ball.v),k=cl((v-22)/12,0,1);
-  fxRing(P0,D,.12,1.25+.5*k,.24,.95);fxRing(P0,D,.08,.8+.3*k,.34,.55);fxTr=.42+.2*k;
+  fxRing(P0,D,.12,1.25+.5*k,.24,.95);fxRing(P0,D,.08,.8+.3*k,.34,.55);fxTr=.42+.2*k;if(p.tdiv==='레전드')swGo(P0);
   puff.push({p:w([p.x,0,p.z]),t:0});if(SET.shk)shake=Math.max(shake,.28+.2*k);hold=Math.max(hold,.05+.04*k);
   if(SET.sfx&&live()){tone('sfx',95,.32,{ty:'sine',to:38,v:.7});noise('sfx',.09,{ty:'highpass',f:2200,v:.35});noise('sfx',.22,{ty:'lowpass',f:500,to:120,v:.4,dl:.01})}}
 /* 센 공을 받는 순간: 감속을 못 하면 몸이 밀리고 공기가 팡 */
@@ -3436,7 +3462,7 @@ function frame(dt,now){
   if(charge){let bg;const K=(BK()*100).toFixed(1),H6=HWD();if(isServe())bg='#fff3b8 0%,#ffb21f 93%,#111 93%';else if(i===2)bg='#e6f3fb 40%,#35b653 40% 65%,#ff8a2a 65% 93%,#111 93%';else if(isOver())bg='#e3d2ff 0%,#a866ff 93%,#111 93%';else if(i===0){const a=(59-H6*100).toFixed(1),b=(59+H6*100).toFixed(1);bg=`#ffd9cc 0%,#e6f3fb ${a}%,#35b653 ${a}% ${b}%,#ff8a2a ${b}% 93%,#111 93%`}else{const c=goalG(),w=.6/(tossAim(.5,0,0).mx-.5)*BK()/SK6('tk','tim'),a=Math.max(0,c-w)*100,b=Math.min(.9,c+w)*100;bg=`#e6f3fb ${a}%,#35b653 ${a}% ${b}%,#ff8a2a ${b}% 93%,#111 93%`}
     bg=bg.replace(/93%/g,K+'%');pg.style.background=`linear-gradient(90deg,${bg})`;V.set(joints.neck[0],joints.neck[1]+.62,joints.neck[2]).project(cam);pg.style.transform=`translate(${cl((V.x+1)/2*innerWidth,66,innerWidth-66)}px,${(1-V.y)/2*innerHeight-8}px)`;pg.firstChild.style.left=G*95+'%'}
   $('rcv').classList.toggle('on',!!ready);$('my').hidden=!!DR&&!DR.st.my;showMy()}
-window.__t={ren,gv,hqT(){const q=hq(0,.5,BT(0),'lift',2.5);return q?{t:q.n*DT,x:q.x,z:q.z}:null},get paused(){return paused},MC:()=>MC,ST:()=>ST,vnTap,vnSkip,vnBack,vnExit,get SVN(){return SVN},fxOn:()=>FXR.filter(r=>r.on).length,step,solve,get spn(){return spn},sc:()=>sc,sco:()=>sc,get AC(){return AC},BUS,VB,audio,sfx,hit,vox,myShout,bgmTick,ptSnd,nextIdx,PS,SHD:()=>[shD,GS[0].d===shD&&poss===0||GS[1].d===shD&&poss===1],get srvP(){return server()},get me(){return me},SET,P,ME,SCR,LES,log,setMe,startMatch,startTut,open2,home,coin,shot,SK,hook(f){dbgHit=f},setDemo(v){demo=v},get DR(){return DR},get who(){return who},get sc(){return sc},get sets(){return sets},get tq(){return tq},get by(){return by},get CL(){return CL},set CL(v){CL=v},get RES(){return RES},newClub,cam,frame,ball,setOv(t,o){PS.forEach(p=>{if(p.tm===t&&!p.hero){p.ov=o;tune(p)}})},get s(){return{state,touch,bn,poss,serving,srv,land,MODE,paused,msg:$('msg').textContent,zo,hold,tick,setNo}},stop(){off=true}};let off=false;
+window.__t={SW,swGo,fxAtk,netSnap,netApply,NET,ren,gv,hqT(){const q=hq(0,.5,BT(0),'lift',2.5);return q?{t:q.n*DT,x:q.x,z:q.z}:null},get paused(){return paused},MC:()=>MC,ST:()=>ST,vnTap,vnSkip,vnBack,vnExit,get SVN(){return SVN},fxOn:()=>FXR.filter(r=>r.on).length,step,solve,get spn(){return spn},sc:()=>sc,sco:()=>sc,get AC(){return AC},BUS,VB,audio,sfx,hit,vox,myShout,bgmTick,ptSnd,nextIdx,PS,SHD:()=>[shD,GS[0].d===shD&&poss===0||GS[1].d===shD&&poss===1],get srvP(){return server()},get me(){return me},SET,P,ME,SCR,LES,log,setMe,startMatch,startTut,open2,home,coin,shot,SK,hook(f){dbgHit=f},setDemo(v){demo=v},get DR(){return DR},get who(){return who},get sc(){return sc},get sets(){return sets},get tq(){return tq},get by(){return by},get CL(){return CL},set CL(v){CL=v},get RES(){return RES},newClub,cam,frame,ball,setOv(t,o){PS.forEach(p=>{if(p.tm===t&&!p.hero){p.ov=o;tune(p)}})},get s(){return{state,touch,bn,poss,serving,srv,land,MODE,paused,msg:$('msg').textContent,zo,hold,tick,setNo}},stop(){off=true}};let off=false;
 function loop(t){if(off)return;requestAnimationFrame(loop);const raw=(t-last0)/1000||0,dt=Math.min(.04,raw);last0=t;
   /* 느린 폰에서는 화면 해상도를 낮춰 끊김을 줄인다 */
   if(MODE!=='home'&&!paused&&raw<.2){slowN++;slowT+=raw;if(slowN>=100){if(slowT/slowN>1/43&&PRX>1.01){PRX=Math.max(1,PRX-.35);size()}slowN=slowT=0}}
@@ -3567,7 +3593,7 @@ function netMsg(m,q){const N=NET;if(m.k==='full'){if(N.role==='guest'&&q===N.hos
 /* 방장 → 친구: 경기 상태 한 장 (초당 30번) */
 const NK=['x','z','vx','vz','tx','tz','a','ph','bk','rn','ac','ch','pk','pv','sta','off'];
 function netSnap(){const ix=p=>p?PS.indexOf(p):-1,r=v=>Math.round(v*1000)/1000;
-  return{k:'s',st:state,sv:serving,sr:srv,po:poss,to:touch,bn,by,ti:r(timer),sn:setNo,sc,se:sets,sp:spi,la:ix(last),wh:ix(who),se2:ix(sent),tq,b:[...ball.p,...ball.v,...ball.w].map(r),
+  return{k:'s',st:state,sv:serving,sr:srv,po:poss,to:touch,bn,by,ti:r(timer),sn:setNo,sc,se:sets,sp:spi,la:ix(last),wh:ix(who),se2:ix(sent),tq,aw:SW.last?[SW.n,...SW.last]:0,b:[...ball.p,...ball.v,...ball.w].map(r),
     p:PS.map(p=>{const o={};for(const k of NK){const v=p[k];o[k]=typeof v==='number'?r(v):v}o.sw=p.sw||null;return o})}}
 /* 손님: 받은 상태를 거꾸로 돌려 내 팀이 아래에 오게 놓는다 */
 function netApply(m){if(!NET.guest||MODE!=='match'||!Array.isArray(m.p)||!Array.isArray(m.b))return;const co=!NET.side,o=co?0:4,g=co?1:-1,T=v=>co?v:1-v,W=a=>co?[a[0],a[1]]:[a[1],a[0]],P2=i=>i>=0&&i<8?PS[(i+o)%8]:null,st0=state,sv0=serving,wh0=who;
@@ -3575,6 +3601,8 @@ function netApply(m){if(!NET.guest||MODE!=='match'||!Array.isArray(m.p)||!Array.
   const sc2=W(m.sc),se2=W(m.se);if(sc2+''!==sc+''||se2+''!==sets+''||m.sn!==setNo){sc=sc2;sets=se2;setNo=m.sn;showSc()}
   const b=m.b;ball.p=[g*b[0],b[1],g*b[2]];ball.v=[g*b[3],b[4],g*b[5]];ball.w=[g*b[6],b[7],g*b[8]];
   m.p.forEach((q,i)=>{const p=PS[(i+o)%8];if(!q)return;if(p===me){const k={tx:p.tx,tz:p.tz,x:p.x,z:p.z,vx:p.vx,vz:p.vz},near=Math.hypot(q.x-p.x,q.z-p.z)<.6&&!q.sw;Object.assign(p,q);p.tx=k.tx;p.tz=k.tz;if(near){p.x=k.x;p.z=k.z;p.vx=k.vx;p.vz=k.vz}}else Object.assign(p,q)});
+  /* 레전드 강타 충격파: 번호가 바뀌면 새로 터진 것 */
+  {const a=Array.isArray(m.aw)?m.aw:[0],n0=NET.aw;NET.aw=a[0];if(n0!=null&&a[0]>n0&&a.length===4)swGo([g*a[1],+a[2]||0,g*a[3]])}
   if(who===me&&wh0!==me&&state==='play'&&!serving&&poss===0)say(touch===2?'공격!':touch?'토스!':'내 공!',.9);
   if(st0!==state||sv0!==serving)showServe();predict()}
 /* 손님의 한 틱: 계산은 하지 않고 움직임만 이어 그린다 */
