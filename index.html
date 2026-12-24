@@ -1540,7 +1540,7 @@ function contact(p,s){
     if(!(!hum&&!sp&&q&&RN()<(s.hd==null?S.hd:s.hd)&&headBall(S,T*.92,q)))Object.assign(ball,solve(ball.p,tx,tz,T*sv[1],sv[0]*(p.lv&&sp?SKp(p,'sp','pow'):1),true,sv[2]*(p.lv?SKp(p,'sp','pow'):1),sv[3]*(p.lv?SKp(p,'sp','pow'):1)));
     fkTick=tick;react=.14+opr+(id?.05:0);big=id?Math.max(.6,S.big):S.big;if(hum||t||DR)say(pre+(sp?SPLB[sp.k]:'')+SK[s.k].n+'! '+Math.round(Math.hypot(ball.v[0],ball.v[2])*3.6)+'km/h',1.1)}
   else if(mode==='fake'){id=trig(p,'toss',k=>k==='fake');const[a,b]=s.fk,risk=id?0:.1+Math.max(0,ball.p[2]-1.8)*.15+Math.max(0,.7-ball.p[1])*.5;fkLead=(tick-fkTick)*DT;if(id){fkTick=tick;react=.55+opr}
-    Object.assign(ball,solve(ball.p,cl(a+rnd(-.2,.2),-3,3),b+rnd(-.3,.3),.5,26,true));ball.v[1]-=RN()*risk;fakes[t]=Math.min(3,fakes[t]+1);big=.6;say(pre+(s.ty==='head'?'머리로 휙!!':'올리는 척 공격!!'),1)}
+    Object.assign(ball,solve(ball.p,cl(a+rnd(-.2,.2),-3,3),b+rnd(-.3,.3),.5,26,true));ball.v[1]-=RN()*risk;fakes[t]=Math.min(3,fakes[t]+1);big=.6;say(pre+(s.ty==='head'?'머리로 페인트!!':'페인트 넘기기!!'),1)}
   else if(mode==='hine'){id=trig(p,'atk',k=>k==='hine');Object.assign(ball,solve(ball.p,tx+rnd(-.2,.2),(id?-1.5:tz)+rnd(-.2,.2),.5,-40,true));spn='back';fkTick=tick;react=.5+opr+(id?.25:0)+qk;big=.3;say(pre+'살짝 놓기!',1)}
   else if(mode==='over'){if(bad)tz=-rnd(7.9,9.2);else{const e=.2*(hum?1:p.k.er);tx+=rnd(-e,e);tz+=rnd(-e,e)}Object.assign(ball,solve(ball.p,tx,tz,flight(ball.p[1],Math.max(ball.p[1]+.5,3.1)),-3,true));fkTick=tick;react=.25+opr;big=.2;if(hum)say(bad?'너무 세요!':'넘기기!',.9)}
   else{const z=s.g>=.65?2:s.g>=.4?1:0,c=coinOf(p,'atk'),kS=shortK(-s.aim[1],s.g);s.kS=kS*mix(.62,.27,ss((Math.hypot(tx-ball.p[0],tz-ball.p[2])-3.2)/1.4));id=trig(p,'atk',k=>z===2&&k===s.ty||k==='curve'&&z>0);
@@ -2189,14 +2189,13 @@ addEventListener('resize',size);size();
 /* ===== 5. 조작 ===== */
 var VN={dirt:'흙 운동장',grass:'인조잔디 구장',urethane:'우레탄 코트',indoor:'실내체육관'},VLIST=['dirt','grass','urethane','indoor'];
 let charge=null,tap=null,ptr=null;const keys={};
-/* 받기 게이지는 짧다. 끝까지 차면 되돌아와서 다시 맞출 수 있다 */
+/* 받기 게이지는 짧다. 끝까지 차면 거기서 멈춘다 */
 /* 레벨이 높을수록 천천히 차서 방향을 고칠 시간이 생긴다 */
 const gLv=()=>1+.025*((me.lv?lvOf(me.lv):1)-1);
-const gv=()=>{if(!charge)return 0;const u=charge.u||0,F=charge.f||(charge.f=[P.gt*SK6('fg','foc'),P.gd*SK6('fd','foc')*gLv(),P.gt*SK6('fg','foc')*gLv()]),i=nextIdx();if(isServe()||i===2)return Math.min(1,u/F[0]);const k=(u/F[i?2:1]+(i?.15:.3))%2;   // 급한 공도 초록까지 갈 수 있게 조금 찬 데서 시작한다
-  return k>1?2-k:k};
+const gv=()=>{if(!charge)return 0;const u=charge.u||0,F=charge.f||(charge.f=[P.gt*SK6('fg','foc'),P.gd*SK6('fd','foc')*gLv(),P.gt*SK6('fg','foc')*gLv()]),i=nextIdx();if(isServe()||i===2)return Math.min(1,u/F[0]);return Math.min(1,u/F[i?2:1]+(i?.15:.3))};
 const busy=()=>MODE==='home'||paused;
 const C=$('c');C.onpointerdown=e=>{if(busy())return;try{C.setPointerCapture(e.pointerId)}catch(_){}manual=true;drag={id:e.pointerId,x:e.clientX,y:e.clientY};tap={x:e.clientX,y:e.clientY,t:performance.now()};me.tx=me.x;me.tz=me.z};
-C.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;drag.mt=performance.now();if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10)tap=null;const k=17/Math.min(innerWidth,560);me.tx=cl(me.tx+(e.clientX-drag.x)*k*(1+zo*.5),-AX+.6,AX-.6);me.tz=cl(me.tz+(e.clientY-drag.y)*k*1.3*(1+zo*.5),.6,AZ-.7);drag.x=e.clientX;drag.y=e.clientY};
+C.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10)tap=null;const k=17/Math.min(innerWidth,560);me.tx=cl(me.tx+(e.clientX-drag.x)*k*(1+zo*.5),-AX+.6,AX-.6);me.tz=cl(me.tz+(e.clientY-drag.y)*k*1.3*(1+zo*.5),.6,AZ-.7);drag.x=e.clientX;drag.y=e.clientY};
 /* 우리 선수를 톡 치면 그 선수로 바뀐다 */
 C.onpointerup=()=>{if(tap&&!DR&&performance.now()-tap.t<300){let b=null,bd=46;for(const p of PS)if(!p.tm&&p.J){V.set(p.J.hip[0],p.J.hip[1]+.2,p.J.hip[2]).project(cam);const d=Math.hypot((V.x+1)/2*innerWidth-tap.x,(1-V.y)/2*innerHeight-tap.y);if(d<bd){bd=d;b=p}}if(b&&b!==me){if(MC&&MC.mode==='net')netSwap(b);else{setMe(b);say(ROLE[b.r]+' '+b.num+'번으로',1)}}}drag=tap=null;manual=false};
 C.onpointercancel=()=>{drag=tap=null;manual=false};
@@ -2215,10 +2214,13 @@ const sendAim=(g,dx,z0,k)=>[cl(me.x*k+dx*3.2,-3,3),g<BK()?-mix(z0,7,g/BK()):-8.3
 /* 수비수의 토스는 위로 끌어 거리를 맞추므로, 휙 튕겨도 넘기지 않는다 */
 const far2=()=>nextIdx()===1&&me.rl<2;
 const isServe=()=>serving===1&&server()===me;
+/* 토스 게이지가 끝까지 찼을 때 상대 쪽(위)으로 밀면 그 방향으로 페인트 넘기기 */
+const maxFk=()=>charge&&!isServe()&&nextIdx()===1&&gv()>=BK()&&charge.dy<-.2?[cl(charge.dx*2.9,-2.9,2.9),-mix(2,6,cl((-charge.dy-.2)/.8,0,1))]:null;
 const isOver=()=>!!charge&&!isServe()&&nextIdx()<2&&(charge.ry??charge.dy)<-1.6;
 const aimNow=()=>{const g=gv(),blk=g>=BK(),i=nextIdx();
   if(isServe())return{p:sendAim(g,charge.dx,1.6,.3),col:blk?'#111111':'#ffd43a',h:SV[svNow].h};
   if(i===2)return{p:atkAim(g,charge.dx,charge.dy),col:blk?'#111111':g>=.65?'#ff8a2a':g>=.4?'#4ee06d':'#ffffff',h:g>=.65?.9:1.5};
+  {const k=maxFk();if(k)return{p:k,col:'#c08bff',h:1.1}}
   if(isOver())return{p:sendAim(g,charge.dx,1.1,.8),col:blk?'#111111':'#c08bff',h:2.4};
   const p=tossAim(g).p;return{p,col:aimCol(g,p),h:(i?P.th:P.rh)-.55}};
 /* 위로 휙 튕김: 마지막 0.14초 동안 손가락이 위로 움직인 거리로 안다 */
@@ -2231,27 +2233,22 @@ const spinFl=()=>{if(!ptr||ptr.length<2||!charge||performance.now()-charge.t<220
 function btnDn(b){b.classList.remove('bup');b.classList.add('dn')}
 function btnUp(b){if(!b.classList.contains('dn'))return;b.classList.remove('dn','bup');void b.offsetWidth;b.classList.add('bup');clearTimeout(b.upT);b.upT=setTimeout(()=>b.classList.remove('bup'),320)}
 function press(x,y){btnDn($('rcv'));audio();queued=null;if(me.sw&&me.sw.kind!=='serve'&&me.sw.ty!=='dive'&&me.sw.i>me.sw.n+(me.sw.miss?0:30))me.sw=null;me.ta=null;charge={t:performance.now(),x,y,dx:0,dy:0,ts:state==='play'&&!poss&&!serving&&who===me?touch:-1,rc:!isServe()&&!(state==='wait'&&server()===me)&&nextIdx()===0}}
-function release(auto){btnUp($('rcv'));if(!charge)return;pl=me;taKeep();const i=nextIdx(),g=auto===1&&i<2?Math.min(gv(),BK()-.02):gv();   /* 공이 와서 저절로 찰 때는 검정이 되지 않는다 */
+function release(auto){btnUp($('rcv'));if(!charge)return;pl=me;taKeep();const i=nextIdx(),g=auto===1&&!i?Math.min(gv(),BK()-.02):gv();   /* 공이 와서 저절로 찰 때는 검정이 되지 않는다 */
   if(isServe()){const sp=spinFl(),a=aimNow().p;charge=null;launch(me,svNow,g,a);if(me.sw)me.sw.spo=sp;showServe();pl=me;return}
-  const f=far2()?null:flick(i<2?56:24),at=i===2,sp=at&&!f?spinFl():null,mode=at?(f?'hine':'atk'):f?'fake':isOver()?'over':'lift',a=f?(at?[f[0],-2.3]:f):aimNow().p;charge=null;
+  const f=maxFk()||(far2()?null:flick(i<2?56:24)),at=i===2,sp=at&&!f?spinFl():null,mode=at?(f?'hine':'atk'):f?'fake':isOver()?'over':'lift',a=f?(at?[f[0],-2.3]:f):aimNow().p;charge=null;
   if(state!=='play'||serving)return;if(me.sw&&me.sw.miss)me.sw=null;if(me.sw){if(f)toFake(f);return}
   const u={sp,g,a,ta:i<2?me.ta:null,A:mode==='fake'?BT(i):a,mode,i,t:1.6},now=poss===0&&touch===i&&last!==me;if(mode==='fake'&&now)seeFake(0);
   const q=now&&hq(i,g,u.A,mode,1.1);if(q&&due(q))kick(u);else queued=u}
 /* 뗀 입력은 공이 올 때까지 기억했다가 찬다 */
 /* 멀어서 그냥은 못 받는 공: 지금이 마지막 기회면 몸을 던진다 */
 let dq=null;const diveNow=(i,g,a,m)=>{if(i||DR&&!DR.st.dv||m==='fake')return false;dq=divePlan();return!!dq&&dq.n*DT<.36&&!hq(0,g,a,'lift',1)};
-/* 토스 차례: 화면을 끌지 않으면 공이 떨어질 자리로 알아서 뛴다. 세터는 동료가 받는 동안 자기 자리로 들어간다 */
-function autoRun(){if(tick%6||me.sw||demo||drag&&performance.now()-(drag.mt||0)<350||!charge&&(keys.ArrowLeft||keys.ArrowRight||keys.ArrowUp||keys.ArrowDown))return;pl=me;
-  if(touch===1&&who===me){const q=scan(SL,BT(1),2.6,{free:true});if(q){me.tx=cl(q.x,-AX+.6,AX-.6);me.tz=cl(q.z,.6,AZ-.7)}}
-  else if(touch===0&&me.rl===2&&who&&who!==me&&!DR){const S=tsHu(who)?taOf(who,0):RS;me.tx=S[0]+.1;me.tz=S[1]+.4}}
 function chargeTick(){if(state!=='play'){queued=null;return}if(poss||serving||last===me)return;taKeep();
-  if(charge&&who===me&&touch===1&&charge.ts!==1){charge.ts=1;charge.u=0}
-  autoRun();
+  if(charge&&who===me&&touch<2&&charge.ts!==touch){charge.ts=touch;charge.u=0}
   if(queued&&touch>queued.i)queued=null;
   const i=queued?queued.i:nextIdx();if(touch!==i)return;
   if(me.sw&&me.sw.miss&&(charge||queued))me.sw=null;if(me.sw)return;
   if(queued){const u=queued,q=hq(i,u.g,u.A,u.mode,.75);if(q&&(due(q)||!hq(i,u.g,u.A,u.mode,1.3,.45))){queued=null;kick(u);return}if(diveNow(i,u.g,u.A,u.mode)){queued=null;strike(dq,'lift',u.g,u.a,u.mode==='over'?'over':'lift');return}if((u.t-=3*DT)<0){queued=null;if(who===me)kick(u)}return}
-  if(!charge||who!==me)return;const a=aimNow().p,md=i===2?'atk':isOver()?'over':'lift',q=hq(i,gv(),a,md,.5);
+  if(!charge||who!==me)return;const a=maxFk()?BT(i):aimNow().p,md=i===2?'atk':isOver()&&!maxFk()?'over':'lift',q=hq(i,gv(),a,md,.5);
   if(diveNow(i,gv(),a,md)){release(1);return}
   if(q&&q.n*DT<(i===2?.3:.22)&&(q.ty==='head'||!hq(i,gv(),a,md,1.6,i===2?.32:.24)))release(1)}
 /* 마이: 이번 공은 내가 받겠다고 외친다. 동료는 비켜 준다 */
@@ -2413,7 +2410,7 @@ SCR.look={t:'꾸미기',b:'me',f(p){const L=ME.look,sw=(k,a)=>`<div class="fld">
 /* ----- 도움말 ----- */
 let hpTab=0;
 SCR.help={t:'도움말',b:'home',f(p){const T=['조작','규칙','포지션','기술'],B=[
- `<div class="card"><h3>움직이기</h3><p>화면 아무 곳이나 손가락으로 끌어요. 노란 세모가 있는 선수가 나예요. 우리 선수를 톡 치면 그 선수로 바뀌어요.</p><p>컴퓨터에서는 방향키로 움직이고 스페이스바로 차요. 스페이스바를 누른 채 방향키를 누르면 공 방향이 바뀌어요.</p></div><div class="card"><h3>버튼 하나로 모두</h3><p>오른쪽 아래 버튼은 상황에 따라 <b>서브, 받기, 토스, 공격</b>으로 바뀌어요. 누르면 화살표가 길어지고, 떼면 화살표 끝으로 공이 가요. 누른 채 좌우로 끌면 방향이 바뀌어요.</p><p>공격은 <b>아래로 끌면 네트 바로 앞</b>, 위로 천천히 끌면 깊은 곳까지 조준돼요.</p></div><div class="card"><h3>받기와 토스 방향</h3><p>버튼을 <b>누른 채 끌면</b> 공이 떨어질 곳이 움직여요. 가만히 누르면 중앙이에요.</p><ul><li><b>왼쪽</b>: 왼쪽 &nbsp; <b>오른쪽</b>: 세터 쪽</li><li><b>위</b>: 네트 가까이 &nbsp; <b>아래</b>: 네트에서 멀리</li></ul><p>누르고 있는 동안은 몇 번이든 바꿀 수 있어요. 레벨이 높을수록 게이지가 천천히 차서 고칠 시간이 길어요. 토스 차례에는 화면을 끌지 않아도 공 쪽으로 뛰어가요.</p><p class="mut">컴퓨터에서는 스페이스바를 누른 채 방향키예요.</p></div>
+ `<div class="card"><h3>움직이기</h3><p>화면 아무 곳이나 손가락으로 끌어요. 노란 세모가 있는 선수가 나예요. 우리 선수를 톡 치면 그 선수로 바뀌어요.</p><p>컴퓨터에서는 방향키로 움직이고 스페이스바로 차요. 스페이스바를 누른 채 방향키를 누르면 공 방향이 바뀌어요.</p></div><div class="card"><h3>버튼 하나로 모두</h3><p>오른쪽 아래 버튼은 상황에 따라 <b>서브, 받기, 토스, 공격</b>으로 바뀌어요. 누르면 화살표가 길어지고, 떼면 화살표 끝으로 공이 가요. 누른 채 좌우로 끌면 방향이 바뀌어요.</p><p>공격은 <b>아래로 끌면 네트 바로 앞</b>, 위로 천천히 끌면 깊은 곳까지 조준돼요.</p></div><div class="card"><h3>받기와 토스 방향</h3><p>버튼을 <b>누른 채 끌면</b> 공이 떨어질 곳이 움직여요. 가만히 누르면 중앙이에요.</p><ul><li><b>왼쪽</b>: 왼쪽 &nbsp; <b>오른쪽</b>: 세터 쪽</li><li><b>위</b>: 네트 가까이 &nbsp; <b>아래</b>: 네트에서 멀리</li></ul><p>누르고 있는 동안은 몇 번이든 바꿀 수 있어요. 레벨이 높을수록 게이지가 천천히 차서 고칠 시간이 길어요. 끝까지 차면 거기서 멈춰요.</p><p><b>페인트 넘기기</b>: 토스 게이지가 끝까지(검정) 찼을 때 <b>위쪽</b>으로 밀고 떼면, 민 방향으로 상대 코트에 살짝 넘겨요. 왼쪽 위, 오른쪽 위도 돼요.</p><p class="mut">컴퓨터에서는 스페이스바를 누른 채 방향키예요.</p></div>
   <div class="card"><h3>게이지 색</h3><ul><li><b>초록</b>: 받기와 토스는 여기서 떼면 딱 맞아요</li><li><b>주황</b>: 공격이 제일 세요</li><li><b>검정</b>: 너무 세서 빗나가거나 나가요</li></ul></div><div class="card"><h3>스핀</h3><p>공격과 서브는 떼기 직전에 손가락을 <b>휙 긋는 방향</b>으로 회전이 걸려요. 날아가는 공의 꼬리 색으로 알아봐요.</p><ul><li><b>아래로 = 앞회전</b> (빨강): 빨리 떨어지고 쭉 뻗어요</li><li><b>옆으로 = 옆회전</b> (노랑): 휘고, 튈 때 그쪽으로 꺾여요</li><li><b>위로 = 역회전</b> (파랑): 튄 뒤 죽어요. 공격에서는 살짝 놓기예요</li></ul><p class="mut">스핀을 걸면 조준이 조금 더 흔들려요</p></div><div class="card"><h3>속이기</h3><ul><li><b>올리는 척 공격</b>: 토스 버튼을 누르고 있다가 공이 닿기 직전에 위로 휙 튕기며 떼요</li><li><b>살짝 놓기</b>: 공격 버튼을 위로 휙 튕겨요</li><li><b>넘기기</b>: 받기나 토스 때 위로 <b>아주 길게</b> 끌면 화살표가 보라색이 되고 네트를 넘어가요</li></ul></div>
   <div class="card"><h3>공의 길</h3><p>노란 원은 처음 떨어질 자리, 주황 원은 한 번 튄 뒤 두 번째로 떨어질 자리예요. 주황 원에 닿기 전에 받아야 해요.</p></div>`,
  `<div class="card"><h3>한 랠리</h3><ul><li>발과 머리만 써요. 우리 팀은 세 번 안에 넘겨야 해요</li><li>같은 선수가 연달아 두 번 찰 수 없어요</li><li>공이 멀 때 누르면 <b>몸을 던져</b> 받아요. 세 걸음 거리까지 닿지만 일어나는 동안은 못 움직여요</li><li>수비 자리는 뒤쪽 긴 공을 좌수비와 우수비가, 왼쪽 앞을 <b>공격수</b>가, 오른쪽 앞을 <b>세터</b>가 맡아요. 짧은 공은 둘 중 가까운 쪽이 뛰어들어요</li><li>상대가 공을 띄우면 수비는 짧게, 중간, 길게 중 하나를 예상하고 자리를 옮겨요. 차기 직전에 앞줄이 나와 있으면 길게, 물러나 있으면 <b>살짝 놓기</b>가 잘 통해요. 같은 공격만 하면 읽혀요</li><li><b>MY</b>를 누르면 "마이!!"를 외치고 다음 공은 내가 맡아요. 동료는 비켜 줘요. 한 번 더 누르면 취소예요</li><li>수비수도 두 번째 공은 <b>토스</b>로 이어요. 바로 넘기고 싶으면 버튼을 누른 채 위로 길게 끌어 화살표가 보라색일 때 떼세요</li><li>한 사람이 찬 뒤 공은 한 번까지 튀어도 돼요. 두 번 튀면 실점이에요</li><li>공이 네트에 걸리거나 코트 밖에 떨어지면 실점이에요</li><li>코트 안에 한 번 튄 공이 관중석을 넘어가면 그대로 때린 팀의 득점이에요. 받다가 관중석으로 넘겨도 실점이에요</li></ul></div><div class="card"><h3>점수</h3><ul><li>득점한 팀이 서브해요. 서브 차례가 바뀔 때마다 서브할 선수도 바뀌어요</li><li>한 세트 점수는 설정에서 5, 11, 15점 중에 골라요. 2점 차가 나야 끝나고, 길어져도 4점까지만 더 가요</li><li>두 세트를 먼저 이기면 경기에서 이겨요</li></ul></div><div class="card"><h3>체력과 작전타임</h3><p>뛰고 찰수록 체력이 줄어요. 50% 아래면 능력이 85%, 20% 아래면 70%가 돼요. 일시정지에서 세트마다 한 번 작전타임을 쓰면 체력이 15 올라가고 상대 흐름이 끊겨요. 동료도 바꿀 수 있어요.</p></div>`,
@@ -2501,7 +2498,7 @@ const LES=[
  {id:'def',n:'수비',d:'서브 다섯 가지를 받아 세터에게 보내요',rl:0,on:[0,2,5],idx:0,o:['head',1.75,2.5],S:[
   {t:'<b>이동</b> 화면 아무 곳이나 손가락으로 끌어서 내 선수를 노란 원으로 옮겨 보세요.',n:2,rings:[[-1.8,4.4],[1.7,6.6]]},
   {t:'<b>받기</b> 노란 원은 공이 떨어질 자리예요. 원보다 조금 뒤에 서서, 공이 오면 <b>받기</b>를 눌렀다 떼세요.',n:2,sv:()=>'safe',hd:0,ok:(k,d)=>k==='hit'&&IS(d,0),no:'공이 떨어지는 곳 가까이에 가서 눌러 보세요.'},
-  {t:'<b>게이지</b> 받기를 누르고 있다가 화살표가 <b>초록</b>일 때 떼세요. 하늘색 원의 세터에게 정확히 가요. 끝까지 차면 되돌아오니 놓쳐도 한 번 더 기회가 있어요.',n:2,sv:()=>'safe',hd:0,ok:(k,d)=>k==='hit'&&IS(d,0)&&d.d<1.15,no:'받았지만 세터에게서 멀어요. 초록일 때 떼 보세요.'},
+  {t:'<b>게이지</b> 받기를 누르고 있다가 화살표가 <b>초록</b>일 때 떼세요. 하늘색 원의 세터에게 정확히 가요. 끝까지 차면 거기서 멈추니 너무 오래 누르지 마세요.',n:2,sv:()=>'safe',hd:0,ok:(k,d)=>k==='hit'&&IS(d,0)&&d.d<1.15,no:'받았지만 세터에게서 멀어요. 초록일 때 떼 보세요.'},
   {t:'<b>머리로 받기</b> 이번엔 머리로 날아와요. <b>노란 원</b>에 서 있다가, 공이 오면 뒤로 빠지지 말고 받으세요.',n:2,stand:[0,4.6],sv:()=>rI(2)?'safe':'lob',hd:1,ok:(k,d)=>k==='hit'&&IS(d,0)&&d.s.ty==='head',no:'공이 날아오는 길 위에 서 있으면 머리로 받아요.'},
   {t:'<b>센 서브</b> 안축차기와 발등 서브예요. 멀리 튀니까 원보다 <b>많이 뒤로</b> 물러서서 받으세요.',n:3,sv:()=>rI(2)?'kick':'instep',hd:0,ok:(k,d)=>k==='hit'&&IS(d,0),no:'세게 튀어요. 한 걸음 더 뒤에서 기다려 보세요.'},
   {t:'<b>몸 던지기</b> 노란 원에 선 채로 <b>움직이지 말고</b> 받기를 누르고 있으세요. 뛰어서 못 닿는 공이면 몸을 던져요. 일어나는 동안은 못 움직여요.',n:2,stand:[0,5.6],dv:1,sv:()=>'safe',hd:0,ok:(k,d)=>k==='hit'&&IS(d,0)&&d.s.ty==='dive',no:'이번엔 공을 따라가지 말고, 원에서 받기를 누르고 기다려 보세요.'},
@@ -3601,7 +3598,7 @@ SCR.prac={t:'연습 · 공략',b:'home',f(p){const d=HTM(p,`<div class="go" styl
   on(d,'[data-g]',q=>{sfx('tick');if(q.g==='tac')TACO={key:'me',names:POSN.slice(),col:HOMEC.col,title:'내 전술판',back:'prac'};open2(q.g)})}};
 const GUIDE=[['초보','1레벨~6레벨',`<ul><li><b>한 걸음 뒤에 서기</b> 센 공은 아직 못 버텨요. 공이 떨어질 노란 원보다 한 걸음 뒤에서 기다려요.</li>
   <li><b>미리 뛰지 않기</b> 상대가 차기 전에 한쪽으로 뛰면 역동작에 걸려요. 공이 발에 맞는 걸 보고 움직여요.</li>
-  <li><b>초록 한가운데</b> 받기와 토스는 초록 한가운데에서 떼면 레벨과 상관없이 정확해요. 끝까지 가면 화살표가 되돌아오니 한 번 더 기회가 있어요.</li>
+  <li><b>초록 한가운데</b> 받기와 토스는 초록 한가운데에서 떼면 레벨과 상관없이 정확해요. 토스가 끝까지 찼으면 위로 밀어 페인트 넘기기로 바꿀 수 있어요.</li>
   <li><b>공격은 주황으로 코너</b> 빨강은 검정으로 넘어가기 쉬워요. 주황으로 빈 구석을 노려요.</li>
   <li><b>서브는 안전하게</b> 넣기만 해도 반은 이겨요. 상대도 실수해요.</li>
   <li><b>포인트는</b> 타이밍과 버티기부터. 받기가 안정되면 경기가 쉬워져요.</li></ul>`],
@@ -3634,12 +3631,12 @@ function frame(dt,now){
   if(MODE==='home')return;
   if(!paused){if(msgT>0){if((msgT-=dt)<=0)$('msg').textContent=''}if(msgT<=0&&MQ.length)say(MQ.shift(),1.3)}
   if((staT-=dt)<0){staT=.3;staBar()}
-  const G=gv(),i=nextIdx(),pg=$('pg');pg.hidden=!charge;const lb=isServe()||state==='wait'&&server()===me&&!demo?'서브':['받기','토스','공격'][i];if($('rcv').textContent!==lb)$('rcv').textContent=lb;
+  const G=gv(),i=nextIdx(),pg=$('pg');pg.hidden=!charge;const lb=isServe()||state==='wait'&&server()===me&&!demo?'서브':maxFk()?'페인트':['받기','토스','공격'][i];if($('rcv').textContent!==lb)$('rcv').textContent=lb;
   if(charge){let bg;const K=(BK()*100).toFixed(1),H6=HWD();if(isServe())bg='#fff3b8 0%,#ffb21f 93%,#111 93%';else if(i===2)bg='#e6f3fb 40%,#35b653 40% 65%,#ff8a2a 65% 93%,#111 93%';else if(isOver())bg='#e3d2ff 0%,#a866ff 93%,#111 93%';else{const a=(59-H6*100).toFixed(1),b=(59+H6*100).toFixed(1);bg=`#ffd9cc 0%,#e6f3fb ${a}%,#35b653 ${a}% ${b}%,#ff8a2a ${b}% 93%,#111 93%`}
     bg=bg.replace(/93%/g,K+'%');pg.style.background=`linear-gradient(90deg,${bg})`;V.set(joints.neck[0],joints.neck[1]+.62,joints.neck[2]).project(cam);pg.style.transform=`translate(${cl((V.x+1)/2*innerWidth,66,innerWidth-66)}px,${(1-V.y)/2*innerHeight-8}px)`;pg.firstChild.style.left=G*95+'%'}
   $('rcv').classList.toggle('on',!!ready);$('my').hidden=!!DR&&!DR.st.my;showMy();
   {const J=$('jk'),o=!!charge&&!isServe();if(J.hidden===o)J.hidden=!o;if(o){const k=J.lastChild;k.style.transform=`translate(${charge.dx*46}px,${charge.dy*46}px)`;k.style.opacity=.25+.75*Math.min(1,Math.hypot(charge.dx,charge.dy)*2)}}}
-window.__t={stMatch,VS,TROS,troHas,tnNew,tnGo,tnEnd,tro,setSets(a){sets=a},MS:()=>MS,HRO:()=>HRO,heroLoad,dressAll,mcGo,critP,BN:()=>BN,aiSub,MQ,TRD,BUBS:()=>BUBS,SW,swGo,fxAtk,netSnap,netApply,NET,ren,gv,hqT(){const q=hq(0,.5,BT(0),'lift',2.5);return q?{t:q.n*DT,x:q.x,z:q.z}:null},get paused(){return paused},MC:()=>MC,ST:()=>ST,vnTap,vnSkip,vnBack,vnExit,get SVN(){return SVN},fxOn:()=>FXR.filter(r=>r.on).length,step,solve,get spn(){return spn},sc:()=>sc,sco:()=>sc,get AC(){return AC},BUS,VB,audio,sfx,hit,vox,myShout,bgmTick,ptSnd,nextIdx,PS,SHD:()=>[shD,GS[0].d===shD&&poss===0||GS[1].d===shD&&poss===1],get srvP(){return server()},get me(){return me},SET,P,ME,SCR,LES,log,setMe,startMatch,startTut,open2,home,coin,shot,SK,hook(f){dbgHit=f},setDemo(v){demo=v},get DR(){return DR},SPOT,taOf,aimAt,SKQ:()=>me.ta,netRoom,netLost,get hz(){return NET.hz},get who(){return who},get sc(){return sc},get sets(){return sets},get tq(){return tq},get by(){return by},get CL(){return CL},set CL(v){CL=v},get RES(){return RES},newClub,cam,frame,ball,setOv(t,o){PS.forEach(p=>{if(p.tm===t&&!p.hero){p.ov=o;tune(p)}})},get s(){return{state,touch,bn,poss,serving,srv,land,MODE,paused,msg:$('msg').textContent,zo,hold,tick,setNo}},stop(){off=true}};let off=false;
+window.__t={maxFk,stMatch,VS,TROS,troHas,tnNew,tnGo,tnEnd,tro,setSets(a){sets=a},MS:()=>MS,HRO:()=>HRO,heroLoad,dressAll,mcGo,critP,BN:()=>BN,aiSub,MQ,TRD,BUBS:()=>BUBS,SW,swGo,fxAtk,netSnap,netApply,NET,ren,gv,hqT(){const q=hq(0,.5,BT(0),'lift',2.5);return q?{t:q.n*DT,x:q.x,z:q.z}:null},get paused(){return paused},MC:()=>MC,ST:()=>ST,vnTap,vnSkip,vnBack,vnExit,get SVN(){return SVN},fxOn:()=>FXR.filter(r=>r.on).length,step,solve,get spn(){return spn},sc:()=>sc,sco:()=>sc,get AC(){return AC},BUS,VB,audio,sfx,hit,vox,myShout,bgmTick,ptSnd,nextIdx,PS,SHD:()=>[shD,GS[0].d===shD&&poss===0||GS[1].d===shD&&poss===1],get srvP(){return server()},get me(){return me},SET,P,ME,SCR,LES,log,setMe,startMatch,startTut,open2,home,coin,shot,SK,hook(f){dbgHit=f},setDemo(v){demo=v},get DR(){return DR},SPOT,taOf,aimAt,SKQ:()=>me.ta,netRoom,netLost,get hz(){return NET.hz},get who(){return who},get sc(){return sc},get sets(){return sets},get tq(){return tq},get by(){return by},get CL(){return CL},set CL(v){CL=v},get RES(){return RES},newClub,cam,frame,ball,setOv(t,o){PS.forEach(p=>{if(p.tm===t&&!p.hero){p.ov=o;tune(p)}})},get s(){return{state,touch,bn,poss,serving,srv,land,MODE,paused,msg:$('msg').textContent,zo,hold,tick,setNo}},stop(){off=true}};let off=false;
 function loop(t){if(off)return;requestAnimationFrame(loop);const raw=(t-last0)/1000||0,dt=Math.min(.04,raw);last0=t;
   /* 느린 폰에서는 화면 해상도를 낮춰 끊김을 줄인다 */
   if(MODE!=='home'&&!paused&&raw<.2){slowN++;slowT+=raw;if(slowN>=100){if(slowT/slowN>1/43&&PRX>1.01){PRX=Math.max(1,PRX-.35);size()}slowN=slowT=0}}
