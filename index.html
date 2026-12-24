@@ -2172,7 +2172,7 @@ function mkBody(q,root){
     if(FS&&k==='wrist')return ax(x,RJ.er,RJ.hdr,BW[3]*1.24);if(LEGP[k])return x[1]>.5345?side0(x,ax(x,RJ.hr,RJ.kr,BW[4]),x[1]>.74?.014:0):ax(x,RJ.kr,RJ.ar,BW[4]);if(k==='delt'){const t=ss((Math.abs(x[0])-.13)/.09);return lerp(fit('jersey',x),ax(x,RJ.sr,RJ.hdr,BW[3]),t)}if(ARMP[k])return ax(x,RJ.sr,RJ.hdr,k==='hand'?mix(1,BW[3],.45):BW[3]);if(k==='band'&&hs!==3&&hs!==5){const m=hs===8?1.06:hs===1||hs===4||hs===7||hs===12||hs===14?1.09:1.06;x=[x[0]*m,x[1],x[2]*m]}if(k==='head'){const c=[0,1.742,-.200],q=sub(x,c),g=Math.exp(-(q[0]*q[0]+q[1]*q[1]*.7+q[2]*q[2]*.3)/.0021)*ss((x[1]-1.683)/.032);x=[x[0]+q[0]*g*(NS[0]-1),x[1]+q[1]*g*(NS[1]-1),x[2]+Math.min(0,q[2])*g*(NS[2]-1)]}if(PMP[k].b[0]===2){if(hb)return hf(k,x);x=face(k,x)}if(BW[6]&&k!=='neck')return[x[0]*(1+BW[6]*ss((1.84-x[1])/.13)),x[1],x[2]];return x};
   const B=[],F=[];/* B: 외곽선 있는 큰 조각, F: 표면에 얹는 조각 */
   const HC=FS?{...hCol(q,top===4),n:q.num===''||q.num==null?'':String(q.num)}:null;if(FS)B.push(['h_jkt',HC.a],['h_col',HC.b||HC.a],['h_slv',HC.b||HC.a],['h_pnt',HC.p||HC.b],['h_sock','#e6e3da'],['hand',SKc],['h_neck',shd(SKc,-.06)]);else B.push([top===1?'tank':'jersey',T],['shorts',top===4?shd(D,-.15):D],[top===1?'delt':lng?'lsleeve':'sleeve',top===1?SKc:KX.sl||T],['arm',SKc],['hand',SKc],['leg',L.pants||SKc],['sock',sock],[hb?'h_neck':'neck',shd(SKc,-.06)]);
-  if(hb&&!L.boot)B.push(['h_shoe',L.shoe||'#565d6b'],['h_sole','#ece9e2'],['h_lace',(c=>c[0]+c[1]+c[2]>2.2?'#8b919c':'#f4f4f4')(hexC(L.shoe||'#565d6b'))]);else B.push(['shoe',L.boot?'#2b2e34':L.shoe||'#fffdf4'],['sole',L.boot?'#111214':L.shoe==='#e5453a'?'#fffdf4':'#e0913f']);
+  if(hb&&!L.boot)B.push(['h_shoe',L.shoe||'#565d6b'],['h_sole',L.so||'#ece9e2'],['h_lace',L.so||(c=>c[0]+c[1]+c[2]>2.2?'#8b919c':'#f4f4f4')(hexC(L.shoe||'#565d6b'))]);else B.push(['shoe',L.boot?'#2b2e34':L.shoe||'#fffdf4'],['sole',L.boot?'#111214':L.shoe==='#e5453a'?'#fffdf4':'#e0913f']);
   if(L.boot){if(!FS)B.push(['boot','#2b2e34'])}else{if(!hb)F.push(['shoest',L.shoe==='#e5453a'?'#fffdf4':RED]);if(!FS)F.push(['sockst',(L.sock|0)===1?T:ink])}
   if(FS){if(has('wrist'))F.push(['wrist',RED])}else{F.push(['collar',KX.cc||ink],['strim',ink]);if(top===1){B.push(['side',SKc]);F.push(['hole',ink])}else F.push([lng?'lcuff':'cuff',lng&&has('wrist')?RED:ink]);if(top===3)F.push(['stripe',shd(T,.62)]);if(has('knee'))F.push(['kneepad',DK]);if(has('wrist'))F.push(['wrist',RED])}
   if(hb){/* 주인공 머리: 얼굴은 그려 입히고, 머리카락 밑 두피는 어둡게 물들인다 */
@@ -3268,7 +3268,7 @@ const stKit=()=>{if(!ST.club)return WORK;const tm=tmById(ST.club);return{col:tm.
 function stClub(id,myRl){const s=stSideT(id),L=s.pl.slice(),out=L[myRl];L[myRl]={nm:ME.name,no:7,rl:myRl,lv:[0,0,0,0,0,0],sk:ST.sk.slice(),look:ME.look};
   return{...s,key:'me',team:null,chem:false,pl:L,bench:[out,...s.bench].filter(Boolean).map(q=>({...q,sub:1}))}}
 const RIVM=[['오씨',[0,0,1,0,0,1],{skin:'#e8b88a',hair:'#1a1a22',hs:0,beard:0,bw:1}],['정씨',[0,0,1,1,0,0],{skin:'#d9a273',hair:'#3a2616',hs:1,beard:1,bw:2}],['문씨',[1,0,0,0,0,1],{skin:'#c58c5e',hair:'#8a8a90',hs:3,beard:0,bw:3}]];
-const stMe=()=>({look:{...ME.look,acc:[...new Set([...(ME.look.acc||[]),...['band','wrist','knee'].filter(k=>(ST.eq||{})[k])])],top:ST.club?0:ME.look.hb?5:4,boot:ST.gear.shoe==='boot'?1:0,shoe:ST.gear.shoe==='boot'?'#1f2124':ST.gear.shoe==='pro'?'#ffd23a':ME.look.shoe}});
+const stMe=()=>({look:{...ME.look,acc:[...new Set([...(ME.look.acc||[]),...['band','wrist','knee'].filter(k=>(ST.eq||{})[k])])],top:ST.club?0:ME.look.hb?5:4,boot:ST.gear.shoe==='boot'?1:0,shoe:ST.gear.shoe==='boot'?'#1f2124':ST.gear.shoe==='pro'?'#ffd23a':ST.gear.shoe==='lite'?'#2b2e35':ME.look.shoe,so:ST.gear.shoe==='lite'?'#b7ea3a':0}});
 /* ----- 장 ----- */
 const CH=[
  {id:'c1',t:'인력사무소의 점심',d:'백수가 인력사무소에 갔다. 일은 없고 점심은 있었다.',steps:()=>[
@@ -3408,10 +3408,13 @@ function stAfter(id,w){const ch=CH.find(c=>c.id===id);ST.last=w?'lose':'win';ST.
   vnPlay(st,()=>{home();open2('story')},{result:1})}
 /* ----- 가게: 스토리에서 번 돈을 쓰는 곳. 효과는 스토리 경기에만 들어간다 ----- */
 const won=n=>n.toLocaleString()+'원',stEq=()=>ST.eq||(ST.eq={}),stNx=()=>ST.nx||(ST.nx={});
+/* 신발: 산 것은 own에 남아서 언제든 바꿔 신는다. 예전 저장(신고 있는 것만 기록)도 그대로 읽는다 */
+const shOwn=k=>{const g=ST.gear;return g.shoe===k||!!(g.own||{})[k]||k==='jokgu'&&g.shoe!=='boot'},shWear=k=>{const g=ST.gear,o=g.own||(g.own={});if(g.shoe!=='boot')o[g.shoe]=1;if(k!=='boot')o[k]=1;g.shoe=k};
 const SHOP=[
  ['장비','한 번 사면 계속 써요',[
-  {id:'shoe',n:'족구화',p:40000,d:'발 닿기 +1',got:()=>ST.gear.shoe!=='boot',buy(){ST.gear.shoe='jokgu'}},
-  {id:'pro',n:'프로 족구화',p:250000,d:'발 닿기 +2 (족구화 대신 신어요)',got:()=>ST.gear.shoe==='pro',buy(){ST.gear.shoe='pro'}},
+  {id:'shoe',n:'족구화',p:40000,d:'발 닿기 +1',wr:'jokgu',got:()=>shOwn('jokgu'),buy(){shWear('jokgu')}},
+  {id:'lite',n:'경량 족구화',p:120000,d:'발 닿기 +1, 체력 +1',wr:'lite',got:()=>shOwn('lite'),buy(){shWear('lite')}},
+  {id:'pro',n:'프로 족구화',p:250000,d:'발 닿기 +2',wr:'pro',got:()=>shOwn('pro'),buy(){shWear('pro')}},
   {id:'band',n:'헤어밴드',p:50000,d:'집중 +1',got:()=>stEq().band,buy(){stEq().band=1}},
   {id:'knee',n:'무릎보호대',p:60000,d:'버티기 +1',got:()=>stEq().knee,buy(){stEq().knee=1}},
   {id:'wrist',n:'손목밴드',p:80000,d:'타이밍 +1',got:()=>stEq().wrist,buy(){stEq().wrist=1}}]],
@@ -3425,18 +3428,19 @@ const SHOP=[
   {id:'din',n:'삼겹살 회식',p:120000,d:'팀 분위기 +40',got:()=>(ST.mood??50)>=100,g:'최고예요',buy(){ST.mood=Math.min(100,(ST.mood??50)+40)}},
   {id:'tm',n:'아재들 합동 훈련',p:100000,d:'아재들 타이밍과 버티기 +1 (두 번까지)',got:()=>(ST.tm||0)>=2,g:'다 했어요',buy(){ST.tm=(ST.tm||0)+1}}]]];
 /* 스토리 경기에서 내 능력치에 붙는 것 */
-function stBuff(V){const E=ST.eq||{},N=ST.nx||{},up=(k,n)=>{V[k]=Math.min(5,(V[k]|0)+n)};if(ST.gear.shoe==='jokgu')up('reach',1);if(ST.gear.shoe==='pro')up('reach',2);if(E.band)up('foc',1);if(E.knee)up('guard',1);if(E.wrist)up('tim',1);if(N.drink)up('sta',1);if(N.meal){up('pow',1);up('guard',1)}return V}
-const stGear=()=>[{boot:'군화',jokgu:'족구화',pro:'프로 족구화'}[ST.gear.shoe]||'족구화',...[['band','헤어밴드'],['knee','무릎보호대'],['wrist','손목밴드']].filter(x=>(ST.eq||{})[x[0]]).map(x=>x[1])].join(', ');
+function stBuff(V){const E=ST.eq||{},N=ST.nx||{},up=(k,n)=>{V[k]=Math.min(5,(V[k]|0)+n)};if(ST.gear.shoe==='jokgu')up('reach',1);if(ST.gear.shoe==='pro')up('reach',2);if(ST.gear.shoe==='lite'){up('reach',1);up('sta',1)}if(E.band)up('foc',1);if(E.knee)up('guard',1);if(E.wrist)up('tim',1);if(N.drink)up('sta',1);if(N.meal){up('pow',1);up('guard',1)}return V}
+const stGear=()=>[{boot:'군화',jokgu:'족구화',pro:'프로 족구화',lite:'경량 족구화'}[ST.gear.shoe]||'족구화',...[['band','헤어밴드'],['knee','무릎보호대'],['wrist','손목밴드']].filter(x=>(ST.eq||{})[x[0]]).map(x=>x[1])].join(', ');
 /* 가게 그림: art/shop_hello.webp (어서 오세요 배너), art/it_물건.webp. 받은 그림 이름을 SHART에 적으면 바로 쓰인다 */
-const SHART=['shop_hello','it_shoe','it_pro','it_band','it_knee','it_wrist','it_les','it_drink','it_meal','it_jja','it_din','it_tm'],ITE={shoe:'👟',pro:'👟',band:'🎗️',knee:'🦵',wrist:'💪',les:'📖',drink:'🥤',meal:'🍲',jja:'🍜',din:'🥓',tm:'🏐'},ITC={shoe:'#cfe3ff',pro:'#ffe08a',band:'#ffd0c8',knee:'#d6dbe6',wrist:'#ffd0c8',les:'#dcefc9',drink:'#c8ecf5',meal:'#ffe3c2',jja:'#e7d6c6',din:'#ffd3cf',tm:'#dcefc9'},shPic=k=>SHART.includes(k)?`<img src="art/${k}.webp?v=9" alt="">`:'';
+const SHART=['shop_hello','it_shoe','it_lite','it_pro','it_band','it_knee','it_wrist','it_les','it_drink','it_meal','it_jja','it_din','it_tm'],ITE={shoe:'👟',lite:'👟',pro:'👟',band:'🎗️',knee:'🦵',wrist:'💪',les:'📖',drink:'🥤',meal:'🍲',jja:'🍜',din:'🥓',tm:'🏐'},ITC={shoe:'#cfe3ff',lite:'#dff2be',pro:'#ffe08a',band:'#ffd0c8',knee:'#d6dbe6',wrist:'#ffd0c8',les:'#dcefc9',drink:'#c8ecf5',meal:'#ffe3c2',jja:'#e7d6c6',din:'#ffd3cf',tm:'#dcefc9'},shPic=k=>SHART.includes(k)?`<img src="art/${k}.webp?v=9" alt="">`:'';
 let shHi=0;
 SCR.shop={t:'가게',b:'story',f(p){const M=ST.money||0,wk=ST.wk!==0,hi=shPic('shop_hello');
   const d=HTM(p,`<div class="shb">${hi||'<img src="art/bg_shop.webp?v=9" alt="" class="tmp">'}<div class="shs"><b>어서 오세요!</b><span>천천히 둘러보고 가세요</span></div><i>아래로 내리면 물건이 있어요 ▼</i></div>
    <div class="card shm"><span>가진 돈</span><b id="shm">${won(M)}</b>${NOTE?`<p id="shn">${NOTE}</p>`:''}</div>
    <div class="card"><h3 style="margin:0 0 4px">일당 벌기</h3><p class="mut" style="margin:0 0 8px">하루 일하고 40,000원을 벌어요. 스토리 경기를 한 번 뛸 때마다 한 번 할 수 있어요. 이기면 승리 수당 10,000원도 나와요.</p><button class="pri" data-wk="1" style="width:100%"${wk?'':' disabled'}>${wk?'현장 나가기 (+40,000원)':'오늘은 다 했어요. 경기 한 번 뛰고 오세요'}</button></div>`+
-   SHOP.map(([t,m,L])=>`<h3 class="sht">${t}</h3><p class="mut" style="margin:0 2px 8px">${m}</p><div class="shg">`+L.map(o=>{const g=o.got&&o.got(),no=M<o.p;return`<div class="shi${g?' got':''}"><div class="shp" style="background:${ITC[o.id]}">${shPic('it_'+o.id)||`<span>${ITE[o.id]}</span>`}${g?`<em>${o.g||'있어요'}</em>`:''}</div><b>${o.n}</b><p>${o.d}</p><button data-by="${o.id}" ${g||no?'disabled':'class="pri"'}>${g?o.g||'있어요':won(o.p)}</button></div>`}).join('')+'</div>').join(''));
+   SHOP.map(([t,m,L])=>`<h3 class="sht">${t}</h3><p class="mut" style="margin:0 2px 8px">${m}</p><div class="shg">`+L.map(o=>{const g=o.got&&o.got(),no=M<o.p,on1=o.wr&&g&&ST.gear.shoe===o.wr;return`<div class="shi${g?' got':''}"><div class="shp" style="background:${ITC[o.id]}">${shPic('it_'+o.id)||`<span>${ITE[o.id]}</span>`}${g?`<em>${on1?'신는 중':o.g||'있어요'}</em>`:''}</div><b>${o.n}</b><p>${o.d}</p>${o.wr&&g?`<button data-wr="${o.wr}" ${on1?'disabled':'class="blu"'}>${on1?'신고 있어요':'신기'}</button>`:`<button data-by="${o.id}" ${g||no?'disabled':'class="pri"'}>${g?o.g||'있어요':won(o.p)}</button>`}</div>`}).join('')+'</div>').join(''));
   if(!NOTE&&performance.now()-shHi>8000){shHi=performance.now();vsay('hi1',.8)}
   on(d,'[data-wk]',()=>{if(ST.wk===0)return;ST.wk=0;ST.money=(ST.money||0)+40000;stSave();sfx('good');NOTE='하루 일하고 40,000원을 벌었어요';redo()});
+  on(d,'[data-wr]',q=>{shWear(q.wr);stSave();audio();sfx('good');NOTE=stGear().split(', ')[0]+' 신었어요';redo()});
   on(d,'[data-by]',q=>{const o=SHOP.flatMap(x=>x[2]).find(x=>x.id===q.by);if(!o||o.got&&o.got()||(ST.money||0)<o.p)return;ST.money-=o.p;const r=o.buy();stSave();audio();sfx('perfect');NOTE=o.n+(r?': '+r:' 완료! '+o.d);redo()})}};
 /* ----- 컷신 (SVN) ----- */
 let SVN=null;
