@@ -8,6 +8,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'fonts'), { recursive: true });
 cpSync(join(game, 'art'), join(out, 'art'), { recursive: true });
 cpSync(join(game, 'icons'), join(out, 'icons'), { recursive: true });
+cpSync(join(game, 'snd'), join(out, 'snd'), { recursive: true });
 cpSync('node_modules/three/build/three.min.js', join(out, 'three.min.js'));
 let css = '';
 for (const [pkg, w] of [['black-han-sans', 400], ['noto-sans-kr', 500], ['noto-sans-kr', 700]]) {
@@ -32,7 +33,7 @@ swap(/https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\/three\.min\
 swap(/maximum-scale=1,user-scalable=no"/, 'maximum-scale=1,user-scalable=no,viewport-fit=cover"');
 swap(/<link rel="manifest" href="manifest\.webmanifest">/, '');
 if (test) html = html.replace('</body>', () => `<script>
-setTimeout(()=>{__t.open2('vs')},14000);setTimeout(()=>document.getElementById('vgo').click(),16000);
-setTimeout(()=>{document.getElementById('vgo2').click();__t.setDemo(true)},18000);
+{const T=(ms,f)=>setTimeout(()=>{try{f()}catch(e){document.title='ERR '+e;const d=document.createElement('div');d.style.cssText='position:fixed;z-index:999;left:0;top:40%;background:#fff;color:#c00;font:16px sans-serif;padding:8px';d.textContent='시험 오류: '+e;document.body.append(d)}},ms),q=s=>document.querySelector(s);
+T(9000,()=>{const g=q('#gate');if(g)g.click()});T(13000,()=>__t.open2('look'));T(22000,()=>{__t.home();__t.stMatch('c1');__t.setDemo(true)})}
 </script></body>`);
 writeFileSync(join(out, 'index.html'), html);
