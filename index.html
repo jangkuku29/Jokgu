@@ -1231,7 +1231,7 @@ function evName(e){if(e.k==='spon')return'스폰서 계약';if(e.k==='xfer')retu
 /* ===== 저장 · 설정 · 내 선수 ===== */
 var ROLE=['좌공격수','세터','좌수비','우수비'],RLS=['공격','토스','수비','수비'];   // r: 화면에서 쓰는 포지션 순서
 const R2RL=[3,2,0,1],RL2R=[2,3,1,0];                                  // rl: 코트에서 쓰는 순서 (좌수비, 우수비, 세터, 공격수)
-var SET={diff:1,close:true,sfx:true,vox:true,bgm:true,vib:true,shk:true,ctl:'one',len:5,v1:1,v2:1,sk:1};
+var SET={diff:1,close:true,sfx:true,vox:true,bgm:true,vib:true,shk:true,ctl:'one',len:5,v1:1,v2:1,sk:5,skv:2};
 const GOAL=()=>MC&&MC.goal||SET.len;
 var SKL=['roll','fake','hrecv','sila'],SVK='safe',myi=1,RES=null,CM=null,TUTD={},SKEY='jokgu_blend_save_v1';
 /* 주인공 기본 모습 (hb: 주인공 몸) */
@@ -1273,7 +1273,7 @@ let NOSAVE=false;
 function save(){if(NOSAVE)return;try{localStorage.setItem(SKEY,JSON.stringify({v:2,set:{...SET,P:{...P}},skl:SKL,skx:SKX,svk:SVK,me:ME,tut:TUTD,res:RES,cl:CL}))}catch(e){}}
 function load(){try{var d=JSON.parse(localStorage.getItem(SKEY)||'null');if(!d)return;var s=d.set||{};
   if([0,1,2].includes(s.diff))SET.diff=s.diff;['close','sfx','vox','bgm','vib','shk'].forEach(k=>{if(s[k]===false)SET[k]=false});if(s.sfx===false&&s.vox==null)SET.vox=SET.bgm=false;   /* 전에 소리를 꺼 둔 사람은 계속 조용하게 */
-  if(['one','ball'].includes(s.ctl))SET.ctl=s.ctl;if([5,11,15].includes(s.len))SET.len=s.len;['v1','v2'].forEach(k=>{if([1,2,3,4,5].includes(s[k]))SET[k]=s[k]});if([0,1,2,3,4,5].includes(s.sk))SET.sk=s.sk;
+  if(['one','ball'].includes(s.ctl))SET.ctl=s.ctl;if([5,11,15].includes(s.len))SET.len=s.len;['v1','v2'].forEach(k=>{if([1,2,3,4,5].includes(s[k]))SET[k]=s[k]});if(s.skv===2&&[0,1,2,3,4,5].includes(s.sk))SET.sk=s.sk;
   for(var k in DEF)if(s.P&&typeof s.P[k]==='number')P[k]=cl(s.P[k],.1,20);if(P.gd===.6)P.gd=.8;
   if(d.skl)SKL=[0,1,2,3].map(i=>{var id=d.v===2?d.skl[i]:newSk(d.skl[i]);if(id&&SK[id]&&SK[id].k==='serve'){SVK=id;return null}return id&&SK[id]&&SK[id].r.includes(i)?id:null});if(d.svk&&SRVK.includes(d.svk))SVK=d.svk;OLDX=d.skx?{x:d.skx}:{l:SKL.slice()};
   if(d.me){var L0=ME.look,B0=ME.base;for(var q in d.me)ME[q]=d.me[q];{const l=d.me.look||{};if(d.me.hbv)ME.look={...(l.hb?L0:{}),...l};else{/* 예전 저장: 주인공 몸으로 바꾸고, 예전 모습은 보관한다 */if(d.me.look)ME.lk0={...l};ME.look=HLK();delete ME.hm}ME.hbv=1}ME.base={...B0,...(d.me.base||{})};if(!ME.prof)ME.prof=[0,0,0,0];if(!ME.rec)ME.rec={g:0,w:0,l:0}}
@@ -2423,7 +2423,7 @@ const SFX={tick(){tone('sfx',620,.05,{ty:'triangle',to:420,v:.16})},good(){tone(
   wh(){whis(0,.32)},wh2(){whis(0,.16);whis(.22,.42)},wh3(){whis(0,.16);whis(.24,.16);whis(.48,.75)}};
 /* 기술이 나갈 때: 공을 차는 순간에 겹치는 소리. 공격은 크고 낮게, 토스와 받기는 작고 가볍게. 상대 기술은 더 작게 (0 없음) */
 const SKN=['없음','휙','촥','훅','둥','쉬익'];
-function skSnd(k,m=1,n=SET.sk??1){if(!SET.sfx||!live()||!n)return;const A=k==='atk'||k==='serve',v=m*(k==='atk'?1:k==='serve'?.85:.6),h=(A?1:1.3)*rnd(.95,1.05),N=(d,o)=>noise('sfx',d*(A?1:.8),{...o,f:o.f*h,to:o.to?o.to*h:0,v:o.v*v}),T=(f,d,o)=>tone('sfx',f*h,d,{...o,to:o.to*h,v:o.v*v});
+function skSnd(k,m=1,n=SET.sk??5){if(!SET.sfx||!live()||!n)return;const A=k==='atk'||k==='serve',v=m*(k==='atk'?1:k==='serve'?.85:.6),h=(A?1:1.3)*rnd(.95,1.05),N=(d,o)=>noise('sfx',d*(A?1:.8),{...o,f:o.f*h,to:o.to?o.to*h:0,v:o.v*v}),T=(f,d,o)=>tone('sfx',f*h,d,{...o,to:o.to*h,v:o.v*v});
   if(n===1){/* 휙: 바람을 가른다 */N(.2,{f:420,to:1900,q:1.1,v:1.15,a:.07});N(.26,{f:1900,to:480,q:.9,v:1.0,a:.03,dl:.08});N(.14,{ty:'highpass',f:3800,v:.05,a:.05,dl:.04})}
   else if(n===2){/* 촥: 옷자락이 채인다 */N(.022,{ty:'highpass',f:2600,v:.26});N(.08,{f:1350,q:.7,v:1.05});N(.055,{f:1900,q:.8,v:.62,dl:.024});N(.22,{f:1300,to:420,q:.9,v:.55,a:.03,dl:.04})}
   else if(n===3){/* 훅: 짧고 묵직하다 */T(165,.2,{to:52,v:.5});N(.17,{f:620,to:210,q:.8,v:.55,a:.015});N(.1,{f:1500,to:500,q:.9,v:.18})}
