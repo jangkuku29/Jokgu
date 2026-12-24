@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>랭킹 점검</title>
+<style>body{font:17px/1.6 sans-serif;margin:20px;color:#14261c;background:#eef0e2}button{font:700 18px sans-serif;min-height:52px;padding:0 20px;border:3px solid #14261c;border-radius:12px;background:#ff6a1a;color:#fff}li{margin:6px 0;overflow-wrap:anywhere}</style></head>
+<body><h1 style="font-size:24px">랭킹 점검</h1><p>시험용 이름을 하나 올렸다가 바로 지워요.</p><button id="go">점검 시작</button><ol id="o"></ol>
+<script>
+/* 게임과 같은 방법으로 랭킹 서버를 불러 본다. 주소와 공개용 키는 index.html 의 RKU, RKK 를 그대로 읽는다 */
+const o=document.getElementById('o'),say=(n,v)=>{const l=document.createElement('li');l.textContent=n+' → '+v;o.append(l)},rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>'abcdefghijklmnopqrstuvwxyz012345'[x&31]).join('');
+document.getElementById('go').onclick=async()=>{o.textContent='';const h=await(await fetch('../index.html',{cache:'no-cache'})).text(),m=h.match(/RKU='([^']+)',RKK='([^']+)'/);if(!m)return say('게임 파일','주소를 못 찾음');
+  const call=async(f,b)=>{try{const r=await fetch(m[1]+'/rest/v1/rpc/jk_'+f,{method:'POST',headers:{apikey:m[2],'Content-Type':'application/json'},body:JSON.stringify(b)});return r.status+' '+JSON.stringify(await r.json())}catch(e){return'연결 실패 '+e}},k=rnd(32),n='점검'+rnd(5),q={p_key:k,p_mid:rnd(16),p_kind:'v',p_diff:0,p_goal:5,p_win:true};
+  say('이름 올리기',await call('join',{p_key:k,p_name:n}));say('같은 이름 다른 사람',await call('join',{p_key:rnd(32),p_name:n}));say('1점 올리기',await call('add',q));say('같은 경기 또 올리기',await call('add',q));say('너무 빨리 또 올리기',await call('add',{...q,p_mid:rnd(16)}));
+  say('순위표',await call('top',{p_board:'vs',p_all:false,p_key:k}));say('같이하기 순위표',await call('top',{p_board:'net',p_all:true,p_key:k}));say('지우기',await call('quit',{p_key:k}));say('지운 뒤 순위표',await call('top',{p_board:'vs',p_all:false,p_key:k}));
+  try{const r=await fetch(m[1]+'/rest/v1/jk_point',{method:'POST',headers:{apikey:m[2],'Content-Type':'application/json'},body:JSON.stringify({id:'x',board:'vs',mon:'all',pts:999})});say('표를 직접 고치기 (막혀야 정상)',r.status+' '+(await r.text()).slice(0,120))}catch(e){say('표를 직접 고치기','연결 실패 '+e)}
+  say('끝','점검 완료')};
+</script></body></html>
