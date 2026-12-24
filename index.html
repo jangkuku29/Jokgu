@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><link rel="preload" href="art/hero.json?v=11" as="fetch" type="application/json" crossorigin>
 <title>족구 3D 블렌더 시험판</title>
 <meta name="claude:search" content="만화풍 3D 족구 게임. 화면을 끌어 이동하고 버튼 하나로 서브, 받기, 토스, 공격을 하는 4대4 경기. 구단을 만들어 4부 리그에서 최강부 우승까지 올라가는 시즌 모드, 친선 경기, 선수 꾸미기와 능력치 성장, 그림 코인으로 고르는 기술 셋팅, 수비·토스·공격·서브 튜토리얼이 있다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -2026,9 +2026,11 @@ const mixH=(a,b,t)=>{const A=hexC(a),B=hexC(b);return'#'+A.map((v,i)=>Math.round
    올려 준 4방향 그림을 기준으로 만든 머리, 머리 모양, 운동복. 모양은 art/hero.json, 얼굴과 옷 무늬는 그때그때 그려 입힌다.
    내 선수(look.hb)에게만 쓴다. 다 받기 전에는 원래 선수 모습으로 나온다. 다른 선수는 그대로다 */
 let HRO=null,hroT=0;/* 주인공 목: 숙이는 한계, 숙일 때 앞으로·위로, 돌릴 때와 갸웃할 때 위로 */const HNK={dn:.40,f:.17,u:.025,y:.012,z:.03};const HMC=()=>ME.look.top===5&&ME.look.hb?{col:'#6d7552',sh:'#363d4d',ink:'#ffffff'}:HOMEC;const HTX=new Map;
-function heroLoad(){if(HRO||hroT>2)return;hroT++;HRO={};
+/* 받는 동안에는 내 선수를 비워 둔다 (옛 모습이 잠깐 비치지 않게). 세 번 실패하거나 12초가 넘으면 원래 선수 모습으로 나온다 */
+let hro0=0,hroX=false;const hWait=L=>!!(L&&L.hb&&!hroX&&!(HRO&&HRO.ok)),hRe=()=>{hLook='';for(const p of PS)if(p.look&&p.look.hb)p.lk=1;if(MODE==='match')dressAll();if(CUR==='look'||CUR==='me')redo()};
+function heroLoad(){if(HRO||hroT>2)return;hroT++;HRO={};if(!hro0){hro0=1;setTimeout(()=>{if(!(HRO&&HRO.ok)){hroX=true;hRe()}},12000)}
   fetch('art/hero.json?v=11').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const p of d.parts)PMP[p.n]={ol:p.ol,p:PMB(p.p,Int16Array),N:PMB(p.N,Int8Array),b:PMB(p.b,Uint8Array),i:PMB(p.i,Uint16Array),uv:null,uw:p.uw?PMB(p.uw,Uint16Array):null,s:p.s?PMB(p.s,Uint8Array):null,h:p.h?PMB(p.h,Uint8Array):null,m:null,a:p.a?PMB(p.a,Uint8Array):null};
-    HRO={ok:1};hLook='';HTH.clear();for(const p of PS)if(p.look&&p.look.hb)p.lk=1;if(MODE==='match')dressAll();if(CUR==='look'||CUR==='me')redo()}).catch(e=>{HRO=null;console.warn("주인공 모델을 못 읽었어요",e)})}
+    HRO={ok:1};HTH.clear();hRe()}).catch(e=>{HRO=null;if(hroT>2){hroX=true;hRe()}else setTimeout(heroLoad,700);console.warn("주인공 모델을 못 읽었어요",e)})}
 /* ---- 그리기 도구 ---- */
 const hSm=(g,p,cl_=1)=>{/* 점들을 지나는 부드러운 선 */const n=p.length,at=i=>cl_?p[(i+n)%n]:p[Math.max(0,Math.min(n-1,i))];g.moveTo(...p[0]);for(let i=0;i<(cl_?n:n-1);i++){const a=at(i-1),b=at(i),c=at(i+1),d=at(i+2);g.bezierCurveTo(b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6,c[0]-(d[0]-b[0])/6,c[1]-(d[1]-b[1])/6,c[0],c[1])}if(cl_)g.closePath()};
 const hBl=(g,p,c)=>{g.beginPath();hSm(g,p);g.fillStyle=c;g.fill()};
@@ -2164,13 +2166,13 @@ function mkBody(q,root){
   const mo=L.mouth||0,lc=hexC(SKc);if(mo!==1&&mo!==3)F.push(['lip','#'+lc.map((v,j)=>Math.round(255*v*[.94,.76,.73][j]).toString(16).padStart(2,'0')).join('')]);if(mo===1)F.push(['mouth1','#6a1e1e'],['teeth','#ffffff']);else F.push([['mouth0',0,'mouth2','mouth3'][mo]||'mouth0',mo===3?'#6a1e1e':'#8f4438']);
   if(bd===1||bd===4)F.push(['mous',hr]);if(bd===2||bd===4)F.push(['chinb',hr]);else if(L.sb)F.push(['chinb',mixH(SKc,hr,L.sb)]);if(bd===3)F.push(['sideb',hr]);if(has('glass'))F.push(['glass','#17181d']);
   }
-  let hm=null;const bones=PMD.bones.concat(hb?['nk']:[]).map(n=>{const b=new T3.Bone();b.name=n;b.matrixAutoUpdate=false;G.add(b);return b}),sk=new T3.Skeleton(bones,bones.map(()=>new T3.Matrix4())),Id=new T3.Matrix4(),gs=[];
-  const mk=(g,m)=>{const o=new T3.SkinnedMesh(g,m);o.frustumCulled=false;o.bind(sk,Id);G.add(o);gs.push(g);return o};
+  const hid0=!hb&&hWait(L);let hm=null;const bones=PMD.bones.concat(hb?['nk']:[]).map(n=>{const b=new T3.Bone();b.name=n;b.matrixAutoUpdate=false;G.add(b);return b}),sk=new T3.Skeleton(bones,bones.map(()=>new T3.Matrix4())),Id=new T3.Matrix4(),gs=[];
+  const mk=(g,m)=>{const o=new T3.SkinnedMesh(g,m);o.frustumCulled=false;o.visible=!hid0;o.bind(sk,Id);G.add(o);gs.push(g);return o};
   mk(mergeParts(B.concat(F),fit,0,MK),hb?hm=hMat(hTex(L,HC)):skinMat);mk(mergeParts(B,fit,.011,MK),skinLine);
   /* 등번호 */
   let tx=null,nmat=null;if(top!==4&&q.num!==''&&q.num!=null){const n=document.createElement('canvas');n.width=n.height=128;const g=n.getContext('2d');g.fillStyle=ink;g.font='900 104px "Black Han Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(q.num,64,68);tx=new T3.CanvasTexture(n);nmat=new T3.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,skinning:true});
     for(const k of top===5?['numB']:['numF','numB']){const e=mergeParts([[k,'#ffffff']],fit,0,MK),u=PMP[k].uv,U=new Float32Array(u.length);for(let i=0;i<u.length;i++)U[i]=u[i]/255;e.setAttribute('uv',new T3.BufferAttribute(U,2));mk(e,nmat)}}
-  return{hb,ht:[.94,.97,1,1.03,1.06][L.ht??2],hk:[.94,1,1.06][L.hk??1],G,bones,sk,ps:disc(0,.42,INK,.32,G),free(){root.remove(G);gs.forEach(g=>g.dispose());sk.dispose&&sk.dispose();if(tx)tx.dispose();if(nmat)nmat.dispose();if(hm)hm.dispose()}}}
+  return{hb,ht:[.94,.97,1,1.03,1.06][L.ht??2],hk:[.94,1,1.06][L.hk??1],G,bones,sk,ps:(d=>{if(hid0)d.scale.multiplyScalar(1e-4);return d})(disc(0,.42,INK,.32,G)),free(){root.remove(G);gs.forEach(g=>g.dispose());sk.dispose&&sk.dispose();if(tx)tx.dispose();if(nmat)nmat.dispose();if(hm)hm.dispose()}}}
 const turn=J=>{for(const k in J){const q=J[k];if(Array.isArray(q)&&q.length===3)J[k]=[-q[0],q[1],-q[2]]}J.ang+=Math.PI;return J};
 const bone=(m,a,b)=>{const d=sub(b,a);m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);V.set(...nrm(d));m.quaternion.setFromUnitVectors(UP,V)},at=(m,p)=>m.position.set(...p);
 /* 뼈 한 개: 기본 자세에서 지금 자세로 가는 회전. y축=뼈 방향, x축=오른쪽 */
