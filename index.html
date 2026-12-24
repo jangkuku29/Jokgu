@@ -1231,7 +1231,7 @@ function evName(e){if(e.k==='spon')return'스폰서 계약';if(e.k==='xfer')retu
 /* ===== 저장 · 설정 · 내 선수 ===== */
 var ROLE=['좌공격수','세터','좌수비','우수비'],RLS=['공격','토스','수비','수비'];   // r: 화면에서 쓰는 포지션 순서
 const R2RL=[3,2,0,1],RL2R=[2,3,1,0];                                  // rl: 코트에서 쓰는 순서 (좌수비, 우수비, 세터, 공격수)
-var SET={diff:1,close:true,sfx:true,vox:true,bgm:true,vib:true,shk:true,ctl:'one',len:5,m1:1,m2:1,v1:1,v2:1};
+var SET={diff:1,close:true,sfx:true,vox:true,bgm:true,vib:true,shk:true,ctl:'one',len:5,v1:1,v2:1};
 const GOAL=()=>MC&&MC.goal||SET.len;
 var SKL=['roll','fake','hrecv','sila'],SVK='safe',myi=1,RES=null,CM=null,TUTD={},SKEY='jokgu_blend_save_v1';
 var ME={name:'나',look:{skin:'#f2c9a0',hair:'#3a2616',hs:1,eye:0,nose:0,mouth:0,beard:0,top:0,shoe:'#f4f4fa',acc:['band']},base:defBase(),lv:1,exp:0,pts:10,prof:[0,0,0,0],rec:{g:0,w:0,l:0}};
@@ -1271,7 +1271,7 @@ let NOSAVE=false;
 function save(){if(NOSAVE)return;try{localStorage.setItem(SKEY,JSON.stringify({v:2,set:{...SET,P:{...P}},skl:SKL,skx:SKX,svk:SVK,me:ME,tut:TUTD,res:RES,cl:CL}))}catch(e){}}
 function load(){try{var d=JSON.parse(localStorage.getItem(SKEY)||'null');if(!d)return;var s=d.set||{};
   if([0,1,2].includes(s.diff))SET.diff=s.diff;['close','sfx','vox','bgm','vib','shk'].forEach(k=>{if(s[k]===false)SET[k]=false});if(s.sfx===false&&s.vox==null)SET.vox=SET.bgm=false;   /* 전에 소리를 꺼 둔 사람은 계속 조용하게 */
-  if(['one','ball'].includes(s.ctl))SET.ctl=s.ctl;if([5,11,15].includes(s.len))SET.len=s.len;['m1','m2','v1','v2'].forEach(k=>{if([1,2,3,4,5].includes(s[k]))SET[k]=s[k]});
+  if(['one','ball'].includes(s.ctl))SET.ctl=s.ctl;if([5,11,15].includes(s.len))SET.len=s.len;['v1','v2'].forEach(k=>{if([1,2,3,4,5].includes(s[k]))SET[k]=s[k]});
   for(var k in DEF)if(s.P&&typeof s.P[k]==='number')P[k]=cl(s.P[k],.1,20);if(P.gd===.6)P.gd=.8;
   if(d.skl)SKL=[0,1,2,3].map(i=>{var id=d.v===2?d.skl[i]:newSk(d.skl[i]);if(id&&SK[id]&&SK[id].k==='serve'){SVK=id;return null}return id&&SK[id]&&SK[id].r.includes(i)?id:null});if(d.svk&&SRVK.includes(d.svk))SVK=d.svk;OLDX=d.skx?{x:d.skx}:{l:SKL.slice()};
   if(d.me){var L0=ME.look,B0=ME.base;for(var q in d.me)ME[q]=d.me[q];ME.look={...L0,...(d.me.look||{})};ME.base={...B0,...(d.me.base||{})};if(!ME.prof)ME.prof=[0,0,0,0];if(!ME.rec)ME.rec={g:0,w:0,l:0}}
@@ -1337,7 +1337,7 @@ function showSc(){$('n0').textContent=NAMES[0];$('n1').textContent=NAMES[1];$('s
 /* ===== 말풍선 · 코인 튀어나오기 ===== */
 let BUBS=[];
 function bub(p,t){if(!p||p.off||DR)return;if(!/^마이/.test(t))bubSay(p,t);BUBS=BUBS.filter(b=>b.p!==p);if(BUBS.length<4)BUBS.push({p,t,l:1.2})}
-function bubTeam(tm,arr,n){if(arr[0]==='화이팅!'&&!DR&&live()){vsay('fi'+(tm?2:SET.v2||1),tm?.3:.8,tm?.96:1,tm?.5:0);bvT[tm]=AC.currentTime+1}shuffle(PS.filter(p=>p.tm===tm&&!p.off)).slice(0,n).forEach(p=>bub(p,arr[rI(arr.length)]))}
+function bubTeam(tm,arr,n){if(arr[0]==='화이팅!'&&!DR&&live()){vsay('fi'+(tm?4:SET.v2||1),tm?.28:.9,tm?.95:1,tm?.9:0);bvT[tm]=AC.currentTime+1.6}shuffle(PS.filter(p=>p.tm===tm&&!p.off)).slice(0,n).forEach(p=>bub(p,arr[rI(arr.length)]))}
 /* ===== 코인 발동 ===== */
 /* 대전과 같이하기: 팀 선수는 그 선수 고유 기술을 쓰고, 내 캐릭터를 데려오면 기술 셋팅의 코인 3개를 쓴다. 연습은 기술 셋팅. 구단과 스토리는 예전대로 */
 const SKD=[['roll','over','curve'],['blade','fake','quick'],['rollrc','slide','hrecv'],['rollrc','slide','hrecv']];
@@ -2330,8 +2330,8 @@ function sfx(k){if(SET.sfx&&live()&&SFX[k])SFX[k]()}
 function hit(s){if(SET.vib&&navigator.vibrate)try{navigator.vibrate(s>.5?[35]:10)}catch(e){}if(!SET.sfx||!live())return;const b=s>.5,r=rnd(.94,1.06);
   tone('sfx',(b?230:300)*r,b?.2:.1,{to:b?52:120,v:b?.55:.3});noise('sfx',b?.09:.04,{f:b?1500:1900,to:b?500:1000,v:b?.5*Math.min(1.2,s):.18});if(b){noise('sfx',.025,{ty:'highpass',f:3500,v:.32});tone('sfx',75,.28,{to:38,v:.4})}if(s>1)noise('sfx',.35,{f:900,to:2600,q:1.5,v:.07,dl:.03,a:.08})}
 /* ----- 소리 파일 (snd/): 노래, 가게 노래, 관중, 외치는 목소리. 필요할 때 받는다 ----- */
-const SLN={"menu1":58.1818,"menu2":58.1818,"menu3":58.1818,"menu4":58.1818,"menu5":58.1818,"shop1":73.8461,"shop2":72.0,"shop3":71.1111,"shop4":49.6552,"shop5":66.2069,"crowd":14.0},VO={"my1":[0.1,0.645],"my2":[0.885,0.703],"my3":[1.728,0.703],"my4":[2.571,0.715],"my5":[3.426,0.599],"fi1":[4.165,1.6],"fi2":[5.905,1.6],"fi3":[7.645,1.063],"fi4":[8.848,0.842],"fi5":[9.83,1.6],"ni1":[11.57,0.75],"ni2":[12.46,0.819],"ni3":[13.419,0.808],"ok1":[14.367,0.924],"ok2":[15.43,0.866],"go1":[16.436,0.657],"go2":[17.233,0.668],"gw1":[18.041,0.912],"gw2":[19.093,0.877],"ga1":[20.11,0.761],"ga2":[21.012,0.715],"ai1":[22.826,0.831],"ji1":[24.651,0.831],"ye1":[25.622,0.75],"ye2":[26.512,0.738],"na1":[27.389,1.6],"hi1":[29.129,0.871]},SNB={};
-function sndGet(k){if(SNB[k]!==undefined)return SNB[k];SNB[k]=null;fetch('snd/'+k+'.mp3?v=1').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>AC.decodeAudioData(b,y,n))).then(q=>{SNB[k]=q}).catch(()=>{SNB[k]=false;setTimeout(()=>{if(SNB[k]===false)delete SNB[k]},20000)});return null}
+const SLN={"menu1":58.1818,"menu2":58.1818,"shop1":73.8461,"shop3":71.1111,"crowd":14.0},VO={"my1":[0.1,0.69],"my2":[0.93,0.65],"my3":[1.72,0.59],"my4":[2.45,0.75],"my5":[3.34,0.56],"fi1":[4.04,2.1],"fi2":[6.28,2.04],"fi3":[8.46,1.865],"fi4":[10.465,2.1],"fi5":[12.705,2.5],"ni1":[15.345,0.79],"ni2":[16.275,0.685],"ni3":[17.1,0.775],"ok1":[18.015,0.675],"ok2":[18.83,0.745],"go1":[19.715,0.775],"go2":[20.63,0.585],"gw1":[21.355,0.745],"gw2":[22.24,0.9],"ga1":[23.28,0.685],"ga2":[24.105,0.675],"ai1":[24.92,0.71],"ji1":[25.77,0.755],"ye1":[26.665,0.755],"ye2":[27.56,0.575],"na1":[28.275,1.7],"hi1":[30.115,0.848]},SNB={};
+function sndGet(k){if(SNB[k]!==undefined)return SNB[k];SNB[k]=null;fetch('snd/'+k+'.mp3?v=2').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>AC.decodeAudioData(b,y,n))).then(q=>{SNB[k]=q}).catch(()=>{SNB[k]=false;setTimeout(()=>{if(SNB[k]===false)delete SNB[k]},20000)});return null}
 /* 외치는 소리 하나. 아직 못 받았으면 false */
 function vsay(k,v=.8,r=1,dl=0){if(!SET.vox||!live())return true;const b=sndGet('voice'),q=VO[k];if(!b||!q)return false;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.playbackRate.value=r;g.gain.value=v;s.connect(g);g.connect(BUS.vox);s.start(AC.currentTime+dl,Math.max(0,q[0]-.02),q[1]+.1);return true}
 const myShout=()=>vsay('my'+(SET.v1||1),1,rnd(.98,1.03))||vox('my',.95,rnd(.98,1.04)),palShout=()=>{const k=[1,2,3,4,5].filter(i=>i!==(SET.v1||1))[rI(4)];vsay('my'+k,.6,rnd(.95,1.06))||vox('my2',.6,rnd(.92,1.12))};
@@ -2340,15 +2340,17 @@ const BVO={'하나 되자!':['na1'],'집중!':['ji1'],'나이스!':['ni1','ni2',
 function bubSay(p,t){const L=BVO[t];if(!L||!live())return;const n=AC.currentTime,o=p.tm;if(n-bvT[o]<.35)return;const d=Math.max(0,bvT[o]+.3-n);bvT[o]=n+d;vsay(L[rI(L.length)],o?.26:.62,.95+(p.num%7)*.018,d)}
 /* 점수가 났을 때 관중과 선수 */
 function ptSnd(w,why){const big=why==='crowd'||smash&&smash.s>1;if(!w){vox('wa',big?.85:.6,rnd(.96,1.06));vox('ye',.6,rnd(.95,1.08),.12);vox('ye',.35,rnd(.8,.92),.2)}else{vox('ah',.55,rnd(.95,1.05));vox('wa',.22,.92,.15)}sfx('wh')}
-/* ===== 배경 음악: 직접 지은 8마디 응원 리듬 (스토리에서 쓴다) ===== */
+/* ===== 배경 음악: 직접 지은 8마디 응원 리듬 (노래 파일을 못 받았을 때만 쓴다) ===== */
 const BG={n:0,t:0},mf=n=>440*Math.pow(2,(n-69)/12),ROOT=[45,45,41,43,45,48,41,40],
   MEL=['69..72.74.76.74.72','74.72.69....67.69.','69..72.74.77.76.74','74.71.67....71.74.','76..76.79.76.74.72','76.79.76.72.74.76.','77.76.74.72.74.72.','71...76...80.83.80'].map(s=>{const r=Array(16).fill(0);let k=0;for(let i=0;i<s.length&&k<16;){if(s[i]==='.'){i++;k++}else{r[k]=+s.slice(i,i+2);i+=2}}return r});
-/* 지금 틀 노래: 경기 중에는 노래 없이 관중과 휘슬, 선수들 소리만. 스토리는 원래 노래, 가게는 부드러운 노래 */
-let BP=null,PVW=null,CRW=null;
-function bgmWant(){if(PVW){if(performance.now()<PVW.u&&CUR==='set')return PVW.k;PVW=null}if(MODE!=='home')return'';const sh='shop'+(SET.m2||1);if(SVN)return SVN.vs?'':SVN.bg==='shop'?sh:'code';if(CUR==='shop')return sh;if(CUR==='story')return'code';return'menu'+(SET.m1||1)}
+/* 지금 틀 노래. 첫 화면과 메뉴: 펑키 기타(menu2), 스토리: 휘파람 산책(shop3), 스토리에서 맞붙는 분위기: 응원 브라스(menu1), 가게: 보사노바(shop1). 경기 중에는 노래 없이 관중과 휘슬, 선수들 소리만 */
+let BP=null,CRW=null;
+/* 맞붙는 분위기: 대결 화면이거나, 곧 경기가 나오거나, 누가 화내거나 소리칠 때. 한 번 달아오르면 그 장면이 끝날 때까지 간다 */
+function vnHot(V){if(V.hot)return true;if(V.vs)V.hot=1;else{const n=V.steps.findIndex((s,i)=>i>V.i&&(s.match||s.ti));if(n>=0&&V.steps[n].match&&n-V.i<=5)V.hot=1;else if(V.who&&V.act[V.who]&&['angry','shout'].includes(V.act[V.who].md))V.hot=1}return!!V.hot}
+function bgmWant(){if(MODE!=='home')return'';if(SVN)return SVN.bg==='shop'&&!SVN.vs?'shop1':vnHot(SVN)?'menu1':'shop3';if(CUR==='shop')return'shop1';if(CUR==='story')return'shop3';return'menu2'}
 function loopSrc(k,bus,v,fade){const b=SNB[k],s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;s.buffer=b;s.loop=true;s.loopStart=.25;s.loopEnd=Math.min(b.duration,.25+SLN[k]);s.connect(g);g.connect(BUS[bus]);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+fade);s.start(t,.25);return{k,s,g}}
 function loopEnd(q,f){const t=AC.currentTime;q.g.gain.cancelScheduledValues(t);q.g.gain.setTargetAtTime(0,t,f/3);q.s.stop(t+f+.1)}
-function bgmPlay(k){const f=SLN[k]?k:'';if(BP&&BP.k!==f){loopEnd(BP,.5);const old=BP.k;BP=null;setTimeout(()=>{if(!(BP&&BP.k===old))delete SNB[old]},900)}if(!f||BP)return;if(sndGet(f))BP=loopSrc(f,'bgm',/^shop/.test(f)?.6:.62,.35)}
+function bgmPlay(k){const f=SLN[k]?k:'';if(BP&&BP.k!==f){loopEnd(BP,.5);const old=BP.k;BP=null;setTimeout(()=>{if(!(BP&&BP.k===old))delete SNB[old]},900)}if(!f||BP)return;if(sndGet(f))BP=loopSrc(f,'bgm',/^shop/.test(f)?.6:.6,.35)}
 /* 관중: 웅성거리다가 점수가 나면 커진다. 심판 수만큼 큰 경기일수록 사람이 많다 */
 let crT=0;function crowdTick(){const on=MODE!=='home'&&!DR&&SET.vox;if(!on){if(CRW){loopEnd(CRW,.6);CRW=null}return}if(!CRW){if(!sndGet('crowd'))return;CRW=loopSrc('crowd','vox',.05,.8);crT=AC.currentTime+6}
   const big=[.3,.5,.75,.9,1][refN()]||.7,v=(paused||NET.hz?.1:state==='end'||state==='over'?.62:state==='play'&&!serving?.3:.24)*big;CRW.g.gain.setTargetAtTime(v,AC.currentTime,state==='end'?.12:.7);
@@ -2398,14 +2400,14 @@ SCR.pick={t:()=>CM&&CL?'vs '+team(CM.opp).name:'친선 경기',b:()=>CM?'club':'
   d.querySelectorAll('canvas').forEach((c,i)=>shot(c,{look:ME.look,...HOMEC,num:NUM[R2RL[i]],ty:ROLEP[i][0],cy:ROLEP[i][1],az:ROLEP[i][2],ball:true}));
   on(d,'[data-r]',q=>{myi=+q.r;if(CM&&CL)CL.pos=myi;save();sfx('tick');redo()});segs(d);$('gogo').onclick=()=>{audio();sfx('perfect');startMatch()}}};
 const LENS=[[5,'짧게'],[11,'보통'],[15,'정식']],LEND=()=>`한 세트 ${SET.len}점, 먼저 두 세트를 이기면 끝나요${SET.len===5?' (5분쯤)':''}`;
-function segs(d){on(d,'[data-seg]',q=>{const v=q.v;if(['diff','len','m1','m2','v1','v2'].includes(q.seg))SET[q.seg]=+v;else if(['close','sfx','vox','bgm','vib','shk'].includes(q.seg))SET[q.seg]=v==='true';else SET[q.seg]=v;for(const p of PS)if(p.look)tune(p);save();audio();busSet();if(q.seg==='vox'&&SET.vox)myShout();if(q.seg==='m1'||q.seg==='m2')PVW={k:(q.seg==='m1'?'menu':'shop')+v,u:performance.now()+40000};if(q.seg==='v1')myShout();if(q.seg==='v2')vsay('fi'+v,.9);if(q.seg[0]!=='v')sfx('tick');redo()})}
+function segs(d){on(d,'[data-seg]',q=>{const v=q.v;if(['diff','len','v1','v2'].includes(q.seg))SET[q.seg]=+v;else if(['close','sfx','vox','bgm','vib','shk'].includes(q.seg))SET[q.seg]=v==='true';else SET[q.seg]=v;for(const p of PS)if(p.look)tune(p);save();audio();busSet();if(q.seg==='vox'&&SET.vox)myShout();if(q.seg==='v1')myShout();if(q.seg==='v2')vsay('fi'+v,.9);if(q.seg[0]!=='v')sfx('tick');redo()})}
 /* ----- 설정 ----- */
-let setFrom='home';const MN1=['응원 브라스','펑키 기타','스카 나팔','신스 댄스','트로트 아코디언'],MN2=['보사노바 플루트','느긋한 로파이','휘파람 산책','동네 왈츠','카페 재즈'];
+let setFrom='home';
 SCR.set={t:'설정',b:()=>setFrom,f(p){const yn=k=>seg(k,SET[k],[[true,'켜기'],[false,'끄기']]);
   const d=HTM(p,`<button class="pickrow" id="gosk" style="--c:#ffe9a8"><canvas width="184" height="184"></canvas><div><b>기술 셋팅</b><span>포지션마다 쓸 기술 코인을 골라요<br>포지션마다 금색 2개, 은색 1개</span></div></button>
   <div class="card"><div class="fld"><b>상대 실력</b>${seg('diff',SET.diff,[[0,'쉬움'],[1,'보통'],[2,'어려움']])}<p class="mut">${['우리 공격을 열 번에 4번쯤 막아요. 짧은 공을 잘 못 읽고, 스핀은 거의 안 써요','우리 공격을 열 번에 7번쯤 막아요. 짧은 공도 읽고, 공격 넷 중 하나에 스핀을 걸어요','우리 공격을 열 번에 8번쯤 막아요. 짧은 공은 거의 다 막고, 공격 절반에 스핀을 걸어요'][SET.diff]}</p></div><div class="fld"><b>박빙 보정</b>${yn('close')}<p class="mut">지고 있는 팀의 컴퓨터 선수가 조금 더 집중하고, 크게 앞선 팀은 조금 느슨해져요</p></div><div class="fld"><b>경기 길이</b>${seg('len',SET.len,LENS)}<p class="mut">${LEND()}. 다음 세트부터 바뀌어요</p></div><div class="fld" style="margin:0"><b>내가 움직일 선수</b>${seg('ctl',SET.ctl,[['one','고른 선수만'],['ball','공 오는 선수로']])}<p class="mut" style="margin-bottom:0">경기 중에 우리 선수를 톡 치면 언제든 바뀌어요</p></div></div>
   <div class="card"><div class="fld"><b>효과음</b>${yn('sfx')}</div><div class="fld"><b>목소리와 함성</b>${yn('vox')}</div><div class="fld"><b>배경 음악</b>${yn('bgm')}</div><div class="fld"><b>진동</b>${yn('vib')}</div><div class="fld" style="margin:0"><b>화면 흔들림</b>${yn('shk')}</div></div>
-  <div class="card"><h3>노래와 목소리 고르기</h3><p class="mut" style="margin:2px 0 8px">번호를 누르면 바로 들려요.</p>${[['m1','첫 화면 노래',MN1],['m2','가게 노래',MN2],['v1','마이!',null],['v2','화이팅!',null]].map(([k,n,N])=>`<div class="fld"><b>${n}</b>${seg(k,SET[k],[1,2,3,4,5].map(i=>[i,i+'번']))}${N?`<p class="mut">${N[SET[k]-1]}</p>`:''}</div>`).join('')}</div>
+  <div class="card"><h3>목소리 고르기</h3><p class="mut" style="margin:2px 0 8px">번호를 누르면 바로 들려요.</p>${[['v1','마이!!'],['v2','화이티이잉!!!']].map(([k,n])=>`<div class="fld"><b>${n}</b>${seg(k,SET[k],[1,2,3,4,5].map(i=>[i,i+'번']))}</div>`).join('')}</div>
   <div class="gr3" style="grid-template-columns:1fr 1fr"><button id="gofe">동작 세부 조절</button><button id="wipe">저장 지우기</button></div><p class="mut">모든 진행은 이 기기에만 저장돼요.</p>${appCard()}
   <div class="card"><h3>기록 옮기기</h3><p class="mut" style="margin:2px 0 8px">레벨, 구단, 스토리 기록을 글자로 복사해서 다른 폰이나 홈 화면 앱에 붙여넣어요.</p><button id="bkout" style="width:100%;min-height:50px">내 기록 복사</button><textarea id="bkt" aria-label="기록 글자" placeholder="복사한 기록을 여기에 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false" style="${NTA};margin:8px 0"></textarea><button id="bkin" class="blu" style="width:100%;min-height:50px">이 기록으로 바꾸기</button><p id="bkm" style="font-weight:700;color:#b3341b;margin:6px 0 0"></p></div>
   <button id="gooss" style="width:100%;min-height:50px">오픈소스 알림</button>`);$('gooss').onclick=()=>{sfx('tick');open2('oss')};bkUI(d);if($('appgo'))$('appgo').onclick=()=>{audio();INST.prompt();INST=null;redo()};
@@ -3302,7 +3304,7 @@ const SHOP=[
 function stBuff(V){const E=ST.eq||{},N=ST.nx||{},up=(k,n)=>{V[k]=Math.min(5,(V[k]|0)+n)};if(ST.gear.shoe==='jokgu')up('reach',1);if(ST.gear.shoe==='pro')up('reach',2);if(E.band)up('foc',1);if(E.knee)up('guard',1);if(E.wrist)up('tim',1);if(N.drink)up('sta',1);if(N.meal){up('pow',1);up('guard',1)}return V}
 const stGear=()=>[{boot:'군화',jokgu:'족구화',pro:'프로 족구화'}[ST.gear.shoe]||'족구화',...[['band','헤어밴드'],['knee','무릎보호대'],['wrist','손목밴드']].filter(x=>(ST.eq||{})[x[0]]).map(x=>x[1])].join(', ');
 /* 가게 그림: art/shop_hello.webp (어서 오세요 배너), art/it_물건.webp. 받은 그림 이름을 SHART에 적으면 바로 쓰인다 */
-const SHART=[],ITE={shoe:'👟',pro:'👟',band:'🎗️',knee:'🦵',wrist:'💪',les:'📖',drink:'🥤',meal:'🍲',jja:'🍜',din:'🥓',tm:'🏐'},ITC={shoe:'#cfe3ff',pro:'#ffe08a',band:'#ffd0c8',knee:'#d6dbe6',wrist:'#ffd0c8',les:'#dcefc9',drink:'#c8ecf5',meal:'#ffe3c2',jja:'#e7d6c6',din:'#ffd3cf',tm:'#dcefc9'},shPic=k=>SHART.includes(k)?`<img src="art/${k}.webp?v=9" alt="">`:'';
+const SHART=['shop_hello','it_shoe','it_pro','it_band','it_knee','it_wrist','it_les','it_drink','it_meal','it_jja','it_din','it_tm'],ITE={shoe:'👟',pro:'👟',band:'🎗️',knee:'🦵',wrist:'💪',les:'📖',drink:'🥤',meal:'🍲',jja:'🍜',din:'🥓',tm:'🏐'},ITC={shoe:'#cfe3ff',pro:'#ffe08a',band:'#ffd0c8',knee:'#d6dbe6',wrist:'#ffd0c8',les:'#dcefc9',drink:'#c8ecf5',meal:'#ffe3c2',jja:'#e7d6c6',din:'#ffd3cf',tm:'#dcefc9'},shPic=k=>SHART.includes(k)?`<img src="art/${k}.webp?v=9" alt="">`:'';
 let shHi=0;
 SCR.shop={t:'가게',b:'story',f(p){const M=ST.money||0,wk=ST.wk!==0,hi=shPic('shop_hello');
   const d=HTM(p,`<div class="shb">${hi||'<img src="art/bg_shop.webp?v=9" alt="" class="tmp">'}<div class="shs"><b>어서 오세요!</b><span>천천히 둘러보고 가세요</span></div><i>아래로 내리면 물건이 있어요 ▼</i></div>
