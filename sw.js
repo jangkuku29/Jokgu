@@ -8,7 +8,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await 
   const c=await caches.open(C);for(const q of await c.keys()){const u=new URL(q.url);if(u.pathname.includes('/art/')&&u.searchParams.get('v')!==String(V))await c.delete(q)}await self.clients.claim()})()));
 /* 홈 화면 앱: 그림을 몇 장씩 미리 받는다 */
 let busy=0;
-self.addEventListener('message',e=>{if(e.data!=='art'||busy)return;busy=1;e.waitUntil((async()=>{const c=await caches.open(C),L=[...ART.map(au),HOME+'art/hero.json?v='+V,...['voice','crowd','menu2','menu1','shop1','shop3'].map(k=>HOME+'snd/'+k+'.mp3?v=2')];while(L.length)await Promise.all(L.splice(0,4).map(async u=>{if(!await c.match(u))try{await put(u,await fetch(u))}catch(e){}}));busy=0})())});
+self.addEventListener('message',e=>{if(e.data!=='art'||busy)return;busy=1;e.waitUntil((async()=>{const c=await caches.open(C),L=[...ART.map(au),HOME+'art/hero.json?v='+V,...['voice','crowd','menu2','menu1','shop1','shop3'].map(k=>HOME+'snd/'+k+'.mp3?v='+(k==='voice'?3:2))];while(L.length)await Promise.all(L.splice(0,4).map(async u=>{if(!await c.match(u))try{await put(u,await fetch(u))}catch(e){}}));busy=0})())});
 const page=async q=>{const c=await caches.open(C),old=()=>c.match(HOME);const net=fetch(HOME,{cache:'no-cache'}).then(async r=>{if(r.ok)await put(HOME,r.clone());return r});
   const r=await Promise.race([net.catch(()=>null),new Promise(f=>setTimeout(()=>f(null),6000))]);if(r&&r.ok)return r;return await old()||net};
 const keep=async(q,k)=>{const c=await caches.open(C),h=await c.match(k);if(h)return h;try{const r=await fetch(q);await put(k,r.clone());return r}catch(e){const o=await c.match(k,{ignoreSearch:true});if(o)return o;throw e}};
