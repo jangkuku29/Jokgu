@@ -1,4 +1,4 @@
-# 깃허브의 무료 맥이 모자라 15분을 기다려도 못 받을 때가 많다. 못 받으면 저절로 다시 신청한다 (최대 6번)
+# 깃허브의 무료 맥이 모자라 15분을 기다려도 못 받을 때가 많다. 못 받으면 30분 쉬었다가 저절로 다시 신청한다 (최대 6번)
 name: 아이폰 앱 시험
 on:
   push:
@@ -21,7 +21,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           C=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts --jq '[.artifacts[]|select(.name|startswith("shots-"))]|length')
-          echo "만든 것: $C"; [ "$C" = 0 ] && echo go=yes >> $GITHUB_OUTPUT || echo go=no >> $GITHUB_OUTPUT
+          echo "만든 것: $C"; if [ "$C" = 0 ]; then sleep 1800; echo go=yes >> $GITHUB_OUTPUT; else echo go=no >> $GITHUB_OUTPUT; fi
   t2:
     needs: g2
     if: always() && !cancelled() && needs.g2.outputs.go == 'yes'
@@ -37,7 +37,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           C=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts --jq '[.artifacts[]|select(.name|startswith("shots-"))]|length')
-          echo "만든 것: $C"; [ "$C" = 0 ] && echo go=yes >> $GITHUB_OUTPUT || echo go=no >> $GITHUB_OUTPUT
+          echo "만든 것: $C"; if [ "$C" = 0 ]; then sleep 1800; echo go=yes >> $GITHUB_OUTPUT; else echo go=no >> $GITHUB_OUTPUT; fi
   t3:
     needs: g3
     if: always() && !cancelled() && needs.g3.outputs.go == 'yes'
@@ -53,7 +53,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           C=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts --jq '[.artifacts[]|select(.name|startswith("shots-"))]|length')
-          echo "만든 것: $C"; [ "$C" = 0 ] && echo go=yes >> $GITHUB_OUTPUT || echo go=no >> $GITHUB_OUTPUT
+          echo "만든 것: $C"; if [ "$C" = 0 ]; then sleep 1800; echo go=yes >> $GITHUB_OUTPUT; else echo go=no >> $GITHUB_OUTPUT; fi
   t4:
     needs: g4
     if: always() && !cancelled() && needs.g4.outputs.go == 'yes'
@@ -69,7 +69,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           C=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts --jq '[.artifacts[]|select(.name|startswith("shots-"))]|length')
-          echo "만든 것: $C"; [ "$C" = 0 ] && echo go=yes >> $GITHUB_OUTPUT || echo go=no >> $GITHUB_OUTPUT
+          echo "만든 것: $C"; if [ "$C" = 0 ]; then sleep 1800; echo go=yes >> $GITHUB_OUTPUT; else echo go=no >> $GITHUB_OUTPUT; fi
   t5:
     needs: g5
     if: always() && !cancelled() && needs.g5.outputs.go == 'yes'
@@ -85,7 +85,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           C=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts --jq '[.artifacts[]|select(.name|startswith("shots-"))]|length')
-          echo "만든 것: $C"; [ "$C" = 0 ] && echo go=yes >> $GITHUB_OUTPUT || echo go=no >> $GITHUB_OUTPUT
+          echo "만든 것: $C"; if [ "$C" = 0 ]; then sleep 1800; echo go=yes >> $GITHUB_OUTPUT; else echo go=no >> $GITHUB_OUTPUT; fi
   t6:
     needs: g6
     if: always() && !cancelled() && needs.g6.outputs.go == 'yes'
