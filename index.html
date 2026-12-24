@@ -16,8 +16,8 @@ h1,h2,h3,.han{font-family:"Black Han Sans",sans-serif;font-weight:400;margin:0}
 .out{color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
 /* 첫 화면 */
 #home{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:26px 18px 22px;pointer-events:none}
-#home h1{font-size:min(27vw,128px);line-height:.95;-webkit-text-stroke-width:14px;letter-spacing:.02em}
-#home h1 em{display:block;font-style:normal;font-size:.6em;line-height:1;color:var(--sun);transform:rotate(-5deg);transform-origin:0 100%;margin-bottom:-.02em}#home h1 small{display:block;font:900 .185em/1 'Noto Sans KR',sans-serif;letter-spacing:.16em;-webkit-text-stroke-width:7px;margin-top:.1em}
+#home h1{font-size:min(21.6vw,102px);line-height:.95;-webkit-text-stroke-width:11px;letter-spacing:.02em}
+#home h1 em{display:block;font-style:normal;font-size:.6em;line-height:1;color:var(--sun);transform:rotate(-5deg);transform-origin:0 100%;margin-bottom:-.02em}#home h1 small{display:block;font:900 .19em/1 'Noto Sans KR',sans-serif;letter-spacing:.16em;-webkit-text-stroke-width:6px;margin-top:.1em}
 #hset{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;min-height:46px;padding:0 16px;font-size:17px;pointer-events:auto;box-shadow:0 4px 0 var(--ink)}.mrow{display:block;width:100%;text-align:left;min-height:72px;padding:10px 16px;margin-bottom:12px;border-radius:16px;box-shadow:0 4px 0 var(--ink)}.mrow b{display:block;font:400 22px/1.2 "Black Han Sans",sans-serif}.mrow span{display:block;font-weight:500;font-size:14px;margin-top:2px;color:var(--mut)}.mrow i{display:inline-block;min-width:24px;font:900 14px/22px sans-serif;text-align:center;border-radius:12px;background:var(--fire);color:#fff;border:2px solid var(--ink)}
 #home nav{pointer-events:auto;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;width:100%;max-width:440px;align-self:center}
 #home nav button{grid-column:span 2;min-height:62px;padding:0 4px;white-space:nowrap;font-size:min(19px,5.2vw);box-shadow:0 4px 0 var(--ink)}#home nav button:first-child{grid-column:1/-1;min-height:82px;font:400 38px/1 "Black Han Sans",sans-serif;background:var(--fire);color:#fff;border-radius:18px;box-shadow:0 6px 0 var(--ink)}
@@ -75,7 +75,7 @@ ul{margin:6px 0;padding-left:20px}li{margin:5px 0}
 .ov{position:fixed;inset:0;background:rgba(20,38,28,.62);display:grid;place-items:center;padding:14px;overflow-y:auto;touch-action:pan-y}.ov section{width:100%;max-width:400px;background:var(--paper);border:3px solid var(--ink);border-radius:20px;padding:16px;text-align:center}.ov h2{font-size:34px;line-height:1.1;margin-bottom:8px}.ov .go{flex-direction:column}.ov .go button{flex:none;min-height:50px;width:100%;font-size:16px}
 .sta{display:grid;grid-template-columns:1fr 84px 30px;gap:8px;align-items:center;font-size:14px;text-align:left;margin:5px 0}
 #rz canvas{width:200px;height:200px}#err{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-weight:700;background:#8fd0ee}
-@media(min-width:700px) and (max-height:560px){#home{flex-direction:row;align-items:flex-end}#home h1{align-self:flex-start;font-size:104px}#home nav{align-self:flex-end;max-width:380px}}
+@media(min-width:700px) and (max-height:560px){#home{flex-direction:row;align-items:flex-end}#home h1{align-self:flex-start;font-size:83px}#home nav{align-self:flex-end;max-width:380px}}
 @media(max-height:520px){#msg{top:62px}#tut{left:10px;right:auto;width:46%}#sb{left:20%;right:20%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .shd{display:grid;grid-template-columns:1fr auto;gap:8px}.slist{min-height:0;overflow-y:auto;touch-action:pan-y;padding-bottom:18px}
@@ -2287,7 +2287,7 @@ function drawHome(now,dt){if(RFS)refDraw(now,dt);
    점수가 나면 이긴 쪽으로 팔을 뻗는다 */
 let RFS=null;const RFP=[[-4.3,0,Math.PI/2,.27],[4.3,0,-Math.PI/2,0],[-3.95,8.55,.42,0],[3.95,-8.55,Math.PI+.42,0]],RFSG={t:9,w:0,out:0};
 const refSig=(w,why)=>{RFSG.t=0;RFSG.w=w;RFSG.out=why==='out'||why==='crowd'||why==='own'||why==='back'};
-function refN(){if(MODE!=='match'||DR)return 0;if(MC){if(MC.refs)return MC.refs;const D=[MC.us.div,MC.them.div];if(MC.sid==='c7')return 4;return D.some(d=>d==='최강부'||d==='레전드')?4:D.includes('일반부')?2:1}
+function refN(){if(MODE!=='match'||DR)return 0;if(MC){if(MC.noref)return 0;if(MC.refs)return MC.refs;const D=[MC.us.div,MC.them.div];if(MC.sid==='c7')return 4;return D.some(d=>d==='최강부'||d==='레전드')?4:D.includes('일반부')?2:1}
   if(CM&&CL){const e=CL.ev[CL.wk]||{},t=team(0).tier;if(t===1||e.k==='po'||e.k==='cup'&&e.rd===2)return 4;return t===2||e.k==='cup'?2:1}return 2}
 function refMake(){if(RFS)for(const q of RFS){q.B.free();scene.remove(q.X);if(q.F)scene.remove(q.F)}const hat=VEN!=='indoor';   // 실내에서는 모자를 벗는다
   const L=[{skin:'#e8b88a',hair:'#2a1c14',hs:12,ht:3,bw:1},{skin:'#f2c9a0',hair:'#1a1a22',hs:0,ht:2,bw:2}];
@@ -2456,7 +2456,7 @@ function whis(dl,d){const t=AC.currentTime+dl,g=AC.createGain(),l=AC.createOscil
   for(const f of[2350,2820]){const q=AC.createOscillator();q.frequency.value=f;lg.connect(q.frequency);q.connect(g);q.start(t);q.stop(t+d+.02)}l.start(t);l.stop(t+d+.02);noise('sfx',d,{f:2600,q:3,v:.03,dl})}
 function sfx(k){if(SET.sfx&&live()&&SFX[k])SFX[k]()}
 /* 같이하기 방장: 내 폰에서 난 경기 소리를 친구 폰에서도 내게 한다. 단추 소리는 보내지 않는다 */
-const nA=(...a)=>{if(NET.role==='host'&&NET.peers.length&&nIn())nCast({k:'a',a})},mSfx=k=>{nA('s',k);sfx(k)},mSnd=(f,d)=>{nA('n',f,d);snd(f,d)};
+const nA=(...a)=>{if(NET.role==='host'&&NET.peers.length&&nIn())nCast({k:'a',a})},mSfx=k=>{if(k==='wh'&&MC&&MC.noref)return;nA('s',k);sfx(k)},mSnd=(f,d)=>{nA('n',f,d);snd(f,d)};
 /* 공 차는 소리: 세게 찰수록 낮고 묵직하다 */
 function hit(s){nA('h',Math.round(s*100)/100);if(SET.vib&&navigator.vibrate)try{navigator.vibrate(s>.5?[35]:10)}catch(e){}if(!SET.sfx||!live())return;const b=s>.5,r=rnd(.94,1.06);
   tone('sfx',(b?230:300)*r,b?.2:.1,{to:b?52:120,v:b?.55:.3});noise('sfx',b?.09:.04,{f:b?1500:1900,to:b?500:1000,v:b?.5*Math.min(1.2,s):.18});if(b){noise('sfx',.025,{ty:'highpass',f:3500,v:.32});tone('sfx',75,.28,{to:38,v:.4})}if(s>1)noise('sfx',.35,{f:900,to:2600,q:1.5,v:.07,dl:.03,a:.08})}
@@ -2470,7 +2470,7 @@ const myShout=()=>vsay('my'+(SET.v1||1),1,rnd(.98,1.03))||vox('my',.95,rnd(.98,1
 const BVO={'하나 되자!':['na1'],'집중!':['ji1'],'나이스!':['ni1','ni2','ni3'],'예!!':['ye1','ye2'],'좋아!':['go1','go2'],'오케이!':['ok1','ok2'],'괜찮아!':['gw1','gw2'],'아이고…':['ai1'],'가자!':['ga1','ga2'],'화이팅!':['fi3','fi4']};let bvT=[-9,-9];
 function bubSay(p,t){const L=BVO[t];if(!L||!live())return;const n=AC.currentTime,o=p.tm;if(n-bvT[o]<.35)return;const d=Math.max(0,bvT[o]+.3-n);bvT[o]=n+d;vsay(L[rI(L.length)],o?.26:.62,.95+(p.num%7)*.018,d)}
 /* 점수가 났을 때 관중과 선수 */
-function ptSnd(w,why){const big=why==='crowd'||smash&&smash.s>1;if(!w){vox('wa',big?.85:.6,rnd(.96,1.06));vox('ye',.6,rnd(.95,1.08),.12);vox('ye',.35,rnd(.8,.92),.2)}else{vox('ah',.55,rnd(.95,1.05));vox('wa',.22,.92,.15)}sfx('wh')}
+function ptSnd(w,why){const big=why==='crowd'||smash&&smash.s>1;if(!w){vox('wa',big?.85:.6,rnd(.96,1.06));vox('ye',.6,rnd(.95,1.08),.12);vox('ye',.35,rnd(.8,.92),.2)}else{vox('ah',.55,rnd(.95,1.05));vox('wa',.22,.92,.15)}if(!(MC&&MC.noref))sfx('wh')}
 /* ===== 배경 음악: 직접 지은 8마디 응원 리듬 (노래 파일을 못 받았을 때만 쓴다) ===== */
 const BG={n:0,t:0},mf=n=>440*Math.pow(2,(n-69)/12),ROOT=[45,45,41,43,45,48,41,40],
   MEL=['69..72.74.76.74.72','74.72.69....67.69.','69..72.74.77.76.74','74.71.67....71.74.','76..76.79.76.74.72','76.79.76.72.74.76.','77.76.74.72.74.72.','71...76...80.83.80'].map(s=>{const r=Array(16).fill(0);let k=0;for(let i=0;i<s.length&&k<16;){if(s[i]==='.'){i++;k++}else{r[k]=+s.slice(i,i+2);i+=2}}return r});
@@ -2545,7 +2545,7 @@ SCR.set={t:'설정',b:()=>setFrom,f(p){const yn=k=>seg(k,SET[k],[[true,'켜기']
   <div class="card"><div class="fld"><b>상대 실력</b>${seg('diff',SET.diff,[[0,'쉬움'],[1,'보통'],[2,'어려움']])}<p class="mut">${['우리 공격을 열 번에 4번쯤 막아요. 짧은 공을 잘 못 읽고, 스핀은 거의 안 써요','우리 공격을 열 번에 7번쯤 막아요. 짧은 공도 읽고, 공격 넷 중 하나에 스핀을 걸어요','우리 공격을 열 번에 8번쯤 막아요. 짧은 공은 거의 다 막고, 공격 절반에 스핀을 걸어요'][SET.diff]}</p></div><div class="fld"><b>박빙 보정</b>${yn('close')}<p class="mut">지고 있는 팀의 컴퓨터 선수가 조금 더 집중하고, 크게 앞선 팀은 조금 느슨해져요</p></div><div class="fld"><b>경기 길이</b>${seg('len',SET.len,LENS)}<p class="mut">${LEND()}. 다음 세트부터 바뀌어요</p></div><div class="fld" style="margin:0"><b>내가 움직일 선수</b>${seg('ctl',SET.ctl,[['one','고른 선수만'],['ball','공 오는 선수로']])}<p class="mut" style="margin-bottom:0">경기 중에 우리 선수를 톡 치면 언제든 바뀌어요</p></div></div>
   <div class="card"><div class="fld"><b>효과음</b>${yn('sfx')}</div><div class="fld"><b>목소리와 함성</b>${yn('vox')}</div><div class="fld"><b>배경 음악</b>${yn('bgm')}</div><div class="fld"><b>진동</b>${yn('vib')}</div><div class="fld"><b>화면 흔들림</b>${yn('shk')}</div><button id="sndre" style="width:100%;min-height:48px">소리가 안 나면 누르기</button><p id="sndrt" class="mut" role="status" style="margin:6px 0 0"></p></div>
   <div class="card"><h3>목소리 고르기</h3><p class="mut" style="margin:2px 0 8px">번호를 누르면 바로 들려요.</p>${[['v1','마이!'],['v2','화이팅!']].map(([k,n])=>`<div class="fld"><b>${n}</b>${seg(k,SET[k],[1,2,3,4,5].map(i=>[i,i+'번']))}</div>`).join('')}</div>
-  <div class="gr3" style="grid-template-columns:1fr 1fr"><button id="gofe">동작 세부 조절</button><button id="wipe">저장 지우기</button></div>${appCard()}
+  <div class="gr3" style="grid-template-columns:1fr"><button id="gofe" hidden>동작 세부 조절</button><button id="wipe">저장 지우기</button></div>${appCard()}
   <button id="gobk" style="width:100%;min-height:50px;margin-bottom:12px">저장과 기록 옮기기</button>
   <button id="gooss" style="width:100%;min-height:50px">오픈소스 알림</button>`);$('gooss').onclick=()=>{sfx('tick');open2('oss')};$('gobk').onclick=()=>{sfx('tick');open2('bk')};$('sndre').onclick=()=>{acNew();const t=$('sndrt');t.textContent='소리를 새로 켜는 중…';setTimeout(()=>{if(!t.isConnected)return;const o=[['sfx','효과음'],['vox','목소리와 함성'],['bgm','배경 음악']].filter(q=>!SET[q[0]]).map(q=>q[1]);sfx('perfect');if(!SET.sfx)vsay('fi3',.8);t.textContent=(live()?'지금 소리가 났으면 다 된 거예요. 안 났으면 폰 음량과 무음 스위치를 봐 주세요.':'소리가 막혀 있어요. 게임을 껐다가 다시 열어 주세요.')+(o.length?' 지금 꺼 둔 것: '+o.join(', '):'')},700)};if($('appgo'))$('appgo').onclick=()=>{audio();INST.prompt();INST=null;redo()};
   segs(d);if($('gosk')){coin(d.querySelector('canvas'),SKX[myi][0]||'roll');$('gosk').onclick=()=>{sfx('good');open2('skill')}}$('gofe').onclick=()=>open2('feel');let n=0;$('wipe').onclick=e=>{if(!n++){e.target.textContent='한 번 더 누르면 모두 지워요';e.target.style.background='#ffb3a3';return}NOSAVE=true;try{localStorage.removeItem(SKEY)}catch(_){}location.reload()}}};
@@ -3041,7 +3041,7 @@ let TACO=null,TSEL=-1,TTAB='def';
 SCR.tac={t:()=>TACO&&TACO.title||'전술판',b:()=>TACO&&TACO.back||'home',f(p){const o=TACO||{key:'me',names:POSN.slice(),col:HOMEC.col},T=tacOf(o.key),A=T[TTAB];
   const pos=(x,z)=>`left:${((x+3.9)/7.8*100).toFixed(1)}%;top:${(z/10.2*100).toFixed(1)}%`;
   const d=HTM(p,`<div class="seg" style="margin-bottom:8px"><button data-tt="def" aria-pressed="${TTAB==='def'}">수비 때</button><button data-tt="atk" aria-pressed="${TTAB==='atk'}">공격 때</button></div>
-   <p class="mut" style="margin:0 0 6px">${TTAB==='def'?'상대가 공격할 때 서 있을 자리예요.':'우리가 공을 갖고 있을 때, 공을 안 맡은 선수가 설 자리예요.'} 선수를 누르고 칸을 누르면 옮겨져요.</p>
+   ${o.key==='me'?'<div class="card"><p style="margin:0"><b>스토리 경기</b>에서 컴퓨터가 움직이는 우리 동료들이 이 자리를 기준으로 서요. 내가 움직이는 선수는 내 마음대로 움직여요.</p><p class="mut" style="margin:4px 0 0">일반 게임은 팀마다 전술판이 따로 있어요. 선수 정하기 화면에서 열어요.</p></div>':''}<p class="mut" style="margin:0 0 6px">${TTAB==='def'?'상대가 공격할 때 서 있을 자리예요.':'우리가 공을 갖고 있을 때, 공을 안 맡은 선수가 설 자리예요.'} 선수를 누르고 칸을 누르면 옮겨져요.</p>
    <div class="tcourt" style="--tc:${o.col}"><div class="tnet">네트</div><div class="tline"></div>
     ${TGZ.map(z=>TGX.map(x=>`<button class="tcell" data-c="${x},${z}" style="${pos(x,z)}" aria-label="칸"></button>`).join('')).join('')}
     ${A.map((a,rl)=>`<button class="tchip${TSEL===rl?' on':''}" data-p="${rl}" style="${pos(a[0],a[1])}"><b>${POSS[rl]}</b><small>${esc((o.names&&o.names[rl])||'')}</small></button>`).join('')}</div>
@@ -3416,7 +3416,7 @@ const stUp=(s,a)=>({...s,pl:s.pl.map(q=>({...q,lv:q.lv.map((v,i)=>Math.min(5,v+a
 function choiIn(s){const r=s.pl[1]&&s.pl[1].nm===ME.name?0:1,o=s.pl[r];s.pl[r]={nm:'최씨',no:3,rl:r,lv:[4,2,4,5,0,3],sk:['hrecv','safe'],look:CAST.choi.look};s.bench=[{...o,sub:1},...s.bench];return s}
 function stSideT(id){const t=tmById(id);return{key:id,name:t.n,kit:{col:t.col,sh:t.sh,ink:t.ink},div:t.div,team:t,chem:true,pl:[0,1,2,3].map(rl=>t.pl.find(q=>!q.sub&&q.rl===rl)),bench:t.pl.filter(q=>q.sub)}}
 function stMatch(id){const c=STM[id](),myRl=ST.myRl??3;
-  MC={mode:'story',sid:id,refs:['c1','c2','c3','c4'].includes(id)?1:0,us:c.us?(c.mix||(x=>x))(stClub(c.us,myRl)):stSide('희망인력',WORK,stTeam(myRl),'me'),them:c.them,myRl,hero:'me',myNo:7,goal:c.goal,sets:c.sets,venue:c.venue,diff:c.diff,assist:c.assist,tips:c.tips,story:1,onEnd:w=>stAfter(id,w)};
+  MC={mode:'story',sid:id,refs:['c2','c3','c4'].includes(id)?1:0,noref:id==='c1',us:c.us?(c.mix||(x=>x))(stClub(c.us,myRl)):stSide('희망인력',WORK,stTeam(myRl),'me'),them:c.them,myRl,hero:'me',myNo:7,goal:c.goal,sets:c.sets,venue:c.venue,diff:c.diff,assist:c.assist,tips:c.tips,story:1,onEnd:w=>stAfter(id,w)};
   MC.us.bench=c.us?MC.us.bench:ST.ssubi?[ajPl('ssubi',1)]:[];MC.them.bench=MC.them.bench||[];mcGo()}
 function stAfter(id,w){const ch=CH.find(c=>c.id===id);ST.last=w?'lose':'win';ST.nx={};ST.wk=1;if(!w)ST.money=(ST.money||0)+10000;stSave();sfx(w?'lose':'point');MC=null;
   if(w){gainExp(40);save()}const ci=CH.indexOf(ch),nx=CH[ci+1],go=!w||ch.pass,end=[...(w?[]:[{nar:'승리 수당 10,000원을 받았다.'}]),{ti:[`제${ci+1}장 완료`,nx?(ci===4?'1부 끝 · 2부 「최강부를 향해」로':ci===8?'2부 끝 · 3부 「최강부」로':'다음 · '+nx.t):'3부 끝 · 함께해 줘서 고마워요']}],st=go?(w?ch.lose():ch.win()).concat(end):ch.lose().concat([{q:'어떻게 할까요?',ch:[['한 판 더',[{match:id}],'한 판 더 해요!'],['나중에 다시',[]]]}]);
@@ -3799,7 +3799,7 @@ $('home').querySelector('nav').innerHTML=[['play','게임하기'],['my','내 선
 $('home').insertAdjacentHTML('beforeend','<button id="hset" data-go="set">설정</button>');
 /* 가지 메뉴: 첫 화면의 단추 하나가 비슷한 것들을 묶는다. [화면, 이름, 설명, 그림(색, 자세)] */
 const GRP={play:['게임하기',()=>{const T=VS.tn&&!VS.tn.end&&tmById(VS.tn.my)?VS.tn:null;return[['story','스토리',ST.seen?ST.ch>=CH.length?'끝까지 봤어요. 다시 볼 수 있어요':`이어하기: ${esc(CH[Math.min(ST.ch,CH.length-1)].t)}`:'일꾼에서 최강부 선수까지','#ffd7c2',{az:Math.PI-.3}],['vs','일반 게임',T?`토너먼트 이어하기: ${T.div} ${TNR[T.rd]}`:'컴퓨터와 1:1, 토너먼트','#cfe3ff',{ty:'spike',cy:1.3,az:2.5,ball:true}],['net','같이하기','친구 폰과 이어서 4명까지','#dff3c9',{ty:'over',cy:1.75,az:2.2,ball:true}]]}],
- my:['내 선수',()=>[['me','능력치와 꾸미기',`Lv.${ME.lv} · 능력치 올리기, 얼굴과 옷`],['skill','기술 셋팅','포지션마다 쓸 기술 코인을 골라요'],['tac','내 전술판','공격 때와 수비 때 설 자리를 정해요']]],
+ my:['내 선수',()=>[['me','능력치와 꾸미기',`Lv.${ME.lv} · 능력치 올리기, 얼굴과 옷`],['skill','기술 셋팅','포지션마다 쓸 기술 코인을 골라요'],['tac','내 전술판','스토리에서 동료들이 서 있을 자리를 정해요']]],
  rec:['기록',()=>[['rank','랭킹',RK.n?`${esc(RK.n)} · 이번 달 순위 보기`:'이번 달과 전체 순위'],['tro','트로피 전시장'+(troFresh().length?' <i>N</i>':''),`${TROS.filter(troHas).length} / ${TROS.length}개 모았어요`]]],
  lrn:['알아보기',()=>[['prac','연습 · 공략','튜토리얼, 단계별 공략, 조작과 규칙'],['teams','팀 정보','팀마다 선수와 능력을 봐요'],['maps','맵 보기','경기장 네 곳을 구경해요']]]};
 for(const g in GRP)SCR[g]={t:GRP[g][0],b:'home',f(p){const L=GRP[g][1](),d=HTM(p,L.map(([k,n,t,c])=>c?`<button class="pickrow" data-k="${k}" style="--c:${c}"><canvas width="192" height="184"></canvas><div><b>${n}</b><span>${t}</span></div></button>`:`<button class="mrow" data-k="${k}"><b>${n}</b><span>${t}</span></button>`).join(''));
