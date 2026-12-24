@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><link rel="preload" href="art/hero.json?v=11" as="fetch" type="application/json" crossorigin>
-<title>족구 3D 블렌더 시험판</title>
+<title>마이! 족구</title>
 <meta name="claude:search" content="만화풍 3D 족구 게임. 화면을 끌어 이동하고 버튼 하나로 서브, 받기, 토스, 공격을 하는 4대4 경기. 구단을 만들어 4부 리그에서 최강부 우승까지 올라가는 시즌 모드, 친선 경기, 선수 꾸미기와 능력치 성장, 그림 코인으로 고르는 기술 셋팅, 수비·토스·공격·서브 튜토리얼이 있다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" type="image/png" href="icons/icon-192.png"><meta name="theme-color" content="#14261c"><meta name="apple-mobile-web-app-title" content="족구"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" type="image/png" href="icons/icon-192.png"><meta name="theme-color" content="#14261c"><meta name="apple-mobile-web-app-title" content="마이! 족구"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light;--ink:#14261c;--paper:#fffdf4;--blue:#1f5fd6;--fire:#ff6a1a;--sun:#ffd43a;--green:#2a9d4a;--mut:#56655b;--soft:#eef0e2}
@@ -17,9 +17,10 @@ h1,h2,h3,.han{font-family:"Black Han Sans",sans-serif;font-weight:400;margin:0}
 /* 첫 화면 */
 #home{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:26px 18px 22px;pointer-events:none}
 #home h1{font-size:min(27vw,128px);line-height:.95;-webkit-text-stroke-width:14px;letter-spacing:.02em}
+#home h1 em{display:block;font-style:normal;font-size:.6em;line-height:1;color:var(--sun);transform:rotate(-5deg);transform-origin:0 100%;margin-bottom:-.02em}#home h1 small{display:block;font:900 .185em/1 'Noto Sans KR',sans-serif;letter-spacing:.16em;-webkit-text-stroke-width:7px;margin-top:.1em}
 #hset{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;min-height:46px;padding:0 16px;font-size:17px;pointer-events:auto;box-shadow:0 4px 0 var(--ink)}.mrow{display:block;width:100%;text-align:left;min-height:72px;padding:10px 16px;margin-bottom:12px;border-radius:16px;box-shadow:0 4px 0 var(--ink)}.mrow b{display:block;font:400 22px/1.2 "Black Han Sans",sans-serif}.mrow span{display:block;font-weight:500;font-size:14px;margin-top:2px;color:var(--mut)}.mrow i{display:inline-block;min-width:24px;font:900 14px/22px sans-serif;text-align:center;border-radius:12px;background:var(--fire);color:#fff;border:2px solid var(--ink)}
 #home nav{pointer-events:auto;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;width:100%;max-width:440px;align-self:center}
-#home nav button{grid-column:span 2;min-height:54px;font-size:17px;box-shadow:0 4px 0 var(--ink)}#home nav button:nth-child(-n+3){grid-column:span 3;min-height:62px;font-size:20px}#home nav button:first-child{grid-column:1/-1;min-height:82px;font:400 38px/1 "Black Han Sans",sans-serif;background:var(--fire);color:#fff;border-radius:18px;box-shadow:0 6px 0 var(--ink)}
+#home nav button{grid-column:span 2;min-height:62px;padding:0 4px;white-space:nowrap;font-size:min(19px,5.2vw);box-shadow:0 4px 0 var(--ink)}#home nav button:first-child{grid-column:1/-1;min-height:82px;font:400 38px/1 "Black Han Sans",sans-serif;background:var(--fire);color:#fff;border-radius:18px;box-shadow:0 6px 0 var(--ink)}
 /* 안쪽 화면 */
 #panel{position:fixed;inset:0;background:var(--soft);display:flex;flex-direction:column}
 #bar{display:flex;align-items:center;gap:12px;background:var(--blue);color:#fff;padding:10px 12px;border-bottom:3px solid var(--ink)}#bar h2{font-size:26px;line-height:1.1;flex:1}
@@ -136,7 +137,7 @@ h3.sub{margin:14px 0 6px;font:400 20px "Black Han Sans",sans-serif}
 .seg.lkp button{flex:1 1 30%;white-space:nowrap}.hgr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.hgr button{padding:4px 2px 6px;font-size:13px;line-height:1.2;display:grid;justify-items:center;gap:2px}.hgr canvas{width:100%;max-width:92px;height:auto;aspect-ratio:1}.chw{display:grid;gap:6px}.chk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.chk button{min-height:42px;font-size:14px;padding:0 4px}
 </style></head><body>
 <canvas id="c" aria-label="족구 코트"></canvas>
-<div id="home"><h1 class="out">족구</h1><nav><button data-go="game">게임</button><button data-go="tut">튜토리얼</button><button data-go="help">도움말</button><button data-go="set">설정</button></nav></div>
+<div id="home"><h1 class="out"><em>마이!</em>족구<small lang="en">MY! JOKGU</small></h1><nav><button data-go="game">게임</button><button data-go="tut">튜토리얼</button><button data-go="help">도움말</button><button data-go="set">설정</button></nav></div>
 <div id="hud" hidden>
 <div id="fl"></div>
 <div id="sb"><div class="tm" id="t0"><small id="n0"></small><b id="s0">0</b><span id="d0"></span></div><div id="mid"><span id="sn" class="out"></span><button id="pz" aria-label="일시정지"></button></div><div class="tm" id="t1"><small id="n1"></small><b id="s1">0</b><span id="d1"></span></div></div>
@@ -2515,14 +2516,14 @@ $('bubs').innerHTML='<div hidden></div>'.repeat(5);
 let CUR=null,NOTE='';
 const note=t=>`<p style="min-height:22px;font-weight:700;color:#b3341b;margin:6px 0">${t||''}</p>`;
 function hud(o){{const t=$('t0');t.style.background=MC?HOMEC.col:'';t.style.color=MC?HOMEC.ink:''}$('hud').hidden=!o;$('home').hidden=true;$('panel').hidden=true;$('ps').hidden=$('rz').hidden=true;$('sb').hidden=!!DR;$('tut').hidden=!DR;document.documentElement.style.setProperty('--t1',OC.col);document.documentElement.style.setProperty('--t1i',OC.ink);infoBox()}
-function home(){partyOff();NET.guest=false;NET.frs=[];NET.cl=NET.q=null;PS.forEach(p=>{p.hu=null});if(NET.ctl0!=null){SET.ctl=NET.ctl0;NET.ctl0=null}MODE='home';if(MC&&MC.prevDiff!=null)SET.diff=MC.prevDiff;MC=null;TACX=[null,null];Object.assign(HOMEC,HOMEC0);DR=null;CM=null;paused=false;clrIn();$('hud').hidden=$('panel').hidden=$('ps').hidden=$('rz').hidden=true;$('home').hidden=false;CUR=null;MOREF=false;hT=-1.1;troDot();setVenue('urethane')}
+function home(){partyOff();NET.guest=false;NET.frs=[];NET.cl=NET.q=null;PS.forEach(p=>{p.hu=null});if(NET.ctl0!=null){SET.ctl=NET.ctl0;NET.ctl0=null}MODE='home';if(MC&&MC.prevDiff!=null)SET.diff=MC.prevDiff;MC=null;TACX=[null,null];Object.assign(HOMEC,HOMEC0);DR=null;CM=null;paused=false;clrIn();$('hud').hidden=$('panel').hidden=$('ps').hidden=$('rz').hidden=true;$('home').hidden=false;CUR=null;MEF='';hT=-1.1;troDot();setVenue('urethane')}
 /* k 화면 이름. 내용은 다시 그려도 스크롤이 유지된다 */
 var MAPO;function open2(k,keep){if(k==='maps')return MAPO();const s=SCR[k],y=keep?pb.scrollTop:0;if(!keep)NOTE='';CUR=k;$('home').hidden=true;$('panel').hidden=false;$('ptt').textContent=typeof s.t==='function'?s.t():s.t;pb.innerHTML='';s.f(pb);pb.scrollTop=y}
 const redo=()=>open2(CUR,true);
 $('back').onclick=()=>{const b=SCR[CUR].b,k=typeof b==='function'?b():b;sfx('tick');k==='home'?home():k==='pause'?backPause():open2(k)};
 $('home').querySelectorAll('button').forEach(b=>b.onclick=()=>{audio();sfx('good');open2(b.dataset.go)});
 const seg=(k,cur,L)=>`<div class="seg">${L.map(([v,t])=>`<button data-seg="${k}" data-v="${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')}</div>`;
-const SCR={};let MOREF=false;const MOREB=()=>MOREF?'more':'home';
+const SCR={};let MEF='';/* 내 선수 화면을 스토리에서 열었으면 스토리로 돌아간다 */
 /* ----- 게임 ----- */
 SCR.game={t:'게임',b:'home',f(p){const L=[['club','구단 모드',CL?esc(CL.name)+'<br>시즌 '+CL.season+', '+TIERS[CL.tier].n:'내 구단을 만들어 4부 리그에서 최강부까지 올라가요','#ffd7c2','over',1.75,2.2],['pick','친선 경기','바로 한 판. 상대 실력과 길이를 골라요','#cfe3ff','roll',2.1,2.6],['me','내 선수','Lv.'+ME.lv+(ME.pts?', 쓸 수 있는 포인트 '+ME.pts:'')+'<br>능력치 올리기와 꾸미기','#dff3c9','',0,0]];
   if(RES)L.unshift(['res','이어하기',(RES.cm&&CL?'vs '+esc(team(RES.cm.opp).name):'친선 경기')+'<br>'+RES.setNo+'세트 '+RES.sc[0]+' : '+RES.sc[1],'#ffe9a8','spike',1.3,2.5]);
@@ -2540,14 +2541,14 @@ function segs(d){on(d,'[data-seg]',q=>{const v=q.v;if(['diff','len','v1','v2'].i
 /* ----- 설정 ----- */
 let setFrom='home';
 SCR.set={t:'설정',b:()=>setFrom,f(p){const yn=k=>seg(k,SET[k],[[true,'켜기'],[false,'끄기']]);
-  const d=HTM(p,`<button class="pickrow" id="gosk" style="--c:#ffe9a8"><canvas width="184" height="184"></canvas><div><b>기술 셋팅</b><span>포지션마다 쓸 기술 코인을 골라요<br>포지션마다 금색 2개, 은색 1개</span></div></button>
+  const d=HTM(p,`${setFrom==='pause'?`<button class="pickrow" id="gosk" style="--c:#ffe9a8"><canvas width="184" height="184"></canvas><div><b>기술 셋팅</b><span>포지션마다 쓸 기술 코인을 골라요<br>포지션마다 금색 2개, 은색 1개</span></div></button>`:''}
   <div class="card"><div class="fld"><b>상대 실력</b>${seg('diff',SET.diff,[[0,'쉬움'],[1,'보통'],[2,'어려움']])}<p class="mut">${['우리 공격을 열 번에 4번쯤 막아요. 짧은 공을 잘 못 읽고, 스핀은 거의 안 써요','우리 공격을 열 번에 7번쯤 막아요. 짧은 공도 읽고, 공격 넷 중 하나에 스핀을 걸어요','우리 공격을 열 번에 8번쯤 막아요. 짧은 공은 거의 다 막고, 공격 절반에 스핀을 걸어요'][SET.diff]}</p></div><div class="fld"><b>박빙 보정</b>${yn('close')}<p class="mut">지고 있는 팀의 컴퓨터 선수가 조금 더 집중하고, 크게 앞선 팀은 조금 느슨해져요</p></div><div class="fld"><b>경기 길이</b>${seg('len',SET.len,LENS)}<p class="mut">${LEND()}. 다음 세트부터 바뀌어요</p></div><div class="fld" style="margin:0"><b>내가 움직일 선수</b>${seg('ctl',SET.ctl,[['one','고른 선수만'],['ball','공 오는 선수로']])}<p class="mut" style="margin-bottom:0">경기 중에 우리 선수를 톡 치면 언제든 바뀌어요</p></div></div>
   <div class="card"><div class="fld"><b>효과음</b>${yn('sfx')}</div><div class="fld"><b>목소리와 함성</b>${yn('vox')}</div><div class="fld"><b>배경 음악</b>${yn('bgm')}</div><div class="fld"><b>진동</b>${yn('vib')}</div><div class="fld"><b>화면 흔들림</b>${yn('shk')}</div><button id="sndre" style="width:100%;min-height:48px">소리가 안 나면 누르기</button><p id="sndrt" class="mut" role="status" style="margin:6px 0 0"></p></div>
   <div class="card"><h3>목소리 고르기</h3><p class="mut" style="margin:2px 0 8px">번호를 누르면 바로 들려요.</p>${[['v1','마이!'],['v2','화이팅!']].map(([k,n])=>`<div class="fld"><b>${n}</b>${seg(k,SET[k],[1,2,3,4,5].map(i=>[i,i+'번']))}</div>`).join('')}</div>
   <div class="gr3" style="grid-template-columns:1fr 1fr"><button id="gofe">동작 세부 조절</button><button id="wipe">저장 지우기</button></div>${appCard()}
   <button id="gobk" style="width:100%;min-height:50px;margin-bottom:12px">저장과 기록 옮기기</button>
   <button id="gooss" style="width:100%;min-height:50px">오픈소스 알림</button>`);$('gooss').onclick=()=>{sfx('tick');open2('oss')};$('gobk').onclick=()=>{sfx('tick');open2('bk')};$('sndre').onclick=()=>{acNew();const t=$('sndrt');t.textContent='소리를 새로 켜는 중…';setTimeout(()=>{if(!t.isConnected)return;const o=[['sfx','효과음'],['vox','목소리와 함성'],['bgm','배경 음악']].filter(q=>!SET[q[0]]).map(q=>q[1]);sfx('perfect');if(!SET.sfx)vsay('fi3',.8);t.textContent=(live()?'지금 소리가 났으면 다 된 거예요. 안 났으면 폰 음량과 무음 스위치를 봐 주세요.':'소리가 막혀 있어요. 게임을 껐다가 다시 열어 주세요.')+(o.length?' 지금 꺼 둔 것: '+o.join(', '):'')},700)};if($('appgo'))$('appgo').onclick=()=>{audio();INST.prompt();INST=null;redo()};
-  coin(d.querySelector('canvas'),SKX[myi][0]||'roll');segs(d);$('gosk').onclick=()=>{sfx('good');open2('skill')};$('gofe').onclick=()=>open2('feel');let n=0;$('wipe').onclick=e=>{if(!n++){e.target.textContent='한 번 더 누르면 모두 지워요';e.target.style.background='#ffb3a3';return}NOSAVE=true;try{localStorage.removeItem(SKEY)}catch(_){}location.reload()}}};
+  segs(d);if($('gosk')){coin(d.querySelector('canvas'),SKX[myi][0]||'roll');$('gosk').onclick=()=>{sfx('good');open2('skill')}}$('gofe').onclick=()=>open2('feel');let n=0;$('wipe').onclick=e=>{if(!n++){e.target.textContent='한 번 더 누르면 모두 지워요';e.target.style.background='#ffb3a3';return}NOSAVE=true;try{localStorage.removeItem(SKEY)}catch(_){}location.reload()}}};
 const SLD=[['rh','받은 공 높이',2.4,5,.1,v=>v.toFixed(1)+'m'],['th','토스 높이',2,4.6,.1,v=>v.toFixed(1)+'m'],['gt','게이지 시간',.5,2.5,.1,v=>v.toFixed(1)+'초'],['gd','수비 게이지 시간',.3,1.5,.05,v=>v.toFixed(2)+'초'],['dv','수비 때 달리기',1,1.6,.05,v=>pc(v)+'%'],['rv','달리기',4,14,.2,v=>v.toFixed(1)],['rc','받는 범위',.4,1.8,.05,v=>pc(v)+'cm'],['sp','경기 속도',.4,1.2,.05,v=>pc(v)+'%'],['amp','동작 크기',.6,1.8,.05,v=>pc(v)+'%'],['sway','상체 반동',0,2.5,.1,v=>pc(v)+'%'],['g','중력',3,16,.2,v=>v.toFixed(1)],['fg','내려올 때 빠르기',1,2,.05,v=>pc(v)+'%'],['e','공 탄성',.4,.88,.01,v=>pc(v)+'%'],['mag','공 회전',0,3,.1,v=>v.toFixed(1)+'배']];
 SCR.feel={t:'동작 세부 조절',b:'set',f(p){const d=HTM(p,`<div class="card">${SLD.map(([k,n,a,b,s,f])=>`<label class="sl" for="sl-${k}">${n}<input id="sl-${k}" type="range" min="${a}" max="${b}" step="${s}" value="${P[k]}"><output>${f(P[k])}</output></label>`).join('')}</div><div class="go"><button id="fers">처음 값으로</button></div>`);
   SLD.forEach(([k,,,,,f])=>{const e=$('sl-'+k);e.oninput=()=>{P[k]=+e.value;e.nextSibling.textContent=f(P[k])};e.onchange=save});$('fers').onclick=()=>{Object.assign(P,DEF);save();redo()}}};
@@ -2563,7 +2564,7 @@ const WEB=/\.github\.io$/.test(location.hostname),APP=matchMedia('(display-mode:
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;if(CUR==='set'&&!$('panel').hidden)redo()});
 function appCard(){if(!WEB||APP)return'';const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1;
   return`<div class="card"><h3>홈 화면에 앱으로 넣기</h3>${INST?'<button id="appgo" class="pri" style="width:100%;min-height:52px">앱으로 넣기</button>':`<p style="margin:2px 0">${ios?'Safari 아래 <b>공유 버튼</b> → <b>홈 화면에 추가</b> → <b>추가</b>':'브라우저 <b>메뉴(⋮)</b> → <b>홈 화면에 추가</b>'}</p>`}<p class="mut" style="margin:6px 0 0">주소창 없이 크게 보이고, 한 번 다 받으면 인터넷이 없어도 켜져요. 같이하기는 인터넷이 있어야 해요.${ios?' <b>아이폰 앱은 기록이 따로 저장돼요.</b> 먼저 아래에서 내 기록을 복사한 뒤, 앱을 열고 같은 자리에 붙여넣으세요.':''}</p></div>`}
-SCR.bk={t:'저장과 기록 옮기기',b:()=>MOREF?'more':'set',f(p){const st=(n,t)=>`<li style="margin:0 0 8px">${t}</li>`;bkUI(HTM(p,`<div class="card"><h3>저장은 저절로 돼요</h3><p>레벨, 꾸미기, 돈은 바뀔 때마다, 스토리는 한 장이 끝날 때마다 저장돼요.</p><p>기록은 <b>지금 쓰는 이 폰의 이 브라우저(앱) 안에만</b> 있어요. 브라우저 기록을 지우거나 앱을 지우면 같이 사라져요.</p></div>
+SCR.bk={t:'저장과 기록 옮기기',b:'set',f(p){const st=(n,t)=>`<li style="margin:0 0 8px">${t}</li>`;bkUI(HTM(p,`<div class="card"><h3>저장은 저절로 돼요</h3><p>레벨, 꾸미기, 돈은 바뀔 때마다, 스토리는 한 장이 끝날 때마다 저장돼요.</p><p>기록은 <b>지금 쓰는 이 폰의 이 브라우저(앱) 안에만</b> 있어요. 브라우저 기록을 지우거나 앱을 지우면 같이 사라져요.</p></div>
   <div class="card"><h3>기록 옮기기</h3><p>폰을 바꾸거나, 브라우저에서 앱으로 갈아탈 때 써요.</p><ol style="margin:8px 0 10px;padding-left:22px;line-height:1.45">${st(1,'지금 쓰는 곳에서 <b>내 기록 복사</b>를 눌러요.')}${st(2,'새로 쓸 곳에서 이 화면을 열고, 아래 칸을 길게 눌러 <b>붙여넣기</b> 해요.')}${st(3,'<b>이 기록으로 바꾸기</b>를 두 번 눌러요. 새로 쓸 곳에 있던 기록은 사라져요.')}</ol>
   <button id="bkout" class="pri" style="width:100%;min-height:52px">내 기록 복사</button><textarea id="bkt" aria-label="기록 글자" placeholder="복사한 기록을 여기에 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false" style="${NTA};margin:12px 0 8px"></textarea><button id="bkin" class="blu" style="width:100%;min-height:52px">이 기록으로 바꾸기</button><p id="bkm" role="status" style="font-weight:700;color:#b3341b;margin:6px 0 0"></p></div>
   <div class="card"><h3>알아 두기</h3><p>복사한 글자를 메모장에 붙여 두면 만약을 위한 보관도 돼요.</p><p>스토리, 레벨, 구단, 트로피, 랭킹 이름이 모두 들어 있어요. <b>다른 사람에게는 보내지 마세요.</b> 그 사람이 내 랭킹 이름을 쓸 수 있어요.</p></div>`))}};
@@ -2579,7 +2580,7 @@ function bkUI(d){const M=t=>{$('bkm').textContent=t},T=$('bkt');let n=0;T.onkeyd
 /* 인터넷이 없어도 켜지게: 깃허브 주소에서만. 앱으로 열면 그림을 미리 다 받는다 */
 if(WEB&&'serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(r=>{if(APP)setTimeout(()=>r.active&&r.active.postMessage('art'),6000)}).catch(()=>{}));
 let skTab=0;
-SCR.skill={t:'기술 셋팅',b:'set',f(p){const T=[...ROLE,'서브'],sv=skTab>3,X=sv?[SVK]:SKX[skTab],L=Object.keys(SK).filter(k=>sv?SK[k].k==='serve':SK[k].r.includes(skTab)).sort((a,b)=>sv?0:TIER[b]-TIER[a]),pl0={s6:six(ME.base),f:1};
+SCR.skill={t:'기술 셋팅',b:()=>setFrom==='pause'?'set':'my',f(p){const T=[...ROLE,'서브'],sv=skTab>3,X=sv?[SVK]:SKX[skTab],L=Object.keys(SK).filter(k=>sv?SK[k].k==='serve':SK[k].r.includes(skTab)).sort((a,b)=>sv?0:TIER[b]-TIER[a]),pl0={s6:six(ME.base),f:1};
   const G=X.filter(k=>TIER[k]>2),N=X.filter(k=>TIER[k]<3),slot=(k,n)=>`<div class="sl3">${k?`<canvas width="156" height="156" data-c="${k}"></canvas><b>${SK[k].n}</b><small>발동 ${pc(coinP(k,pl0))}%</small>`:`<div class="empty"></div><b>빈칸</b>`}<em class="t${n==='금'?3:2}">${n}</em></div>`,g2=[...G],n2=[...N],sl=[g2.shift()||null,g2.shift()||null,n2.shift()||null];for(let i=0;i<2;i++)if(!sl[i]&&n2.length)sl[i]=n2.shift();
   const d=HTM(p,`<div class="seg" style="margin-bottom:12px">${T.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===skTab}" style="font-size:14px;flex:1 1 auto;padding:0 3px">${n}</button>`).join('')}</div>
   ${sv?`<div class="card slot"><canvas width="208" height="208" data-c="${SVK}"></canvas><div><h3>${SK[SVK].n}</h3><p class="sm">${SK[SVK].d}</p><p class="sm"><b>발동 ${pc(coinP(SVK,pl0))}%</b> ${SK[SVK].b}</p></div></div>`:`<div class="card s3">${slot(sl[0],'금')}${slot(sl[1],'금')}${slot(sl[2],'은')}</div>`}
@@ -2783,7 +2784,7 @@ const DESC={tim:l=>`초록 구간 ${pc0(T6.hw[l]*2)}, 빗나가는 정도 ${pc0(
  pow:l=>`주황 공격 ×${(1/T6.po[l]).toFixed(2)}, 빨강 ×${(1/T6.pw[l]).toFixed(2)}, 서브 ×${(1/T6.ps[l]).toFixed(2)}, 스핀 ${pc0(T6.sp[l])}`,
  sta:l=>`지치는 빠르기 ${pc0(T6.st[l])}, 몸 던진 뒤 일어나기 ${(1.35*T6.rf[l]).toFixed(1)}초`};
 /* ----- 내 선수: 레벨, 포인트 나누기 (초기화는 공짜), 꾸미기 ----- */
-SCR.me={t:'내 선수',b:'home',f(p){const V=ME.lv6,cap=meCap(),u=usedP(V),need=expNeed(ME.lv);
+SCR.me={t:'능력치와 꾸미기',b:()=>MEF||'my',f(p){const V=ME.lv6,cap=meCap(),u=usedP(V),need=expNeed(ME.lv);
   const d=HTM(p,`<div class="card" style="display:grid;grid-template-columns:112px 1fr;gap:12px"><canvas id="mecv" width="224" height="270" style="width:112px;height:135px;background:#cfe3ff;border:3px solid var(--ink);border-radius:12px"></canvas>
    <div><input id="mename" type="text" maxlength="8" aria-label="이름" value="${esc(ME.name)}"><p style="margin:6px 0 2px"><b style="font-size:20px">Lv.${ME.lv}</b> <span class="mut">EXP ${ME.exp} / ${need}</span></p>${meter(ME.exp/need,'#8a3fd0')}
    <p class="mut" style="margin:4px 0">${ME.rec.g}경기 ${ME.rec.w}승 ${ME.rec.l}패${ST&&ST.money!=null?' · 가진 돈 '+ST.money.toLocaleString()+'원':''}</p><button class="pri" id="golk" style="width:100%">꾸미기</button></div></div>
@@ -3009,7 +3010,7 @@ if(OLDX){if(OLDX.x)SKX=skFix(OLDX.x);else SKX=SKX.map((l,r)=>{const o=OLDX.l[r];
 const skChip=k=>SK[k]?`<span class="skc t${TIER[k]||1}">${SK[k].n}</span>`:'';
 const lvBars=V=>`<div class="lvb">${SKT.map(([k,n])=>`<span><i>${n}</i><b>${'<u></u>'.repeat(V[k])}${'<s></s>'.repeat(5-V[k])}</b></span>`).join('')}</div>`;
 function plShot(cv,q,t,pose){shot(cv,{look:lookDef({...q.look}),col:t.col,sh:t.sh,ink:t.ink,num:q.no,...(pose||{az:Math.PI-.35})})}
-SCR.teams={t:'팀 정보',b:MOREB,f(p){let tab=SCR.teams.tab||'최강부';const L=TEAMS.filter(t=>t.div===tab);
+SCR.teams={t:'팀 정보',b:'lrn',f(p){let tab=SCR.teams.tab||'최강부';const L=TEAMS.filter(t=>t.div===tab);
   const d=HTM(p,`<div class="seg" style="margin-bottom:10px">${TDV.map(x=>`<button data-tb="${x}" aria-pressed="${x===tab}">${x}</button>`).join('')}</div>
    <p class="mut" style="margin:0 0 8px">${tab==='레전드'?'90년대 실업 족구를 주름잡던 가상의 은퇴 선수들이에요. 모두 SS급. 기술은 최고지만 체력은 예전 같지 않아요.':tab==='최강부'?'전국 최고 팀들이에요. 같은 팀끼리 뛰면 팀 특성이 붙어요.':tab==='관내부'?'우리 동네 안에서 모이는 작은 팀들이에요. 처음 시작하기 좋아요.':'동네와 생활체육 팀들이에요. 스토리에서 먼저 만나요.'}</p>
    <div class="tml">${L.map(t=>`<button class="tmc" data-tm="${t.id}" style="--tc:${t.col};--ti:${t.ink}"><span class="tmb">${t.n.slice(0,1)}</span><span><b>${t.n}</b><small>평균 Lv.${tmAvg(t)} · ${t.ts}</small><small class="mut">${t.d}</small></span></button>`).join('')}</div>`);
@@ -3079,7 +3080,7 @@ const MXN={hb:1,hs:16,eye:3,nose:2,mouth:3,beard:4,top:5,boot:1,fc:5,es:2,et:2,e
 function vsLine(t){const st=VS.st&&VS.st[t.id];let L=[0,1,2,3].map(rl=>{const n=st&&st[rl],q=n&&t.pl.find(x=>x.nm===n);return q||t.pl.find(x=>!x.sub&&x.rl===rl)});const bench=t.pl.filter(q=>!L.includes(q)).sort((a,b)=>a.rl-b.rl),out=(VS.bo&&VS.bo[t.id])||[];return{L,all:bench,bench:bench.filter(q=>!out.includes(q.nm))}}
 /* 일반 게임: 1:1 이나 토너먼트를 고른다. TNM 은 지금 토너먼트 쪽 화면인지 */
 let TNM=false;const TNDV=['관내부','일반부','최강부'],TNR=['8강','4강','결승'],TNP={관내부:'t0',일반부:'t1',최강부:'t2',레전드:'t3'};
-SCR.vs={t:'일반 게임',b:'home',f(p){const T=VS.tn,on1=T&&!T.end,t=tmById(VS.my)||TEAMS[0],L=[['v1','1:1','내 팀과 상대 팀을 골라 한 경기 해요','#cfe3ff',{ty:'spike',cy:1.3,az:2.5,ball:true}],['tn','토너먼트',on1?`이어하기: ${T.div} 대회 ${TNR[T.rd]}`:'8팀이 붙어요. 세 번 이기면 우승이에요','#ffe9a8',{ty:'over',cy:1.75,az:2.2,ball:true}]];
+SCR.vs={t:'일반 게임',b:'play',f(p){const T=VS.tn,on1=T&&!T.end,t=tmById(VS.my)||TEAMS[0],L=[['v1','1:1','내 팀과 상대 팀을 골라 한 경기 해요','#cfe3ff',{ty:'spike',cy:1.3,az:2.5,ball:true}],['tn','토너먼트',on1?`이어하기: ${T.div} 대회 ${TNR[T.rd]}`:'8팀이 붙어요. 세 번 이기면 우승이에요','#ffe9a8',{ty:'over',cy:1.75,az:2.2,ball:true}]];
   const d=HTM(p,L.map((q,i)=>`<button class="pickrow" data-i="${i}" style="--c:${q[3]}"><canvas width="192" height="184"></canvas><div><b>${q[1]}</b><span>${q[2]}</span></div></button>`).join(''));
   d.querySelectorAll('canvas').forEach((c,i)=>plShot(c,vsLine(t).L[3],t,L[i][4]));on(d,'button',q=>{sfx('good');open2(L[+q.i][0])})}};
 /* ----- 토너먼트: 8팀. VS.tn={div,my,ids[8],rd,w:[4,2,1명],sc:[점수],end,win,out,len,diff} ----- */
@@ -3710,7 +3711,7 @@ function vnBack(){const V=SVN;if(!V||V.lock||V.hist.length<2)return;V.hist.pop()
 function vnExit(){const V=SVN;if(!V||V.lock)return;if(V.o.result)for(let j=V.i;j<V.steps.length;j++)if(V.steps[j]&&V.steps[j].give)vnGive(V.steps[j]);const d=V.done;vnClose();if(d)d();else{home();open2('story')}}
 
 /* ----- 스토리 첫 화면 ----- */
-SCR.story={t:'스토리',b:'home',f(p){const dev=!!ST.dev,cur=Math.min(ST.ch,CH.length-1),allDone=ST.ch>=CH.length,u=usedP(ME.lv6),cap=meCap();
+SCR.story={t:'스토리',b:'play',f(p){const dev=!!ST.dev,cur=Math.min(ST.ch,CH.length-1),allDone=ST.ch>=CH.length,u=usedP(ME.lv6),cap=meCap();
   const BGC={c1:['lunch',-40],c2:['yard',-610],c3:['shop',-40],c3b:['yard',-610],c4:['gym',-250],c5:['river',-560],c6:['hall',-40],c7:['hall',-40],c8:['hall',-40],d1:['hall',-40],d2:['gym',-250],d3:['river',-560],d4:['hall',-40],d5:['hall',-40]},bc=BGC[CH[cur].id]||['lot',-560];
   const d=HTM(p,`<canvas id="stbn" width="720" height="300"></canvas><div class="card sth"><canvas id="stcv" width="240" height="280"></canvas><div><b class="stn">${esc(ME.name)}</b><p>Lv.${ME.lv} · 가진 돈 ${(ST.money||0).toLocaleString()}원</p><p class="mut">장비: ${stGear()}</p><p class="mut">팀 분위기 ${ST.mood??50}${(ST.mood??50)>=70?' · 좋음 (아재들 타이밍·집중 +1)':(ST.mood??50)<35?' · 나쁨 (아재들 타이밍·집중 -1)':''}</p>${u<cap?`<p class="warn">쓸 포인트 ${cap-u}개가 남았어요</p>`:''}<button id="stme">내 선수 · 포인트</button><button id="stsh" class="blu" style="margin-top:8px">가게 · 돈 쓰기</button></div></div>
    <div class="card stdev"><div><b>점검 모드 ${dev?'켜짐':'꺼짐'}</b><button class="sm" data-dv="1">${dev?'끄기':'켜기'}</button></div>${dev?`<p class="mut">모든 장이 열려 있어요. 장마다 스토리만, 경기만, 이긴 뒤·진 뒤 장면을 따로 볼 수 있어요. 장면 보기는 보상이 안 들어가요. 경기 중 일시정지에 바로 이김·짐 버튼이 생겨요.</p><div class="seg"><span>내 자리</span>${[[3,'공격수'],[0,'수비'],[2,'세터']].map(([r,n])=>`<button data-r="${r}" class="${(ST.myRl??3)===r?'on':''}">${n}</button>`).join('')}</div>`:''}</div>
@@ -3722,7 +3723,7 @@ SCR.story={t:'스토리',b:'home',f(p){const dev=!!ST.dev,cur=Math.min(ST.ch,CH.
       [0,2,1].forEach(k=>vnArt(g,ids[k],k===1?'s':'c',130+k*230,k===1?22:34,ids[k]==='kim'?172:158,{fl:k>1?-1:1}));g.fillStyle='rgba(16,24,32,.62)';g.fillRect(0,212,720,88);g.font='400 44px "Black Han Sans",sans-serif';g.fillStyle='#ffd43a';g.textAlign='left';g.textBaseline='alphabetic';g.fillText(allDone?'스토리 완료':(cur+1)+'장 · '+CH[cur].t,24,270)};
     pt();[bA,mA+'_s',mA+'_c',...ids.map(x=>x+'_c')].forEach(k=>{if(!art(k)&&ARTI[k])ARTI[k].cb=pt});if(!allDone)setTimeout(()=>{if(CUR==='story')vnPre(CH[cur].steps())},500)}
   const play=i=>{ST.seen=1;stSave();const c=CH[i];vnPlay(c.steps(),null)};
-  if($('stgo'))$('stgo').onclick=()=>{audio();sfx('perfect');play(cur)};on(d,'[data-c]',q=>{audio();sfx('good');play(+q.c)});$('stme').onclick=()=>open2('me');$('stsh').onclick=()=>{audio();sfx('good');open2('shop')};const back=()=>{home();open2('story')};
+  if($('stgo'))$('stgo').onclick=()=>{audio();sfx('perfect');play(cur)};on(d,'[data-c]',q=>{audio();sfx('good');play(+q.c)});$('stme').onclick=()=>{MEF='story';open2('me')};$('stsh').onclick=()=>{audio();sfx('good');open2('shop')};const back=()=>{home();open2('story')};
   on(d,'[data-k]',q=>{const k=q.k[0],c=CH[+q.k.slice(1)];audio();sfx('good');if(k==='s')play(+q.k.slice(1));if(k==='m')stMatch(c.id);if(k==='w')vnPlay(c.win(),back,{preview:1});if(k==='l')vnPlay(c.lose(),back,{preview:1})});
   on(d,'[data-r]',q=>{ST.myRl=+q.r;stSave();sfx('tick');redo()});on(d,'[data-dv]',()=>{ST.dev=ST.dev?0:1;stSave();sfx('tick');redo()});
   $('strs').onclick=e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='한 번 더 누르면 처음으로 (레벨은 그대로)';return}ST={dev:ST.dev,ch:0,money:3200,gear:{shoe:'boot'},clear:{},seen:0,sk:['sila','safe','spike','high'],mood:50,ssubi:0};stSave();sfx('tick');redo()}}};
@@ -3748,7 +3749,7 @@ let TANN=[];function troMark(){TANN=troFresh().map(t=>t.k)}
 function troLine(){const L=troFresh().filter(t=>!TANN.includes(t.k));troMark();return L.length?`<p style="margin:8px 0;padding:8px 10px;border:3px solid var(--ink);border-radius:12px;background:#ffe680;font-weight:900">새 트로피: ${L.map(t=>t.n).join(', ')}</p>`:''}
 /* 레전드 대회는 없어졌다. 예전에 딴 사람만 트로피가 남는다 */
 if(ME.tro&&ME.tro.t3)TROS.push({k:'t3',n:'레전드 우승 탑',d:'레전드 토너먼트에서 우승했어요.',go:'tn'});
-function troDot(){const b=document.querySelector('#home [data-go=more]');if(b)b.classList.toggle('new',troFresh().length>0)}
+function troDot(){const b=document.querySelector('#home [data-go=rec]');if(b)b.classList.toggle('new',troFresh().length>0)}
 let HALL=null;
 function hall(){if(HALL)return HALL;const S=new T3.Scene();S.background=new T3.Color('#3a2a22');S.add(new T3.HemisphereLight('#fff6e6','#8a6a4a',.95));{const l=new T3.DirectionalLight('#fff2d8',.5);l.position.set(-2,4,6);S.add(l)}
  const mc=(a,b,c,d)=>{const e=document.createElement('canvas');e.width=e.height=128;const x=e.getContext('2d'),g=x.createLinearGradient(20,0,70,128);[[0,a],[.38,b],[.52,c],[.62,b],[1,d]].forEach(q=>g.addColorStop(...q));x.fillStyle=g;x.fillRect(0,0,128,128);const h=x.createRadialGradient(44,34,2,44,34,26);h.addColorStop(0,'rgba(255,255,255,.95)');h.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=h;x.fillRect(0,0,128,128);return new T3.MeshMatcapMaterial({matcap:new T3.CanvasTexture(e),side:T3.DoubleSide})},lm=c=>new T3.MeshLambertMaterial({color:c});
@@ -3781,7 +3782,7 @@ function hall(){if(HALL)return HALL;const S=new T3.Scene();S.background=new T3.C
   G.add(full,emp);G.position.set(x,y,.02);S.add(G);const glow=new T3.Mesh(new T3.CircleGeometry(.5,36),new T3.MeshBasicMaterial({color:'#ffcf6a',transparent:true,opacity:0,depthWrite:false}));glow.position.set(x,y+.56,-.4);S.add(glow);
   const hit=new T3.Mesh(new T3.BoxGeometry(1.02,1.36,.8),new T3.MeshBasicMaterial({visible:false}));hit.position.set(x,y+.6,0);hit.userData.i=i;S.add(hit);return{t,G,full,emp,glow,hit,on:0,k:0}});
  return HALL={S,slots,cam:new T3.PerspectiveCamera(24,1,.1,60),H,ry:new T3.Raycaster(),sel:-1}}
-SCR.tro={t:'트로피 전시장',b:MOREB,f(p){const n=TROS.filter(troHas).length,A=aux(),d=HTM(p,`<p style="margin:0 0 8px;font-weight:700">${TROS.length}개 중 ${n}개를 모았어요. <span class="mut">빈 유리 모양은 아직 못 딴 트로피예요.</span></p><canvas id="trcv" role="img" aria-label="트로피 진열장" style="display:block;width:100%;aspect-ratio:3.56/${(1.42*Math.ceil(TROS.length/3)+.52).toFixed(2)};border:3px solid var(--ink);border-radius:16px;background:#3a2a22"></canvas>
+SCR.tro={t:'트로피 전시장',b:'rec',f(p){const n=TROS.filter(troHas).length,A=aux(),d=HTM(p,`<p style="margin:0 0 8px;font-weight:700">${TROS.length}개 중 ${n}개를 모았어요. <span class="mut">빈 유리 모양은 아직 못 딴 트로피예요.</span></p><canvas id="trcv" role="img" aria-label="트로피 진열장" style="display:block;width:100%;aspect-ratio:3.56/${(1.42*Math.ceil(TROS.length/3)+.52).toFixed(2)};border:3px solid var(--ink);border-radius:16px;background:#3a2a22"></canvas>
    <div class="card" id="trinf" style="position:sticky;bottom:-18px;margin:10px 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center"></div>`),cv=$('trcv');
   if(!A.r){d.insertAdjacentHTML('beforeend',TROS.map(t=>`<p>${troHas(t)?'<b>'+t.n+'</b>':t.n+' (아직)'}</p>`).join(''));return}
   const Q=hall(),fr=troFresh().map(t=>t.k);Q.sel=-1;Q.slots.forEach(s=>{s.on=troHas(s.t)?1:0;s.k=s.on&&!fr.includes(s.t.k)?1:0;s.wt=0});
@@ -3794,19 +3795,23 @@ SCR.tro={t:'트로피 전시장',b:MOREB,f(p){const n=TROS.filter(troHas).length
    if(!mv&&rest>3&&Q.sel<0)return;rest=mv?0:rest+1;const pr=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*pr),h=Math.round(cv.clientHeight*pr);if(!w||!h)return;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
    Q.cam.aspect=w/h;const tn=Math.tan(12*Math.PI/180),D=Math.max(Q.H/2+.02,1.78/Q.cam.aspect)/tn+.5;Q.cam.position.set(0,Q.H/2-.12,D);Q.cam.lookAt(0,Q.H/2-.12,0);Q.cam.updateProjectionMatrix();Q.cam.updateMatrixWorld();A.r.setPixelRatio(1);A.r.setSize(w,h,false);A.r.render(Q.S,Q.cam);x.drawImage(A.c,0,0,w,h)})(0)}};
 /* ===== 첫 화면 메뉴, 연습, 공략 ===== */
-$('home').querySelector('nav').innerHTML=[['story','스토리',''],['vs','일반 게임','pri'],['net','같이하기','pri'],['me','내 선수',''],['rank','랭킹',''],['more','더 보기','']].map(([k,n,c])=>`<button data-go="${k}" class="${c}">${n}</button>`).join('');
+$('home').querySelector('nav').innerHTML=[['play','게임하기'],['my','내 선수'],['rec','기록'],['lrn','알아보기']].map(([k,n])=>`<button data-go="${k}">${n}</button>`).join('');
 $('home').insertAdjacentHTML('beforeend','<button id="hset" data-go="set">설정</button>');
-/* 더 보기: 가끔 쓰는 것들 */
-SCR.more={t:'더 보기',b:'home',f(p){MOREF=true;const L=[['tro','트로피 전시장',`${TROS.filter(troHas).length} / ${TROS.length}개 모았어요`],['prac','연습 · 공략','튜토리얼, 공략, 전술판, 조작과 규칙'],['teams','팀 정보','팀마다 선수와 능력을 봐요'],['maps','맵 보기','경기장 네 곳을 구경해요'],['bk','저장과 기록 옮기기','다른 폰이나 앱으로 내 기록을 옮겨요']];
-  const d=HTM(p,L.map(([k,n,t])=>`<button class="mrow" data-k="${k}"><b>${n}${k==='tro'&&troFresh().length?' <i>N</i>':''}</b><span>${t}</span></button>`).join(''));on(d,'[data-k]',q=>{audio();sfx('good');open2(q.k)})}};
+/* 가지 메뉴: 첫 화면의 단추 하나가 비슷한 것들을 묶는다. [화면, 이름, 설명, 그림(색, 자세)] */
+const GRP={play:['게임하기',()=>{const T=VS.tn&&!VS.tn.end&&tmById(VS.tn.my)?VS.tn:null;return[['story','스토리',ST.seen?ST.ch>=CH.length?'끝까지 봤어요. 다시 볼 수 있어요':`이어하기: ${esc(CH[Math.min(ST.ch,CH.length-1)].t)}`:'일꾼에서 최강부 선수까지','#ffd7c2',{az:Math.PI-.3}],['vs','일반 게임',T?`토너먼트 이어하기: ${T.div} ${TNR[T.rd]}`:'컴퓨터와 1:1, 토너먼트','#cfe3ff',{ty:'spike',cy:1.3,az:2.5,ball:true}],['net','같이하기','친구 폰과 이어서 4명까지','#dff3c9',{ty:'over',cy:1.75,az:2.2,ball:true}]]}],
+ my:['내 선수',()=>[['me','능력치와 꾸미기',`Lv.${ME.lv} · 능력치 올리기, 얼굴과 옷`],['skill','기술 셋팅','포지션마다 쓸 기술 코인을 골라요'],['tac','내 전술판','공격 때와 수비 때 설 자리를 정해요']]],
+ rec:['기록',()=>[['rank','랭킹',RK.n?`${esc(RK.n)} · 이번 달 순위 보기`:'이번 달과 전체 순위'],['tro','트로피 전시장'+(troFresh().length?' <i>N</i>':''),`${TROS.filter(troHas).length} / ${TROS.length}개 모았어요`]]],
+ lrn:['알아보기',()=>[['prac','연습 · 공략','튜토리얼, 단계별 공략, 조작과 규칙'],['teams','팀 정보','팀마다 선수와 능력을 봐요'],['maps','맵 보기','경기장 네 곳을 구경해요']]]};
+for(const g in GRP)SCR[g]={t:GRP[g][0],b:'home',f(p){const L=GRP[g][1](),d=HTM(p,L.map(([k,n,t,c])=>c?`<button class="pickrow" data-k="${k}" style="--c:${c}"><canvas width="192" height="184"></canvas><div><b>${n}</b><span>${t}</span></div></button>`:`<button class="mrow" data-k="${k}"><b>${n}</b><span>${t}</span></button>`).join(''));
+  d.querySelectorAll('canvas').forEach((c,i)=>shot(c,{look:ME.look,...HMC(),num:7,...L[i][4]}));
+  on(d,'[data-k]',q=>{audio();sfx('good');MEF='';if(q.k==='tac')TACO={key:'me',names:POSN.slice(),col:HOMEC.col,title:'내 전술판',back:'my'};open2(q.k)})}};
 $('home').querySelectorAll('button').forEach(b=>b.onclick=()=>{audio();sfx('good');open2(b.dataset.go)});troDot();heroLoad();
-SCR.prac={t:'연습 · 공략',b:MOREB,f(p){const d=HTM(p,`<div class="go" style="display:grid;gap:10px">
+SCR.prac={t:'연습 · 공략',b:'lrn',f(p){const d=HTM(p,`<div class="go" style="display:grid;gap:10px">
   <button class="pri" data-g="tut" style="min-height:64px;font-size:18px">튜토리얼 · 포지션 연습</button>
   <button data-g="guide" style="min-height:58px">단계별 공략 (초보 · 중수 · 고수)</button>
   <button data-g="lvhelp" style="min-height:58px">레벨이 하는 일</button>
-  <button data-g="tac" style="min-height:58px">내 전술판 (공격 때 · 수비 때)</button>
   <button data-g="help" style="min-height:58px">조작과 규칙</button></div>`);
-  on(d,'[data-g]',q=>{sfx('tick');if(q.g==='tac')TACO={key:'me',names:POSN.slice(),col:HOMEC.col,title:'내 전술판',back:'prac'};open2(q.g)})}};
+  on(d,'[data-g]',q=>{sfx('tick');open2(q.g)})}};
 const GUIDE=[['초보','1레벨~6레벨',`<ul><li><b>한 걸음 뒤에 서기</b> 센 공은 아직 못 버텨요. 공이 떨어질 노란 원보다 한 걸음 뒤에서 기다려요.</li>
   <li><b>미리 뛰지 않기</b> 상대가 차기 전에 한쪽으로 뛰면 역동작에 걸려요. 공이 발에 맞는 걸 보고 움직여요.</li>
   <li><b>초록 한가운데</b> 받기와 토스는 초록 한가운데에서 떼면 레벨과 상관없이 정확해요. 토스가 끝까지 찼으면 위로 밀어 페인트 넘기기로 바꿀 수 있어요.</li>
@@ -4097,7 +4102,7 @@ function netEnd(w){const p=$('rz'),H=NET.role==='host';paused=true;clrIn();NET.o
   p.innerHTML=`<section><h2 style="color:${w?'#56655b':'var(--fire)'}">${w?'졌어요':'이겼어요!'}</h2><p style="font-size:20px;font-weight:700;margin:0">${esc(MC?MC.us.name:'')} ${sets[0]} : ${sets[1]} ${esc(MC?MC.them.name:'')}</p><div class="go">${H&&nOn()?'<button class="pri" data-a="again">한 판 더</button>':nOn()?'<p class="mut">방장이 한 판 더를 누르면 바로 이어져요</p>':''}${nOn()||H&&NET.room?'<button data-a="lobby">팀 다시 고르기</button>':''}<button class="drk" data-a="out">나가기</button></div></section>`;
   on(p,'[data-a]',q=>{if(q.a==='again'&&nOn()){netGo();return}p.hidden=true;home();if(q.a==='lobby')open2('net');else netClose()});if(MC)rkEnd(MC.hum?'n':'m',1,MC.goal,!w)}
 const RLN=[[3,'공격수'],[2,'세터'],[0,'좌수비'],[1,'우수비']],NTA='width:100%;height:84px;border:3px solid var(--ink);border-radius:10px;padding:8px;font:16px/1.3 ui-monospace,monospace;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text';
-SCR.net={t:'같이하기',b:'home',f(p){const N=NET,L=N.L,H=N.role==='host',lob=(nOn()||H&&N.room)&&L&&!N.add;let h=lob?'':`<div class="card"><p style="margin:0">폰을 모두 <b>같은 핫스팟이나 와이파이</b>에 붙이고, 한 명이 방장이 돼요. 방장까지 <b>4명</b>이 같이 할 수 있어요.</p><p class="mut" style="margin:6px 0 0">들어온 뒤 <b>원하는 팀 자리</b>를 누르면 그 편이 돼요. 다 같은 편이면 컴퓨터 팀과, 나뉘면 서로 붙어요. 빈 자리는 컴퓨터가 뛰어요.</p></div>`;
+SCR.net={t:'같이하기',b:'play',f(p){const N=NET,L=N.L,H=N.role==='host',lob=(nOn()||H&&N.room)&&L&&!N.add;let h=lob?'':`<div class="card"><p style="margin:0">폰을 모두 <b>같은 핫스팟이나 와이파이</b>에 붙이고, 한 명이 방장이 돼요. 방장까지 <b>4명</b>이 같이 할 수 있어요.</p><p class="mut" style="margin:6px 0 0">들어온 뒤 <b>원하는 팀 자리</b>를 누르면 그 편이 돼요. 다 같은 편이면 컴퓨터 팀과, 나뉘면 서로 붙어요. 빈 자리는 컴퓨터가 뛰어요.</p></div>`;
   if(!window.RTCPeerConnection)h+=`<div class="card"><p class="warn" style="margin:0">이 화면에서는 같이하기를 쓸 수 없어요. Safari나 크롬으로 게임 주소를 열어 주세요.</p></div>`;
   else if(!lob){const nst=`<p id="nst" style="font-weight:700">${esc(N.msg||'')}</p>`;
     if(!N.role)h=(N.msg?nst:'')+(nPrev()?`<div class="card" style="border-color:var(--fire)"><h3>하던 경기가 있어요</h3><button class="pri" data-nb="1" style="min-height:62px;font-size:20px;width:100%">하던 경기로 돌아가기</button><p class="mut" style="margin:8px 0 0">방 번호 ${nPrev()}. 친구가 아직 하고 있으면 내 자리로 돌아가요.</p></div>`:'')+`<div class="card"><h3>방 만들기</h3><button class="pri" data-nm="1" style="min-height:62px;font-size:20px;width:100%">방 만들기 (방장)</button><p class="mut" style="margin:8px 0 0">방 번호가 나와요. 친구에게 불러 주세요. 4명까지 돼요.</p></div>
@@ -4153,12 +4158,12 @@ async function rkFlush(){if(rkBusy||!RK.n||!RK.q.length)return null;rkBusy=true;
   rkBusy=false;return last}
 /* 경기가 끝났을 때: 점수를 올리고 결과 창에 한 줄 보여 준다 */
 function rkEnd(k,d,g,w){const go=$('rz').querySelector('.go');if(!go||![5,11,15].includes(+g))return;const el=document.createElement('p');el.id='rkl';el.style.cssText='margin:6px 0;font-weight:700';
-  if(!RK.n){if(!w)return;el.className='mut';el.textContent='첫 화면의 랭킹에서 이름을 올리면 이긴 점수가 쌓여요';go.before(el);return}
+  if(!RK.n){if(!w)return;el.className='mut';el.textContent='첫 화면의 기록 → 랭킹에서 이름을 올리면 이긴 점수가 쌓여요';go.before(el);return}
   const m=rkRnd(16);RK.q.push({m,k,d:[0,1,2].includes(+d)?+d:1,g:+g,w:w?1:0});RK.q=RK.q.slice(-30);rkSave();el.textContent=w||k==='n'?'랭킹 점수 올리는 중…':'';go.before(el);
   rkFlush().then(r=>{if(!w&&k!=='n')return;const wt=RK.q.some(x=>x.m===m);el.textContent=r&&r.m===m&&r.ok&&r.add?`랭킹 +${r.add}점 · 이번 달 ${r.rank}위`:wt?(r&&r.fail?'인터넷이 되면 랭킹 점수가 저절로 올라가요':'랭킹 점수는 잠시 뒤에 올라가요'):r&&r.err==='day'?'오늘은 랭킹에 100경기를 다 채웠어요':''})}
 addEventListener('online',()=>rkFlush());setTimeout(rkFlush,5000);
 const RKE={len:'이름은 2글자에서 8글자까지예요',bad:'이 이름은 쓸 수 없어요',dup:'다른 사람이 쓰는 이름이에요. 다른 이름으로 해 주세요',busy:'지금 사람이 많아요. 1분 뒤에 다시 해 주세요'};
-SCR.rank={t:'랭킹',b:'home',f(p){const V=RKV,key=V.b+V.a,d=HTM(p,`<style>.rkr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px;padding:4px 12px 4px 8px;border-bottom:2px solid #dfe2cf}.rkr:last-child{border:0}.rkr i{font:400 21px/36px "Black Han Sans",sans-serif;text-align:center;height:38px;border-radius:19px}.rkr i.m{border:3px solid var(--ink);line-height:33px}.rkr b{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkr span{text-align:right;font-weight:900;font-size:18px;font-variant-numeric:tabular-nums}.rkr small{display:block;font-weight:400;font-size:13px;color:var(--mut)}.rkr.me{background:#ffe9a8}#rkn{width:100%;min-height:52px;font:700 20px 'Noto Sans KR',sans-serif;padding:0 12px;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);margin:6px 0 8px}</style>
+SCR.rank={t:'랭킹',b:'rec',f(p){const V=RKV,key=V.b+V.a,d=HTM(p,`<style>.rkr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px;padding:4px 12px 4px 8px;border-bottom:2px solid #dfe2cf}.rkr:last-child{border:0}.rkr i{font:400 21px/36px "Black Han Sans",sans-serif;text-align:center;height:38px;border-radius:19px}.rkr i.m{border:3px solid var(--ink);line-height:33px}.rkr b{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkr span{text-align:right;font-weight:900;font-size:18px;font-variant-numeric:tabular-nums}.rkr small{display:block;font-weight:400;font-size:13px;color:var(--mut)}.rkr.me{background:#ffe9a8}#rkn{width:100%;min-height:52px;font:700 20px 'Noto Sans KR',sans-serif;padding:0 12px;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);margin:6px 0 8px}</style>
    <div class="fld">${seg('rkb',V.b,[['vs','일반 게임'],['net','같이하기']])}</div><div class="fld">${seg('rka',V.a,[[0,'이번 달'],[1,'전체']])}</div>
    <div id="rkm"></div><div class="card" id="rkt" style="padding:0;overflow:hidden"></div>
    <div class="card"><h3>점수 쌓는 법</h3>${V.b==='vs'?'<p>1:1과 토너먼트에서 <b>이기면</b> 쌓여요.</p><p>쉬움 1점, 보통 2점, 어려움 3점</p><p>한 세트 11점이면 2배, 15점이면 3배</p><p>토너먼트에서 우승하면 10점 더</p>':'<p>편을 갈라 붙어서 이기면 <b>3점</b>, 져도 끝까지 하면 <b>1점</b></p><p>한 팀이 되어 컴퓨터를 이기면 <b>1점</b></p>'}<p class="mut">이번 달 순위는 매달 1일에 새로 시작해요. 전체 순위는 계속 쌓여요.</p></div>`);
@@ -4183,8 +4188,8 @@ el.innerHTML=`<style>#mapv{position:fixed;inset:0;z-index:30;touch-action:none;u
 document.body.append(el);let d=null,busyM=false;const N=VLIST.length,sl=(x,t)=>{C.style.transition=t?`transform ${t}ms ease-out`:'none';C.style.transform=x?`translateX(${x}px)`:''};
 const show=()=>{const v=VLIST[MAPV.i];setVenue(v);el.querySelector('#mvt span').textContent=VN[v];el.querySelectorAll('#mvd i').forEach((q,i)=>q.className=i===MAPV.i?'on':'')};
 const go=k=>{if(busyM||!MAPV)return;busyM=true;sfx('tick');const w=innerWidth,T=still?0:170;sl(-k*w,T);setTimeout(()=>{if(!MAPV){sl(0);busyM=false;return}MAPV.i=(MAPV.i+k+N)%N;show();sl(k*w);draw(performance.now()/1000,0);C.offsetWidth;sl(0,T);setTimeout(()=>{busyM=false},T)},T)};
-const close=()=>{const m=MOREF;MAPV=null;el.hidden=true;sl(0);home();if(m)open2('more')};
-MAPO=()=>{const m=MOREF;home();MOREF=m;$('home').hidden=true;MAPV={i:0,t0:performance.now()/1000};el.hidden=false;el.className='';show()};
+const close=()=>{MAPV=null;el.hidden=true;sl(0);home();open2('lrn')};
+MAPO=()=>{home();$('home').hidden=true;MAPV={i:0,t0:performance.now()/1000};el.hidden=false;el.className='';show()};
 el.querySelector('#mvx').onclick=()=>{sfx('tick');close()};el.querySelector('#mvp').onclick=()=>go(-1);el.querySelector('#mvn').onclick=()=>go(1);
 el.onpointerdown=e=>{if(busyM||d||e.target.closest('button'))return;d={id:e.pointerId,x:e.clientX,m:0};try{el.setPointerCapture(e.pointerId)}catch(_){}};
 el.onpointermove=e=>{if(!d||d.id!==e.pointerId)return;const x=e.clientX-d.x;d.m=Math.max(d.m,Math.abs(x));if(d.m>8)sl(x)};
