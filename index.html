@@ -1329,7 +1329,7 @@ const mkPl=(tm,rl)=>{const[x,z]=DEFP[rl];return{tm,rl,r:RL2R[rl],off:false,S:def
 const PS=[0,1].flatMap(t=>[0,1,2,3].map(r=>mkPl(t,r)));
 let me=PS[2],pl=me;
 /* 체력이 떨어지면 능력이 조금씩 준다: 50%까지는 그대로, 20%에서 94%, 0%에서 88%. 뚝 떨어지는 계단은 없다 */
-const fsf=p=>p.sta>=50?1:Math.round((p.sta>=20?.94+.06*(p.sta-20)/30:.88+.06*p.sta/20)*100)/100,dk=p=>1.3-p.s6.STM/100*.6;
+const fsf=p=>p.sta>=50?1:Math.round((p.sta>=20?.94+.06*(p.sta-20)/30:.88+.06*p.sta/20)*100)/100,STMO=p=>p.lv?60:p.s6.STM,dk=p=>1.3-STMO(p)/100*.6;   // STMO: 레벨이 있는 선수는 바탕이 모두 같고, 차이는 '체력' 능력치(T6.st)로만 난다
 /* 컴퓨터 실력은 그 선수의 OVR에서 나온다. rv 달리기, re 늦게 알아채는 시간, er 실수, li 닿는 범위, pk 빈 곳 찾기, gs 차는 자세를 읽을 확률, rd 같은 공격을 읽는 정도 */
 /* 박빙 보정: 지고 있으면 +, 앞서면 - (한 점에 3, 한 세트에 2, 최대 9) */
 const edge=t=>MC&&MC.assist&&t?Math.min(0,(sc[1-t]-sc[t])*3):SET.close&&!DR&&MODE==='match'?cl((sc[1-t]-sc[t])*3+(sets[1-t]-sets[t])*2,-9,9):0;
@@ -1338,9 +1338,9 @@ const DIF=[{sv:-.18,sh:.2,sp:.25,er:1.4,aim:.5,dv:.4,rt:.12,tz:.35},{sv:-.03,sh:
 const DIFU={...DIF[1],sv:.09},dif=t=>t&&!DR?DIF[SET.diff]:DR||MC&&MC.hum?DIF[1]:DIFU;   // 우리 팀은 언제나 보통
 function tune(p){const F=dif(p.tm);const t=cl((p.ov+edge(p.tm)+(p.tm?[-8,0,8][SET.diff]:0)-40)/50,0,1.08),f=fsf(p);p.f=f;
   p.k={rv:(4.4+1.4*t**.8)*(.5+.5*f),re:.16*Math.max(0,1-t)**2.7+F.rt,er:(1.5-.75*t**.65)/f*F.er,li:(.83+.1*t**.7)*(.6+.4*f),pk:Math.max(1,Math.round((1+7*t**1.15)*F.aim)),gs:.03+.28*t,rd:.25+.5*t**.7}}
-/* 지치는 정도: 뛴 거리 1미터, 한 번 찰 때. 점수가 나면 쉰다. 사람도 컴퓨터도, 우리 팀도 상대 팀도 똑같다. 많이 지칠수록 조금 더 빨리 돌아온다. 차이는 선수마다 다른 체력 능력치뿐이다 */
-const TRUN=0.0184,THIT=0.56,TRST=p=>(.7+p.s6.STM/140)*(0.8+1.6*(1-p.sta/100));
-const tire=(p,v)=>{if(p.hero&&MC&&MC.story&&v>0)return;if(p.lv&&v>0)v*=SKp(p,'st','sta');const f=fsf(p);p.sta=cl(p.sta-v,0,100);if(fsf(p)!==f)tune(p)};
+/* 지치는 정도: 뛴 거리 1미터, 한 번 찰 때. 점수가 나면 쉰다. 사람도 컴퓨터도, 우리 팀도 상대 팀도 똑같다. 많이 지칠수록 조금 더 빨리 돌아온다. 차이는 선수마다 다른 체력 능력치뿐이다. 스토리 주인공도 같다 */
+const TRUN=0.0184,THIT=0.56,TRST=p=>(.7+STMO(p)/140)*(0.8+1.6*(1-p.sta/100));
+const tire=(p,v)=>{if(p.lv&&v>0)v*=SKp(p,'st','sta');const f=fsf(p);p.sta=cl(p.sta-v,0,100);if(fsf(p)!==f)tune(p)};
 const isMe=p=>p===me&&!demo||!!p&&!!p.hu;
 const agi=p=>1+(p.s6.AGI-60)/200;
 /* 수비할 때(상대 공이거나 우리가 받을 차례) 나와 우리 수비수는 더 빨리 뛴다 */
@@ -1407,7 +1407,7 @@ function point(w,why){if(state!=='play')return;state='end';timer=1.5;srv=w;const
   bubTeam(w,['나이스!','예!!','좋아!','오케이!'],1+rI(2));if(RN()<.5)bubTeam(1-w,['괜찮아!','다음 거!','아이고…'],1);
   for(const p of PS)tire(p,-TRST(p)*(p.tm?1:RECM()));BN.forEach(b=>b.forEach(q=>q.sta=Math.min(100,q.sta+3)));
   if(MOM[1]===3)sayL('상대 흐름! 작전타임으로 끊을 수 있어요');if(MOM[0]>=4&&TO[1]>0&&MODE==='match'){TO[1]--;timeout(1)}
-  if(setWon(sc[w],sc[1-w])){sets[w]++;if(sets[w]>=(MC&&MC.sets||2)){state='over';timer=2}else{setBrk=true;timer=2.6;sayL(w?setNo+'세트 패배':setNo+'세트 승리!');bubTeam(0,['화이팅!','가자!'],2);for(const p of PS)tire(p,-(14+p.s6.STM*.16)*(p.tm?1:RECM()))}}showSc()}
+  if(setWon(sc[w],sc[1-w])){sets[w]++;if(sets[w]>=(MC&&MC.sets||2)){state='over';timer=2}else{setBrk=true;timer=2.6;sayL(w?setNo+'세트 패배':setNo+'세트 승리!');bubTeam(0,['화이팅!','가자!'],2);for(const p of PS)tire(p,-(14+STMO(p)*.16)*(p.tm?1:RECM()))}}showSc()}
 function timeout(t){for(const p of PS)if(p.tm===t)tire(p,-15);bubTeam(t,['화이팅!','하나 되자!','집중!'],3);MOM[1-t]=0;sayL(t?'상대 작전타임!':'작전타임! 체력 회복')}
 /* ===== 선수 꾸리기 ===== */
 function dress(p,q){p.lv=null;p.pd=q.pd||null;p.tdiv=q.tdiv||'';p.kb=null;p.cush=null;p.S=q.S;p.s6=six(q.S);p.ov=ovr(p.s6,p.r);p.look=q.look;p.name=q.name||'';p.sk=q.sk&&SK[q.sk]&&SK[q.sk].r.includes(p.r)?q.sk:pickSk(p.r);p.svk=q.svk||SRVK[rI(SRVK.length)];p.sig=q.sig||null;p.num=q.num||NUM[p.rl];p.sta=q.sta==null?100:q.sta;p.off=false;p.lk=1;tune(p);if(q.lv)lvSet(p,q.lv,false)}
@@ -1445,7 +1445,7 @@ function aiSub(){if(DR||MODE!=='match')return;for(const p of PS){if(p.sta>50)low
   if(p.tm&&(huP(PS[p.rl])||PS.some(q=>q.tm&&q.hu))){if(!lowW[p.tm*4+p.rl]){lowW[p.tm*4+p.rl]=1;sayL('상대 '+ROLE[p.r]+' 지쳤어요!')}continue}
   if(p.tm&&BN[1].length){const c=BN[1].map((b,i)=>({b,i,k:((b.pd?b.pd.rl:b.rl)===p.rl?200:0)+b.sta})).filter(x=>x.b.sta>p.sta+30).sort((a,b)=>b.k-a.k)[0];if(c){swapIn(1,p.rl,c.i);sayL('상대 선수 교체')}}   // 같은 자리 후보부터
   else if(!p.tm&&!p.hero&&p.sta<20&&(lowW[p.rl]|0)<2&&!(MC&&MC.mode==='net')&&BN[0].some(b=>(b.sta??100)>p.sta+30)){lowW[p.rl]=2;sayL(ROLE[p.r]+' 지쳤어요! 교체해 볼까요?')}
-  else if(!p.hero&&!lowW[p.rl]){lowW[p.rl]=1;sayL(ROLE[p.r]+' 체력이 떨어졌어요')}}}
+  else if(!lowW[p.rl]){lowW[p.rl]=1;sayL(p.hero?'지쳤어요!'+(TO[0]>0?' 작전타임 어때요?':''):ROLE[p.r]+' 체력이 떨어졌어요')}}}
 let path=[],path2=[],pathT=0,land2=null;
 /* path: 지금부터 첫 낙하까지, path2: 그 뒤 두 번째 낙하까지 */
 function predict(){const b=copy(ball);land=land2=null;path=[];path2=[];pathT=tick;let k=0;for(let i=0;i<1500;i++){const e=step(b);if(i%8===0||e===1)(k?path2:path).push([b.p[0],b.p[1],b.p[2],i]);
@@ -3900,7 +3900,7 @@ const GUIDE=[['초보','1레벨~6레벨',`<ul><li><b>한 걸음 뒤에 서기</b
   <li><b>몸 던지기 열기</b> 발 닿기를 3단계로 올리면 몸 던지기가 나와요. 못 닿던 공을 살려요.</li>
   <li><b>크리티컬</b> 주황으로 때리면 가끔 터져요. 검정 바로 앞에서 뗄수록 잘 터지고, 지치면 덜 터져요. 공이 더 빨리 날아가요.</li>
   <li><b>공격은 섞기</b> 같은 자리에서 같은 코스로 자꾸 때리면 상대가 외워서 미리 막아요. 자리와 코스를 바꾸면 헛짚어요.</li>
-  <li><b>체력은 똑같이</b> 우리도 상대도 같은 규칙으로 지치고 쉬어요. 일시정지에서 상대 체력도 보여요. 지친 상대에게 자꾸 보내면 실수가 늘어요.</li>
+  <li><b>체력은 똑같이</b> 모든 선수가 같은 규칙으로 지쳐요. 체력 능력치가 높으면 덜 지쳐요. 일시정지에서 상대 체력도 보여요. 지친 상대에게 자꾸 보내면 실수가 늘어요.</li>
   <li><b>기술 잇기</b> 좌수비의 바로 연결이 나오면 토스 기술이, 칼날 토스가 나오면 공격 기술이 잘 나와요.</li>
   <li><b>토스 부르기</b> 공격수일 때 왼쪽, 가운데, 오른쪽으로 먼저 움직이면 세터가 보고 그쪽으로 올려 줘요. 파란 동그라미가 공이 올라올 자리예요.</li>
   <li><b>튕겨 넘어간 공</b> 센 공이 튕겨 네트를 넘어가도 상대 코트 안이면 살아 있는 공이에요. 밖이면 실점이고 서브권을 넘겨줘요.</li></ul>`],
