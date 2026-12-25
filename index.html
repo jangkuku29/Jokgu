@@ -81,6 +81,8 @@ ul{margin:6px 0;padding-left:20px}li{margin:5px 0}
 @media(max-height:520px){#msg{top:62px}#tut{left:10px;right:auto;width:46%}#sb{left:20%;right:20%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .shd{display:grid;grid-template-columns:1fr auto;gap:8px}.slist{min-height:0;overflow-y:auto;touch-action:pan-y;padding-bottom:18px}
+.ptb{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 8px;padding:10px 14px;border-radius:12px;background:#14261c14;font-size:17px}.ptb span{font-size:13px;color:#4a5a50;white-space:nowrap}.ptb.has{background:var(--sun)}.ptb.has span{color:var(--ink)}
+.sk6{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:2px solid #14261c1f}.sk6 b{font-size:18px}.sk6 p{margin:2px 0 0;font-size:14px;line-height:1.35;color:#4a5a50}.sk6c{display:flex;align-items:center;gap:8px;flex:none}.sk6c button{width:44px;min-height:44px;padding:0;font-size:24px;line-height:1}.sk6c span{display:flex;gap:3px}.sk6c i{width:11px;height:20px;border:2px solid var(--ink);border-radius:4px;background:#fffdf4}.sk6c i.on{background:#35b653}.skd{margin-top:12px}.skd summary{min-height:44px;line-height:44px;font-weight:700;cursor:pointer}.skd p{margin:0 0 10px;font-size:14px;line-height:1.5}
 .srow{padding:8px 0;border-top:2px solid #14261c1f}.srow>div:first-child{display:flex;justify-content:space-between;font-size:16px}.srow output{font-weight:700;font-size:18px}.srow small{font-size:13px;color:#4a5a50;display:block}
 .pts{font-size:15px}.pts span{color:#b3341b;font-weight:700}.pre{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}.pre button{flex:1 1 30%;min-height:40px;font-size:14px;padding:0 4px}
 .lv{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:5px 0 3px}.lv button{min-height:40px;padding:0;font-size:17px}.lv button.on{background:#bfe6c8}.lv button[aria-pressed=true]{background:#35b653;color:#fff}
@@ -2351,6 +2353,8 @@ function drawMap(now){if(RFS)refDraw(now,0);
   if(GV&&GV.cr)GV.cr.forEach(q=>q.position.y=q.y0==null?(q.y0=q.position.y):q.y0+Math.max(0,Math.sin(now*3+q.ph))*.06);
   const a=innerWidth/innerHeight,fv=a<1?50:40,o=still?0:Math.sin((now-MAPV.t0)*.22),w=Math.tan(fv*Math.PI/360)*a,D=cl(6.4/w,17,27);if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}
   cam.position.set(Math.sin(o*.3)*D,D*.36,-2+Math.cos(o*.3)*D);cam.lookAt(0,a<1?1.2:1.6,-2);ren.render(scene,cam)}
+/* 세로 화면: 제목 아래와 메뉴 위 사이 빈 곳의 가운데에 주인공을 세운다 [거리, 보는 높이] */
+let hFk='',hFv=null;function homeFit(){const H=innerHeight,k=innerWidth+'x'+H;if(k===hFk&&hFv)return hFv;const t=document.querySelector('#home h1'),n=document.querySelector('#home nav'),a=t?t.getBoundingClientRect().bottom/H:0,b=n?n.getBoundingClientRect().top/H:0,ok=b-a>.2&&b<1,A=ok?a:.26,B=ok?b:.78,D=cl(Math.max(4*H/innerWidth,1.95/(.536*(B-A))),6.6,10.5);const v=[D,.80+((A+B)/2-.5)*.536*D];if(ok&&document.fonts&&document.fonts.status==='loaded'){hFk=k;hFv=v}return v}
 function drawHome(now,dt){if(RFS)refDraw(now,dt);
   for(const b of BD)if(b)b.G.visible=false;[goal,goal2,spot,spot1,aimM,arrow,bs,burst,mark,...mark2,...trail,...inS,...inD,...outS,...hits,...dust,TRG].forEach(m=>m.visible=false);NETG.visible=false;
   const key=JSON.stringify(ME.look)+myi;if(key!==hLook||!HB){hLook=key;if(HB)HB.free();HB=mkBody({look:ME.look,num:NUM[R2RL[myi]],...HMC()},scene)}HB.G.visible=true;
@@ -2361,7 +2365,7 @@ function drawHome(now,dt){if(RFS)refDraw(now,dt);
   at(bm,b);bm.visible=hT>-1&&b[2]<6;bm.quaternion.setFromAxisAngle(UP,hT*6);bs.visible=b[2]<4;bs.position.set(b[0],.02,b[2]);bs.scale.setScalar(R*1.3);bs.material.opacity=.3;
   burst.visible=hT>0&&hT<.16;if(burst.visible){const u=hT/.16;at(burst,cw);burst.quaternion.copy(cam.quaternion);burst.scale.setScalar(.5+u*.7);core.visible=u<.5;bMat.forEach(m=>m.opacity=1-u*u)}
   if(GV&&GV.cr)GV.cr.forEach(q=>q.position.y=q.y0==null?(q.y0=q.position.y):q.y0+Math.max(0,Math.sin(now*3+q.ph))*.06);
-  const wd=innerWidth/innerHeight,o=Math.sin(now*.25)*.35,D=wd<1?cl(4/wd,6.6,10):6.6,ly=wd<1?.42:.75,lx=wd<1?0:1.35;if(cam.fov!==30){cam.fov=30;cam.updateProjectionMatrix()}cam.position.set(Math.sin(-.42+o)*D+lx*.2,1.5,-3.6+Math.cos(-.42+o)*D);cam.lookAt(lx,ly,-3.6);ren.render(scene,cam)}
+  const wd=innerWidth/innerHeight,o=Math.sin(now*.25)*.35,hf=wd<1?homeFit():null,D=hf?hf[0]:6.6,ly=hf?hf[1]:.75,lx=wd<1?0:1.35;if(cam.fov!==30){cam.fov=30;cam.updateProjectionMatrix()}cam.position.set(Math.sin(-.42+o)*D+lx*.2,1.5,-3.6+Math.cos(-.42+o)*D);cam.lookAt(lx,ly,-3.6);ren.render(scene,cam)}
 /* ===== 심판 =====
    실내에서는 모자를 벗는다. 일반부부터는 네트 양옆 2명 (주심, 부심), 그 아래는 주심 한 명. 모서리 선심은 뺐다.
    점수가 나면 이긴 쪽으로 팔을 뻗는다 */
@@ -2864,14 +2868,17 @@ const DESC={tim:l=>`초록 구간 ${pc0(T6.hw[l]*2)}, 빗나가는 정도 ${pc0(
  pow:l=>`주황 공격 ×${(1/T6.po[l]).toFixed(2)}, 빨강 ×${(1/T6.pw[l]).toFixed(2)}, 서브 ×${(1/T6.ps[l]).toFixed(2)}, 스핀 ${pc0(T6.sp[l])}`,
  sta:l=>`지치는 빠르기 ${pc0(T6.st[l])}, 몸 던진 뒤 일어나기 ${(1.35*T6.rf[l]).toFixed(1)}초`};
 /* ----- 내 선수: 레벨, 포인트 나누기 (초기화는 공짜), 꾸미기 ----- */
+const SKS={tim:'버튼을 조금 빗맞혀도 잘 나가요',foc:'게이지가 천천히 차서 맞추기 쉬워요',reach:'더 빨리 달리고 먼 공에도 닿아요',guard:'센 공을 받아도 덜 튕겨요',pow:'공격과 서브가 더 세져요',sta:'덜 지치고 더 빨리 일어나요'};let meDt=false;
 SCR.me={t:'능력치와 꾸미기',b:()=>MEF||'my',f(p){const V=ME.lv6,cap=meCap(),u=usedP(V),need=expNeed(ME.lv);
   const d=HTM(p,`<div class="card" style="display:grid;grid-template-columns:112px 1fr;gap:12px"><canvas id="mecv" width="224" height="270" style="width:112px;height:135px;background:#cfe3ff;border:3px solid var(--ink);border-radius:12px"></canvas>
    <div><input id="mename" type="text" maxlength="8" aria-label="이름" value="${esc(ME.name)}"><p style="margin:6px 0 2px"><b style="font-size:20px">Lv.${ME.lv}</b> <span class="mut">EXP ${ME.exp} / ${need}</span></p>${meter(ME.exp/need,'#8a3fd0')}
    <p class="mut" style="margin:4px 0">${ME.rec.g}경기 ${ME.rec.w}승 ${ME.rec.l}패${ST&&ST.money!=null?' · 가진 돈 '+ST.money.toLocaleString()+'원':''}</p><button class="pri" id="golk" style="width:100%">꾸미기</button></div></div>
-   <div class="pts" style="margin:10px 0 4px"><b>포인트 ${u} / ${cap}</b> <span class="mut">레벨이 오를 때마다 1포인트. 만렙은 Lv.21 (20포인트)</span></div>
-   <p class="mut" style="margin:0 0 6px">완벽하게 하면 레벨이 낮아도 돼요. 대충 했을 때를 살려 주고, 위력은 레벨에 따라 크게 벌어져요. 다시 나누기는 언제든 공짜예요.</p>
-   <div class="pre"><button data-rs="1">다시 나누기</button><button data-rec="def">수비형 추천</button><button data-rec="atk">공격형 추천</button><button data-rec="set">세터형 추천</button></div>
-   ${SKT.map(([k,n,m,w])=>`<div class="srow"><div><b>${n}</b> <span class="mut">추천: ${w}</span></div><p class="sm" style="margin:2px 0 6px;line-height:1.45">${m}</p><div class="lv">${[0,1,2,3,4,5].map(l=>`<button data-lv="${k},${l}" aria-pressed="${V[k]===l}" ${l&&l<=V[k]?'class="on"':''}>${l}</button>`).join('')}</div><small>지금 ${V[k]|0}단계: ${DESC[k](V[k]|0)}</small></div>`).join('')}`);
+   <div class="ptb${cap>u?' has':''}"><b>${cap>u?`포인트 ${cap-u}개를 쓸 수 있어요`:cap?'포인트를 다 썼어요':'레벨이 오르면 포인트가 생겨요'}</b><span>레벨 1마다 1개</span></div>
+   ${cap?`<div class="pre"><button data-rec="def">수비형</button><button data-rec="atk">공격형</button><button data-rec="set">세터형</button></div><p class="sm mut" style="margin:2px 0 6px">누르면 알아서 나눠 줘요. 몇 번이든 공짜로 바꿀 수 있어요.</p>`:''}
+   ${SKT.map(([k,n])=>{const v=V[k]|0;return`<div class="sk6"><div><b>${n}</b><p>${SKS[k]}</p></div><div class="sk6c"><button data-lv="${k},${v-1}" aria-label="${n} 내리기" ${v?'':'disabled'}>−</button><span role="img" aria-label="${v}단계">${[1,2,3,4,5].map(l=>`<i${l<=v?' class="on"':''}></i>`).join('')}</span><button data-lv="${k},${v+1}" aria-label="${n} 올리기" ${v<5&&cap>u?'':'disabled'}>+</button></div></div>`}).join('')}
+   ${u?'<button data-rs="1" style="width:100%;margin-top:10px">처음부터 다시 나누기 (공짜)</button>':''}
+   <details class="skd"${meDt?' open':''}><summary>숫자로 자세히 보기</summary><p>만렙은 Lv.21, 포인트는 모두 20개예요. 완벽하게 하면 레벨이 낮아도 되고, 대충 했을 때를 레벨이 살려 줘요.</p>${SKT.map(([k,n,m,w])=>`<p><b>${n} ${V[k]|0}단계</b> <span class="mut">추천: ${w}</span><br>${m}<br><span class="mut">${DESC[k](V[k]|0)}</span></p>`).join('')}</details>`);
+  d.querySelector('.skd').ontoggle=e=>{meDt=e.currentTarget.open};
   shot($('mecv'),{look:ME.look,...HMC(),num:7,az:Math.PI-.3});$('mename').onchange=e=>{ME.name=e.target.value.trim()||'나';save()};$('golk').onclick=()=>open2('look');
   const REC={def:[5,4,5,5,0,1],atk:[4,3,3,2,5,3],set:[5,5,5,2,0,3]};
   on(d,'[data-rs]',()=>{ME.lv6={...Z6};save();sfx('tick');redo()});
@@ -3322,8 +3329,10 @@ const BGS={
  dark(g){sRect(g,0,0,720,1280,'#101820',0)}};
 /* ===== 스토리 모드: 내 캐릭터의 족구 인생 (RPG) =====
    백수가 인력사무소에 갔다가 아재들과 점심을 먹고, 공터 족구로 시작해 일반부까지 */
-let ST={dev:1,ch:0,money:3200,gear:{shoe:'boot'},clear:{},seen:0,sk:['sila','safe','spike','high'],mood:50,ssubi:0};
+let ST={dev:0,ch:0,money:3200,gear:{shoe:'boot'},clear:{},seen:0,sk:['sila','safe','spike','high'],mood:50,ssubi:0};
 try{const d=JSON.parse(localStorage.getItem('jokgu_story_v1')||'null');if(d)ST={...ST,...d,gear:{...ST.gear,...(d.gear||{})}};if(ST.ab){/* 없어진 비법 값을 돌려준다 */ST.money=(ST.money||0)+90000*ST.ab.length;delete ST.ab;localStorage.setItem('jokgu_story_v1',JSON.stringify(ST))}}catch(e){}
+/* 점검 모드는 만드는 사람만: 스토리 맨 위 그림을 3초 안에 7번 누르면 켜지고 꺼진다. 예전 기록에 켜져 있던 것은 무시한다 */
+const devGet=()=>{try{return localStorage.getItem('jokgu_dev')==='1'?1:0}catch(e){return 0}},devSet=v=>{ST.dev=v;try{v?localStorage.setItem('jokgu_dev','1'):localStorage.removeItem('jokgu_dev')}catch(e){}};let devT=[];ST.dev=devGet();
 const stSave=()=>{try{localStorage.setItem('jokgu_story_v1',JSON.stringify(ST))}catch(e){}};
 const WORK={col:'#6d7552',sh:'#3b4130',ink:'#f2d14b'},RIVAL={col:'#3d4f7a',sh:'#1e2944',ink:'#ff9a3a'};
 const AJ={skin:'#d9a273',hair:'#3a2616',hs:3,eye:2,nose:1,mouth:1,beard:1,top:4,boot:1,bw:3,ht:1,brow:1,ck:1,hk:1,shoe:'#1f2124',acc:[]};
@@ -3497,7 +3506,7 @@ const stUp=(s,a)=>({...s,pl:s.pl.map(q=>({...q,lv:q.lv.map((v,i)=>Math.min(5,v+a
 /* 최씨가 우수비로 함께 뛴다. 옛 실력이 나온다 */
 function choiIn(s){const r=s.pl[1]&&s.pl[1].nm===ME.name?0:1,o=s.pl[r];s.pl[r]={nm:'최씨',no:3,rl:r,lv:[4,2,4,5,0,3],sk:['hrecv','safe'],look:CAST.choi.look};s.bench=[{...o,sub:1},...s.bench];return s}
 function stSideT(id){const t=tmById(id);return{key:id,name:t.n,kit:{col:t.col,sh:t.sh,ink:t.ink},div:t.div,team:t,chem:true,pl:[0,1,2,3].map(rl=>t.pl.find(q=>!q.sub&&q.rl===rl)),bench:t.pl.filter(q=>q.sub)}}
-function stMatch(id){const c=STM[id](),myRl=ST.myRl??3;
+function stMatch(id){const c=STM[id](),myRl=ST.dev?ST.myRl??3:3;
   MC={mode:'story',sid:id,refs:['c2','c3','c4'].includes(id)?1:0,noref:id==='c1',us:c.us?(c.mix||(x=>x))(stClub(c.us,myRl)):stSide('희망인력',WORK,stTeam(myRl),'me'),them:c.them,myRl,hero:'me',myNo:7,goal:c.goal,sets:c.sets,venue:c.venue,diff:c.diff,assist:c.assist,tips:c.tips,story:1,onEnd:w=>stAfter(id,w)};
   MC.us.bench=c.us?MC.us.bench:ST.ssubi?[ajPl('ssubi',1)]:[];MC.them.bench=MC.them.bench||[];mcGo()}
 function stAfter(id,w){const ch=CH.find(c=>c.id===id);ST.last=w?'lose':'win';ST.nx={};ST.wk=1;if(!w)ST.money=(ST.money||0)+10000;stSave();sfx(w?'lose':'point');MC=null;
@@ -3796,7 +3805,7 @@ function vnExit(){const V=SVN;if(!V||V.lock)return;if(V.o.result)for(let j=V.i;j
 SCR.story={t:'스토리',b:'play',f(p){const dev=!!ST.dev,cur=Math.min(ST.ch,CH.length-1),allDone=ST.ch>=CH.length,u=usedP(ME.lv6),cap=meCap();
   const BGC={c1:['lunch',-40],c2:['yard',-610],c3:['shop',-40],c3b:['yard',-610],c4:['gym',-250],c5:['river',-560],c6:['hall',-40],c7:['hall',-40],c8:['hall',-40],d1:['hall',-40],d2:['gym',-250],d3:['river',-560],d4:['hall',-40],d5:['hall',-40]},bc=BGC[CH[cur].id]||['lot',-560];
   const d=HTM(p,`<canvas id="stbn" width="720" height="300"></canvas><div class="card sth"><canvas id="stcv" width="240" height="280"></canvas><div><b class="stn">${esc(ME.name)}</b><p>Lv.${ME.lv} · 가진 돈 ${(ST.money||0).toLocaleString()}원</p><p class="mut">장비: ${stGear()}</p><p class="mut">팀 분위기 ${ST.mood??50}${(ST.mood??50)>=70?' · 좋음 (아재들 타이밍·집중 +1)':(ST.mood??50)<35?' · 나쁨 (아재들 타이밍·집중 -1)':''}</p>${u<cap?`<p class="warn">쓸 포인트 ${cap-u}개가 남았어요</p>`:''}<button id="stme">내 선수 · 포인트</button><button id="stsh" class="blu" style="margin-top:8px">가게 · 돈 쓰기</button></div></div>
-   <div class="card stdev"><div><b>점검 모드 ${dev?'켜짐':'꺼짐'}</b><button class="sm" data-dv="1">${dev?'끄기':'켜기'}</button></div>${dev?`<p class="mut">모든 장이 열려 있어요. 장마다 스토리만, 경기만, 이긴 뒤·진 뒤 장면을 따로 볼 수 있어요. 장면 보기는 보상이 안 들어가요. 경기 중 일시정지에 바로 이김·짐 버튼이 생겨요.</p><div class="seg"><span>내 자리</span>${[[3,'공격수'],[0,'수비'],[2,'세터']].map(([r,n])=>`<button data-r="${r}" class="${(ST.myRl??3)===r?'on':''}">${n}</button>`).join('')}</div>`:''}</div>
+   ${dev?`<div class="card stdev"><div><b>점검 모드 켜짐</b><button class="sm" data-dv="1">끄기</button></div><p class="mut">모든 장이 열려 있어요. 장마다 스토리만, 경기만, 이긴 뒤·진 뒤 장면을 따로 볼 수 있어요. 장면 보기는 보상이 안 들어가요. 경기 중 일시정지에 바로 이김·짐 버튼이 생겨요.</p><div class="seg"><span>내 자리</span>${[[3,'공격수'],[0,'수비'],[2,'세터']].map(([r,n])=>`<button data-r="${r}" class="${(ST.myRl??3)===r?'on':''}">${n}</button>`).join('')}</div></div>`:''}
    <div class="chl">${CH.map((c,i)=>{const done=ST.clear[c.id],lock=!dev&&i>ST.ch;return `${i===0||i===5||i===9?`<p style="margin:8px 2px 0;font-weight:900;color:#14261c">${i>8?'3부 · 최강부':i?'2부 · 최강부를 향해':'1부 · 공터에서 일반부까지'}</p>`:''}<div class="chw"><button class="chc${done?' done':''}" data-c="${i}" ${lock?'disabled':''}><span class="chn">${i+1}장</span><span><b>${c.t}</b><small>${lock?'앞 장을 깨면 열려요':c.d}</small></span><em>${done?'완료':lock?'잠김':'플레이'}</em></button>${dev?`<div class="chk"><button data-k="s${i}">스토리</button><button data-k="m${i}">경기만</button><button data-k="w${i}">이긴 뒤</button><button data-k="l${i}">진 뒤</button></div>`:''}</div>`}).join('')}</div>
    <div class="go" style="display:grid;gap:8px;position:sticky;bottom:-28px;background:var(--soft);padding:8px 0 14px">${allDone?'':`<button class="pri" id="stgo" style="min-height:56px;font-size:19px">${ST.seen?'이어하기 · '+(cur+1)+'장':'처음부터 시작'}</button>`}<button class="drk" id="strs">스토리 처음부터 다시</button></div>`);
   /* 첫 화면 그림: 그림이 도착하는 대로 다시 그린다 */
@@ -3807,7 +3816,7 @@ SCR.story={t:'스토리',b:'play',f(p){const dev=!!ST.dev,cur=Math.min(ST.ch,CH.
   const play=i=>{ST.seen=1;stSave();const c=CH[i];vnPlay(c.steps(),null)};
   if($('stgo'))$('stgo').onclick=()=>{audio();sfx('perfect');play(cur)};on(d,'[data-c]',q=>{audio();sfx('good');play(+q.c)});$('stme').onclick=()=>{MEF='story';open2('me')};$('stsh').onclick=()=>{audio();sfx('good');open2('shop')};const back=()=>{home();open2('story')};
   on(d,'[data-k]',q=>{const k=q.k[0],c=CH[+q.k.slice(1)];audio();sfx('good');if(k==='s')play(+q.k.slice(1));if(k==='m')stMatch(c.id);if(k==='w')vnPlay(c.win(),back,{preview:1});if(k==='l')vnPlay(c.lose(),back,{preview:1})});
-  on(d,'[data-r]',q=>{ST.myRl=+q.r;stSave();sfx('tick');redo()});on(d,'[data-dv]',()=>{ST.dev=ST.dev?0:1;stSave();sfx('tick');redo()});
+  on(d,'[data-r]',q=>{ST.myRl=+q.r;stSave();sfx('tick');redo()});const dvT=()=>{devSet(ST.dev?0:1);stSave();sfx('good');redo()};on(d,'[data-dv]',dvT);$('stbn').onclick=()=>{const t=Date.now();devT=devT.filter(x=>t-x<3000);devT.push(t);if(devT.length>=7){devT=[];dvT()}};
   $('strs').onclick=e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='한 번 더 누르면 처음으로 (레벨은 그대로)';return}ST={dev:ST.dev,ch:0,money:3200,gear:{shoe:'boot'},clear:{},seen:0,sk:['sila','safe','spike','high'],mood:50,ssubi:0};stSave();sfx('tick');redo()}}};
 /* ===== 트로피 전시장 =====
    ME.tro 에는 따로 적어야 하는 것(대회, 컵, 레전드)만, 나머지는 기록에서 바로 센다. ME.trs 는 전시장에서 이미 본 것 */
