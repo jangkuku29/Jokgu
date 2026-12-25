@@ -2733,7 +2733,7 @@ SCR.oss={t:'오픈소스 알림',b:'set',f(p){HTM(p,`<p class="mut" style="margi
   <div class="card"><h3>같이하기 방 번호</h3><p style="margin:2px 0">폰끼리 처음 만날 때 PeerJS 공개 서버를 써요.</p><p class="mut" style="margin:2px 0;overflow-wrap:anywhere">https://peerjs.com</p></div>
   <div class="card"><h3>온라인 랭킹</h3><p style="margin:2px 0">랭킹 이름과 점수를 Supabase에 저장해요.</p><p class="mut" style="margin:2px 0;overflow-wrap:anywhere">https://supabase.com</p></div>`)}};
 /* ----- 홈 화면 앱과 기록 옮기기 ----- */
-const WEB=/\.github\.io$/.test(location.hostname),APP=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;let INST=null;
+const WEB=/\.(github\.io|pages\.dev)$/.test(location.hostname),APP=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;let INST=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;if(CUR==='set'&&!$('panel').hidden)redo()});
 function appCard(){if(!WEB||APP)return'';const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1;
   return`<div class="card"><h3>홈 화면에 앱으로 넣기</h3>${INST?'<button id="appgo" class="pri" style="width:100%;min-height:52px">앱으로 넣기</button>':`<p style="margin:2px 0">${ios?'Safari 아래 <b>공유 버튼</b> → <b>홈 화면에 추가</b> → <b>추가</b>':'브라우저 <b>메뉴(⋮)</b> → <b>홈 화면에 추가</b>'}</p>`}<p class="mut" style="margin:6px 0 0">주소창 없이 크게 보이고, 한 번 다 받으면 인터넷이 없어도 켜져요. 같이하기는 인터넷이 있어야 해요.${ios?' <b>아이폰 앱은 기록이 따로 저장돼요.</b> 먼저 아래에서 내 기록을 복사한 뒤, 앱을 열고 같은 자리에 붙여넣으세요.':''}</p></div>`}
@@ -4540,7 +4540,7 @@ SCR.rank={t:'랭킹',b:'rec',f(p){const V=RKV,key=V.b+V.a,d=HTM(p,`<style>.rkr{d
     if(D)draw(D);else T.innerHTML=no('순위표를 불러오는 중…');if(D&&!fresh&&Date.now()-D.t<15000)return;
     try{const r=await rkCall('top',{p_board:V.b,p_all:!!V.a,p_key:RK.k});if(!r||!Array.isArray(r.top))throw 0;r.t=Date.now();RKC[key]=r;if(RK.n&&r.name==null&&!RK.q.length){RK.n='';rkSave()}else if(r.name&&r.name!==RK.n){RK.n=String(r.name);rkSave()}
       if(!T.isConnected)return;draw(r);const I=d.querySelector('#rkn');if(!I||RK.n&&!I.value)mine()}
-    catch(e){if(!T.isConnected||D)return;T.innerHTML=no('순위표를 불러올 수 없어요')+`<div style="padding:0 14px 14px">${WEB||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'<p>인터넷이 되는지 확인해 주세요.</p><button class="pri" id="rkre" style="width:100%">다시 불러오기</button>':'<p>이 화면에서는 랭킹에 연결이 안 돼요. Safari나 크롬에서 아래 주소로 열어 주세요.</p><p style="font-weight:700;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text">jangkuku29.github.io/Jokgu</p>'}</div>`;const b=T.querySelector('#rkre');if(b)b.onclick=()=>{sfx('tick');list(true)}}};
+    catch(e){if(!T.isConnected||D)return;T.innerHTML=no('순위표를 불러올 수 없어요')+`<div style="padding:0 14px 14px">${WEB||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'<p>인터넷이 되는지 확인해 주세요.</p><button class="pri" id="rkre" style="width:100%">다시 불러오기</button>':'<p>이 화면에서는 랭킹에 연결이 안 돼요. Safari나 크롬에서 아래 주소로 열어 주세요.</p><p style="font-weight:700;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text">myjokgu.pages.dev</p>'}</div>`;const b=T.querySelector('#rkre');if(b)b.onclick=()=>{sfx('tick');list(true)}}};
   d.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{sfx('tick');if(b.dataset.seg==='rkb')V.b=b.dataset.v;else V.a=+b.dataset.v;redo()});
   mine();list();rkFlush().then(r=>{if(r&&r.ok&&d.isConnected)list(true)})}};
 /* ===== 맵 보기: 옆으로 넘기면 다음 경기장 ===== */
