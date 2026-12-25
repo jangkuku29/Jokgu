@@ -1312,9 +1312,9 @@ const DIF=[{sv:-.18,sh:.2,sp:.25,er:1.4,aim:.5,dv:.4,rt:.12,tz:.35},{sv:-.03,sh:
 const DIFU={...DIF[1],sv:.09},dif=t=>t&&!DR?DIF[SET.diff]:DR||MC&&MC.hum?DIF[1]:DIFU;   // 우리 팀은 언제나 보통
 function tune(p){const F=dif(p.tm);const t=cl((p.ov+edge(p.tm)+(p.tm?[-8,0,8][SET.diff]:0)-40)/50,0,1.08),f=fsf(p);p.f=f;
   p.k={rv:(4.4+1.4*t**.8)*(.5+.5*f),re:.16*Math.max(0,1-t)**2.7+F.rt,er:(1.5-.75*t**.65)/f*F.er,li:(.83+.1*t**.7)*(.6+.4*f),pk:Math.max(1,Math.round((1+7*t**1.15)*F.aim)),gs:.03+.28*t,rd:.25+.5*t**.7}}
-/* 지치는 정도: 뛴 거리 1미터, 한 번 찰 때. 점수가 나면 쉬고, 교체할 수 없는 내 선수는 덜 지치고 더 쉰다 */
-const TRUN=.023,THIT=.7,TRST=p=>(.7+p.s6.STM/140)*(p.hero||p.hu||p===me&&!demo?1.4:1);
-const tire=(p,v)=>{if(v>0&&(p.hero||p.hu))v*=.8;if(p.hero&&MC&&MC.story&&v>0)return;if(p.lv&&v>0)v*=SKp(p,'st','sta');const f=fsf(p);p.sta=cl(p.sta-v,0,100);if(fsf(p)!==f)tune(p)};
+/* 지치는 정도: 뛴 거리 1미터, 한 번 찰 때. 점수가 나면 쉰다. 사람도 컴퓨터도, 우리 팀도 상대 팀도 똑같다. 많이 지칠수록 조금 더 빨리 돌아온다. 차이는 선수마다 다른 체력 능력치뿐이다 */
+const TRUN=0.0184,THIT=0.56,TRST=p=>(.7+p.s6.STM/140)*(0.8+1.6*(1-p.sta/100));
+const tire=(p,v)=>{if(p.hero&&MC&&MC.story&&v>0)return;if(p.lv&&v>0)v*=SKp(p,'st','sta');const f=fsf(p);p.sta=cl(p.sta-v,0,100);if(fsf(p)!==f)tune(p)};
 const isMe=p=>p===me&&!demo||!!p&&!!p.hu;
 const agi=p=>1+(p.s6.AGI-60)/200;
 /* 수비할 때(상대 공이거나 우리가 받을 차례) 나와 우리 수비수는 더 빨리 뛴다 */
@@ -1359,7 +1359,7 @@ const critP=(p,g)=>(isMe(p)?.05+.2*cl((g-.65)/Math.max(.05,BK()-.65),0,1)**3:.1)
 const coinP=(id,p)=>SK[id].p*(.5+p.s6[SK[id].st]/100)*(p.f||1);
 function trig(p,k,ok){const M3=k!=='serve'&&my3(p),L0=(M3?M3.filter(x=>SK[x]&&SK[x].k===k):p.pd&&!DR?[...new Set([...plCoins(p,k),coinOf(p,k)])]:[coinOf(p,k)]).filter(x=>x&&ok(x)),id=L0.length?L0[rI(L0.length)]:null;if(!id)return null;
   const q=coinP(id,p)+(isMe(p)?ME.prof[p.r]/1000:0)+(p.sig===id?.15:0)+(k==='atk'?(CHEM[p.tm]?.1:0)+(COMBO[p.tm]==='blade'?.2:0):0);
-  if(RN()>=q)return null;tire(p,id==='over'?8:2.5);BUBS=BUBS.filter(b=>b.p!==p);BUBS.push({p,id,l:1.3});nA('c',PS.indexOf(p),id);sfx('perfect');return id}
+  if(RN()>=q)return null;tire(p,id==='over'?5.5:1.7);BUBS=BUBS.filter(b=>b.p!==p);BUBS.push({p,id,l:1.3});nA('c',PS.indexOf(p),id);sfx('perfect');return id}
 /* ===== 세트와 점수 ===== */
 let claim=0;const SH=[[1,1.2,1.6],[1,1.2,1.6]],GS=[{t:-1,d:2},{t:-1,d:2}];
 function clearRally(){claim=0;serving=0;touch=0;bn=0;last=who=sent=null;tq=null;queued=null;by='';land=land2=null;path=[];path2=[];COMBO=[null,null];poss=srv;for(const p of PS){p.dec=0;p.dk=-1;p.ta=null}}
@@ -1407,7 +1407,11 @@ const lum=c=>{const n=parseInt(c.slice(1),16);return(n>>16&255)*.3+(n>>8&255)*.5
 const packP=p=>({lv:p.lv,pd:p.pd,tdiv:p.tdiv,S:p.S,look:p.look,num:p.num,sta:Math.round(p.sta),sk:p.sk,svk:p.svk,sig:p.sig,name:p.name});
 function snap(){if(MC)return;if(DR||MODE!=='match'||state==='over')return;RES={v:2,myi,sc:sc.slice(),sets:sets.slice(),setNo,srv,spi:spi.slice(),lastSrv,TO:TO.slice(),MS,T:PS.map(packP),BN,cm:CM,ven:VEN};save()}
 function swapIn(tm,rl,bi){if(NET.role==='host'&&nIn())nCast({k:'sub',tm,rl,i:bi});const p=PS[tm*4+rl],b=BN[tm][bi],o=packP(p);dress(p,{...b,sk:b.sk});BN[tm][bi]=o;dressAll();calcChem();lowW[rl]=0}
-function aiSub(){if(DR||MODE!=='match')return;for(const p of PS){if(p.sta>50)lowW[p.tm*4+p.rl]=0;if(p.sta>=25||p.hu)continue;
+/* 교체 조건도 같게: 우리 팀에 '교체해 볼까요?'가 뜨는 20% 아래에서만 상대도 바꾼다.
+   사람이 뛰는 자리는 바꿀 수 없으니, 같은 자리의 상대 선수도 끝까지 뛴다. 상대 팀에도 사람이 있으면 그 사람이 직접 바꾼다 */
+const huP=p=>!!(p.hero||p.hu);
+function aiSub(){if(DR||MODE!=='match')return;for(const p of PS){if(p.sta>50)lowW[p.tm*4+p.rl]=0;if(p.sta>=20||p.hu)continue;
+  if(p.tm&&(huP(PS[p.rl])||PS.some(q=>q.tm&&q.hu))){if(!lowW[p.tm*4+p.rl]){lowW[p.tm*4+p.rl]=1;sayL('상대 '+ROLE[p.r]+' 지쳤어요!')}continue}
   if(p.tm&&BN[1].length){const c=BN[1].map((b,i)=>({b,i,k:((b.pd?b.pd.rl:b.rl)===p.rl?200:0)+b.sta})).filter(x=>x.b.sta>p.sta+30).sort((a,b)=>b.k-a.k)[0];if(c){swapIn(1,p.rl,c.i);sayL('상대 선수 교체')}}   // 같은 자리 후보부터
   else if(!p.tm&&!p.hero&&p.sta<20&&(lowW[p.rl]|0)<2&&!(MC&&MC.mode==='net')&&BN[0].some(b=>(b.sta??100)>p.sta+30)){lowW[p.rl]=2;sayL(ROLE[p.r]+' 지쳤어요! 교체해 볼까요?')}
   else if(!p.hero&&!lowW[p.rl]){lowW[p.rl]=1;sayL(ROLE[p.r]+' 체력이 떨어졌어요')}}}
@@ -1479,7 +1483,7 @@ function markSure(){const v=len(ball.v);for(const p of PS)if(p.tm===poss&&!p.off
 const RCT={atk:[.13,.3,.44],hine:[.26,.62,.92],fake:[.36,.7,.78]};
 function readT(t,mode,d){const G=GS[t],gd=G.t===tid?G.d:mode==='fake'?(RN()<.4?1:2):2;return RCT[mode][Math.abs(gd-d)]}
 /* 센 공에 밀리는 정도. why: jam 몸에 붙음, far 멀리 뻗음, pow 힘에서 밀림 */
-function popOf(p,s,id){const gd=p.lv?(LVk(p,'guard')*.7+LVk(p,'tim')*.3)/5:cl((p.ov-45)/50,0,1),soft=by==='hine'||by==='fake',pw=ss(((p.vS||0)-12)/12)*(by==='atk'?1:.3),far=ss(((s.ty==='dive'?1.2:s.need||0)-.45)/.7),k=(1.4-.7*gd)*(id?.3:1)*(spn&&!soft?1.15:1)*(p.dvWf?1.2:1),ad=-dif(p.tm).sv*.8-edge(p.tm)*.01,r0=rdOf(p),RD=r0<0?1-1.1*r0:p.nd==null||p.nd<1.6?1-.62*r0:1;if(RD<.6&&RN()<.6)bub(p,'읽었다!');
+function popOf(p,s,id){const gd=p.lv?(LVk(p,'guard')*.7+LVk(p,'tim')*.3)/5:cl((p.ov-45)/50,0,1),soft=by==='hine'||by==='fake',pw=ss(((p.vS||0)-12)/12)*(by==='atk'?1:.3),far=ss(((s.ty==='dive'?1.2:s.need||0)-.45)/.7),k=(1.4-.7*gd)*(id?.3:1)*(spn&&!soft?1.15:1)*(p.dvWf?1.2:1)*(1+2.5*(1-(p.f||1))),ad=-dif(p.tm).sv*.8-edge(p.tm)*.01,r0=rdOf(p),RD=r0<0?1-1.1*r0:p.nd==null||p.nd<1.6?1-.62*r0:1;if(RD<.6&&RN()<.6)bub(p,'읽었다!');
   if(soft){const run=ss((Math.hypot(ball.p[0]-p.xS,ball.p[2]-p.zS)-1.5)/1.7),q=(1.15*run+.35*far)*k;return RN()<cl(q+(q>.05?ad:0),0,.85)*RD?'late':''}   // 멀리서 뛰어와 겨우 닿은 공
   const dp=ss((7.1-(p.zS||7))/2.3),jam=dp*(.45+.55*ss((1.3-(p.nd==null?1:p.nd))/.8)),w=[pw*1.5*jam,pw*.6*far,pw*.09],q=(w[0]+w[1]+w[2])*k+pw*Math.max(0,rh-10)*.01;
   if(pw<=0||RN()>=cl(q+ad*pw,0,.85)*RD)return'';return w[0]>=w[1]&&w[0]>w[2]?'jam':w[1]>w[2]?'far':'pow'}
@@ -2708,7 +2712,7 @@ $('svr').onclick=e=>{const b=e.target.closest('button');if(b){svNow=b.dataset.k;
 $('pz').onclick=()=>pauseOpen();
 const dead=()=>state!=='play';
 function pauseOpen(nt){if(MODE==='home'||state==='over')return;clrIn();paused=true;const p=$('ps'),d=dead();p.hidden=false;
-  p.innerHTML=`<section><h2>일시정지</h2>${nt?note(nt):''}${PS.slice(0,4).sort((a,b)=>a.r-b.r).map(q=>`<div class="sta"><span>${ROLE[q.r]}${q.hero?' (나)':q.name?' '+esc(q.name):''}</span>${meter(q.sta/100,stc(q.sta))}<b>${Math.round(q.sta)}</b></div>`).join('')}<div class="go"><button class="pri" data-a="go">계속하기</button><button data-a="to" ${TO[0]&&d?'':'disabled'}>작전타임 (남은 ${TO[0]}번)</button><button data-a="sub" ${d&&BN[0].length?'':'disabled'}>선수 교체${BN[0].length?` (후보 ${BN[0].length}명)`:' (후보 없음)'}</button><button data-a="set">설정과 기술 셋팅</button>${CM&&CL?'<button data-a="skip">남은 경기 빠른 진행</button>':''}${MC&&MC.story&&ST.dev?'<button data-a="qw">점검: 바로 이김</button><button data-a="ql">점검: 바로 짐</button>':''}<button class="drk" data-a="out">${MC&&MC.story?'스토리로 나가기':MC&&MC.tn?'대진표로 나가기':'나가기'}</button></div>${MC&&MC.mode==='net'?`<p class="mut">나가도 남은 사람은 그대로 이어서 해요. 자리는 컴퓨터가 맡고, 돌아오면 다시 내 자리예요.${NET.L&&NET.L.no?` 방 번호 <b>${esc(NET.L.no)}</b>`:''}</p>`:''}${d?'':'<p class="mut">작전타임과 교체는 랠리가 끝난 뒤에 할 수 있어요.</p>'}</section>`;
+  p.innerHTML=`<section><h2>일시정지</h2>${nt?note(nt):''}${PS.slice(0,4).sort((a,b)=>a.r-b.r).map(q=>`<div class="sta"><span>${ROLE[q.r]}${q.hero?' (나)':q.name?' '+esc(q.name):''}</span>${meter(q.sta/100,stc(q.sta))}<b>${Math.round(q.sta)}</b></div>`).join('')}<p class="mut" id="osta" style="margin:8px 0 0">상대 체력<br>${PS.slice(4).sort((a,b)=>a.r-b.r).map(q=>ROLE[q.r]+' '+Math.round(q.sta)).join(' · ')}</p><div class="go"><button class="pri" data-a="go">계속하기</button><button data-a="to" ${TO[0]&&d?'':'disabled'}>작전타임 (남은 ${TO[0]}번)</button><button data-a="sub" ${d&&BN[0].length?'':'disabled'}>선수 교체${BN[0].length?` (후보 ${BN[0].length}명)`:' (후보 없음)'}</button><button data-a="set">설정과 기술 셋팅</button>${CM&&CL?'<button data-a="skip">남은 경기 빠른 진행</button>':''}${MC&&MC.story&&ST.dev?'<button data-a="qw">점검: 바로 이김</button><button data-a="ql">점검: 바로 짐</button>':''}<button class="drk" data-a="out">${MC&&MC.story?'스토리로 나가기':MC&&MC.tn?'대진표로 나가기':'나가기'}</button></div>${MC&&MC.mode==='net'?`<p class="mut">나가도 남은 사람은 그대로 이어서 해요. 자리는 컴퓨터가 맡고, 돌아오면 다시 내 자리예요.${NET.L&&NET.L.no?` 방 번호 <b>${esc(NET.L.no)}</b>`:''}</p>`:''}${d?'':'<p class="mut">작전타임과 교체는 랠리가 끝난 뒤에 할 수 있어요.</p>'}</section>`;
   on(p,'[data-a]',q=>{audio();const a=q.a;if(a==='go'){paused=false;p.hidden=true}if(a==='to'){if(MC&&MC.mode==='net'){paused=false;p.hidden=true;NET.guest?NET.tx({k:'to'}):netTO(0);return}TO[0]--;timeout(0);snap();pauseOpen('작전타임! 우리 팀 체력 +15')}if(a==='sub')subOpen();if(a==='set'){p.hidden=true;$('hud').hidden=true;setFrom='pause';open2('set')}if(a==='skip')skipNow();if(a==='qw'||a==='ql'){p.hidden=true;paused=false;sets[0]=a==='qw'?1:0;sets[1]=a==='qw'?0:1;finishMatch()}if(a==='out')leave()})}
 function backPause(){setFrom='home';$('panel').hidden=true;$('hud').hidden=false;const h=PS.find(p=>p.hero);if(h){meDress(h);dressAll()}svNow=SVK||svNow;infoBox();showServe();pauseOpen()}
 function leave(){if(MC&&MC.mode==='net'){netLeave();return}const c=CM&&CL,sm=MC&&MC.story,vm=MC&&MC.mode==='vs'&&(MC.tn?'tn':'v1');paused=false;home();if(c)open2('club');if(sm)open2('story');if(vm)open2(vm)}
