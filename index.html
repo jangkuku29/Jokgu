@@ -2745,11 +2745,22 @@ const BKK={m:SKEY,t:'jokgu_tac_v1',v:'jokgu_vs_v1',s:'jokgu_story_v1',r:'jokgu_r
 const bkMake=()=>{save();const o={};for(const k in BKK){try{const v=localStorage.getItem(BKK[k]);if(v)o[k]=JSON.parse(v)}catch(e){}}return'JG1.'+nEnc(o)};
 const bkRead=t=>{const m=String(t).match(/JG1\.([A-Za-z0-9+/=]+)/);if(!m)return null;try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))),(k,v)=>typeof v==='string'?v.replace(/[<>]/g,''):v),r={};for(const k in BKK)if(o[k]&&typeof o[k]==='object')r[k]=o[k];return r.m&&r.m.me?r:null}catch(e){return null}};
 const nEnc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+function bkPut(r){NOSAVE=true;try{for(const k in BKK)r[k]?localStorage.setItem(BKK[k],JSON.stringify(r[k])):k!=='r'&&localStorage.removeItem(BKK[k]);return true}catch(e){return false}}
+/* ----- 새 주소로 이사 -----
+   MOVE에 새 주소를 적으면(예: 'https://myjokgu.pages.dev/') 옛 주소(github.io)에서 이사 안내가 뜨고, 기록을 주소 뒤(#mv=)에 실어 보낸다.
+   # 뒤는 서버로 가지 않는다. 새 주소에서는 물어본 다음에만 기록을 바꾼다. 비어 있으면 아무 일도 하지 않는다 */
+const MOVE='';
+function mvBox(t,x,a,fa,b){const o=document.createElement('div');o.id='mvbox';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(16,24,32,.72);display:grid;place-items:center;padding:18px';o.innerHTML=`<div class="card" style="max-width:420px;width:100%"><h3>${t}</h3>${x}<button class="pri" data-y style="width:100%;min-height:54px;font-size:18px">${a}</button><button data-n style="width:100%;min-height:46px;margin-top:8px">${b}</button></div>`;document.body.append(o);o.querySelector('[data-y]').onclick=fa;o.querySelector('[data-n]').onclick=()=>o.remove();return o}
+const mvLink=to=>to+'#mv='+encodeURIComponent(bkMake());
+function mvAsk(to){return mvBox('게임 주소가 바뀌었어요','<p>레벨, 돈, 스토리를 그대로 가지고 새 주소로 옮겨요. 앞으로는 새 주소에서 해 주세요.</p>','기록 가지고 이사하기',()=>{location.href=mvLink(to)},'나중에')}
+function mvTake(){if(!location.hash.startsWith('#mv='))return null;let r=null;try{r=bkRead(decodeURIComponent(location.hash.slice(4)))}catch(e){}history.replaceState(null,'',location.pathname+location.search);if(!r)return mvBox('기록을 읽지 못했어요','<p>옛 주소에서 이사하기를 한 번 더 눌러 주세요.</p>','알겠어요',()=>document.getElementById('mvbox').remove(),'닫기');
+  return mvBox('기록이 도착했어요',`<p><b>${esc(String(r.m.me.name||'나').slice(0,8))} Lv.${r.m.me.lv|0}</b></p><p class="mut">지금 이 기기에 있는 기록은 이 기록으로 바뀌어요.</p>`,'이 기록으로 시작하기',()=>{if(bkPut(r))location.reload()},'취소')}
+setTimeout(()=>{if(!mvTake()&&MOVE&&/\.github\.io$/.test(location.hostname))mvAsk(MOVE)},900);
 function bkUI(d){const M=t=>{$('bkm').textContent=t},T=$('bkt');let n=0;T.onkeydown=e=>e.stopPropagation();T.oninput=()=>{n=0;$('bkin').textContent='이 기록으로 바꾸기';M('')};
   $('bkout').onclick=async()=>{const c=bkMake();sfx('tick');try{await navigator.clipboard.writeText(c);M('복사했어요. 옮길 곳에 붙여넣으세요.')}catch(e){T.value=c;T.focus();T.select();M('위 글자를 전부 복사해 주세요.')}};
   $('bkin').onclick=()=>{const r=bkRead(T.value.replace(/\s+/g,''));if(!r){n=0;M('기록 글자가 아니에요. 처음부터 끝까지 복사했는지 봐 주세요.');sfx('lose');return}
     if(!n++){$('bkin').textContent=`한 번 더 누르면 바꿔요 (${String(r.m.me.name||'나').slice(0,8)} Lv.${r.m.me.lv|0})`;M('지금 이 기기의 기록은 사라져요.');return}
-    NOSAVE=true;try{for(const k in BKK)r[k]?localStorage.setItem(BKK[k],JSON.stringify(r[k])):k!=='r'&&localStorage.removeItem(BKK[k])}catch(e){M('저장하지 못했어요.');return}location.reload()}}
+    if(!bkPut(r)){M('저장하지 못했어요.');return}location.reload()}}
 /* 인터넷이 없어도 켜지게: 깃허브 주소에서만. 앱으로 열면 그림을 미리 다 받는다 */
 if(WEB&&'serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(r=>{if(APP)setTimeout(()=>r.active&&r.active.postMessage('art'),6000)}).catch(()=>{}));
 let skTab=0;
