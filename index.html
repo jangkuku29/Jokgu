@@ -3976,7 +3976,7 @@ function vnBg(g,bg,ev,t){const i=art(vnBgA(bg,ev));if(i===false)return false;g.f
 /* 점심 식탁: 인물 앞에 다시 덮는다 */
 function vnTable(g,t){const i=art('bg_lunch');if(!i)return;const px=360-i.naturalWidth/2+Math.sin(t*.16)*26;g.save();g.beginPath();g.rect(0,889,720,391);g.moveTo(px+338,880);g.ellipse(px+257,882,81,34,0,0,7);g.moveTo(px+902,878);g.ellipse(px+798,880,104,38,0,0,7);g.clip();g.drawImage(i,px,0);g.restore()}
 /* 무대: 사람 수에 따라 크기와 자리를 정한다. 점심 장면은 식탁 뒤에 앉는다 */
-const PSZ={kim:1.09,choi:.9};/* 사람마다 그림 크기: 김씨는 안전모만큼 크게, 최씨는 넓게 그려져 있어 작게 */
+const PSZ={kim:1.09,choi:.92};/* 사람마다 그림 크기: 김씨는 안전모만큼 크게, 최씨는 넓게 그려져 있어 작게. 줄여도 머리 높이는 옆 사람과 같게 둔다(H1) */
 const XS=[[360],[218,502],[158,360,562],[125,282,438,595]],SCL=[1.14,.92,.74,.62],HY=[470,505,560,600],HHA=[345,268,218,186];
 /* 슬프거나 맞서는 장면에서는 웃는 얼굴로 서 있지 않는다 */
 const vnB0=id=>{const b=vnBase(id);return b==='smile'&&SVN&&['sad','rival'].includes(SVN.mu)?'calm':b};
@@ -3990,8 +3990,8 @@ function vnStage(g,dt){const V=SVN,ids=V.cast,n=Math.min(ids.length,4);if(!n)ret
     if(sp&&V.hop!=null){const h=(t-V.hop)/.28;if(h>=0&&h<1)y-=Math.sin(h*Math.PI)*14}
     if(a.md==='angry'||a.md==='shout'){const h=t-a.mt;if(h<.35)x+=Math.sin(h*80)*7*(1-h/.35)}
     const c=vnLook(id),fl=X>380?-1:1,s=sc0*a.sz,talk=sp&&V.typing?.5+.5*Math.sin(t*21):0;
-    {const A=vnAid(id,V.bg),m=ARTM[A];if(m){const H=HHA[n-1]*a.sz*(PSZ[id]||1)*(lun?.96:1),R=(m[4]-m[1])/m[2],top=lun?880-1.78*H:Math.max(1085-2.35*HHA[n-1]*(id==='kim'?1.06:1),1072-R*H),f=vnFr(A,a.md,sp&&t<V.tk?vnLv(t):0,(t+i*1.37)%3.8<.13,V.who&&!sp);
-      if(vnArt(g,A,f,x,top+y,H,{dm:a.dm,fl,ex:lun?0:230,br:1+Math.sin(t*2.1+i*1.7)*.0035})){if(a.md!=='calm'&&a.md!=='smirk'&&t-a.mt<4&&art(A+'_c')){const q=H/240;g.save();g.translate(x,top+y+H*.52);g.scale(q,q);mgMark(g,a.md,t-a.mt,t);g.restore()}}continue}}
+    {const A=vnAid(id,V.bg),m=ARTM[A];if(m){const H=HHA[n-1]*a.sz*(PSZ[id]||1)*(lun?.96:1),R=(m[4]-m[1])/m[2],H1=H/Math.min(1,PSZ[id]||1),top=lun?880-1.78*H1/a.sz:Math.max(1085-2.35*HHA[n-1]*(id==='kim'?1.06:1),1072-R*H1),f=vnFr(A,a.md,sp&&t<V.tk?vnLv(t):0,(t+i*1.37)%3.8<.13,V.who&&!sp);
+      if(vnArt(g,A,f,x,top+y,H,{dm:a.dm,fl,ex:lun?0:330,br:1+Math.sin(t*2.1+i*1.7)*.0035})){if(a.md!=='calm'&&a.md!=='smirk'&&t-a.mt<4&&art(A+'_c')){const q=H/240;g.save();g.translate(x,top+y+H*.52);g.scale(q,q);mgMark(g,a.md,t-a.mt,t);g.restore()}}continue}}
     g.save();g.translate(x,hy+y);g.scale(s,s);g.save();g.scale(fl,1);mgMan(g,c.look,c,a.m,{...vnOpt(id),t:t+i*1.7,dim:a.dm,fl,talk,blink:(t+i*1.37)%3.8<.12});g.restore();if(a.md!=='calm'&&t-a.mt<4)mgMark(g,a.md,t-a.mt,t);g.restore()}
   g.restore()}
 /* 큰 외침: 화면을 비스듬히 가르는 칸에 얼굴을 크게 */
