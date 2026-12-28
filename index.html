@@ -2733,10 +2733,12 @@ const SLN={"menu1":58.1818,"menu2":58.1818,"shop1":73.8461,"shop3":71.1111,"sad"
 function sndGet(k){if(SNB[k]!==undefined)return SNB[k];SNB[k]=null;fetch('snd/'+k+'.mp3?v='+(k==='voice'?3:2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>AC.decodeAudioData(b,y,n))).then(q=>{SNB[k]=q}).catch(()=>{SNB[k]=false;setTimeout(()=>{if(SNB[k]===false)delete SNB[k]},20000)});return null}
 /* 외치는 소리 하나. 아직 못 받았으면 false */
 function vsay(k,v=.8,r=1,dl=0){if(!SET.vox||!live())return true;const b=sndGet('voice'),q=VO[k];if(!b||!q)return false;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.playbackRate.value=r;g.gain.value=v;s.connect(g);g.connect(BUS.vox);s.start(AC.currentTime+dl,Math.max(0,q[0]-.02),q[1]+.1);return true}
-const myShout=()=>vsay('my'+(SET.v1||1),1,rnd(.98,1.03))||vox('my',.95,rnd(.98,1.04)),palShout=()=>{const k=[1,2,3,4,5].filter(i=>i!==(SET.v1||1))[rI(4)];vsay('my'+k,.6,rnd(.95,1.06))||vox('my2',.6,rnd(.92,1.12))};
+/* 같은 말의 목소리가 여럿이면 바로 앞에 난 것은 빼고 고른다 */
+const vLast={},vPick=(t,L)=>{const C=L.length>1?L.filter(k=>k!==vLast[t]):L;return vLast[t]=C[rI(C.length)]};
+const myShout=()=>vsay('my'+(SET.v1||1),1,rnd(.98,1.03))||vox('my',.95,rnd(.98,1.04)),palShout=()=>{const k=vPick('my',[1,2,3,4,5].filter(i=>i!==(SET.v1||1)));vsay('my'+k,.6,rnd(.95,1.06))||vox('my2',.6,rnd(.92,1.12))};
 /* 말풍선에 맞는 목소리. 화이팅은 다 같이 한 번 */
-const BVO={'하나 되자!':['na1'],'집중!':['ji1'],'나이스!':['ni1','ni2','ni3'],'예!!':['ye1','ye2'],'좋아!':['go1','go2'],'오케이!':['ok1','ok2'],'괜찮아!':['gw1','gw2'],'아이고…':['ai1'],'가자!':['ga1','ga2'],'화이팅!':['fi3','fi4']};let bvT=[-9,-9];
-function bubSay(p,t){const L=BVO[t];if(!L||!live())return;const n=AC.currentTime,o=p.tm;if(n-bvT[o]<.35)return;const d=Math.max(0,bvT[o]+.3-n);bvT[o]=n+d;vsay(L[rI(L.length)],o?.26:.62,.95+(p.num%7)*.018,d)}
+const BVO={'하나 되자!':['na1'],'집중!':['ji1'],'나이스!':['ni1','ni2','ni3'],'예!!':['ye1','ye2'],'좋아!':['go1','go2'],'오케이!':['ok1','ok2'],'괜찮아!':['gw1','gw2'],'아이고…':['ai1'],'가자!':['ga1','ga2'],'화이팅!':['fi3','fi4']};let bvT=[-9,-9],bvL={};
+function bubSay(p,t){const L=BVO[t];if(!L||!live())return;const n=AC.currentTime,o=p.tm;if(n-bvT[o]<.35||n-(bvL[t+o]??-9)<.7)return;/* 한 팀이 같은 말을 겹쳐 외치지 않게 */const d=Math.max(0,bvT[o]+.3-n);bvT[o]=bvL[t+o]=n+d;vsay(vPick(t,L),o?.26:.62,.95+(p.num%7)*.018,d)}
 /* 점수가 났을 때 관중과 선수 */
 function ptSnd(w,why){const big=why==='crowd'||smash&&smash.s>1;if(!w){vox('wa',big?.85:.6,rnd(.96,1.06));vox('ye',.6,rnd(.95,1.08),.12);vox('ye',.35,rnd(.8,.92),.2)}else{vox('ah',.55,rnd(.95,1.05));vox('wa',.22,.92,.15)}if(!(MC&&MC.noref))sfx('wh')}
 /* ===== 배경 음악: 직접 지은 8마디 응원 리듬 (노래 파일을 못 받았을 때만 쓴다) ===== */
@@ -2756,7 +2758,7 @@ function bgmPlay(k){const f=SLN[k]?k:'';if(BP&&BP.k!==f){loopEnd(BP,.5);const ol
 /* 관중: 웅성거리다가 점수가 나면 커진다. 심판 수만큼 큰 경기일수록 사람이 많다 */
 let crT=0;function crowdTick(){const on=MODE!=='home'&&!DR&&SET.vox;if(!on){if(CRW){loopEnd(CRW,.6);CRW=null}return}if(!CRW){if(!sndGet('crowd'))return;CRW=loopSrc('crowd','vox',.05,.8);crT=AC.currentTime+6}
   const big=[.3,.5,.75,.9,1][refN()]||.7,v=(paused||NET.hz?.1:state==='end'||state==='over'?.62:state==='play'&&!serving?.3:.24)*big;CRW.g.gain.setTargetAtTime(v,AC.currentTime,state==='end'?.12:.7);
-  if(!paused&&AC.currentTime>crT){crT=AC.currentTime+rnd(9,20);if(state!=='play'||serving)vsay(['fi5','fi2','ni2'][rI(3)],.13*big,rnd(.9,1.1))}}
+  if(!paused&&AC.currentTime>crT){crT=AC.currentTime+rnd(9,20);if(state!=='play'||serving)vsay(vPick('관중',['fi5','fi2','ni2']),.13*big,rnd(.9,1.1))}}
 function bgmTick(){if(!live()||document.hidden)return;crowdTick();if(!SET.bgm){bgmPlay('');return}if(MODE!=='home'){sndGet('win');sndGet('lose')}if(JG){if(AC.currentTime<JG.end){bgmPlay('');return}JG=null}const want=bgmWant();bgmPlay(want);if(want!=='code'&&!(want&&SNB[want]===false))return;const now=AC.currentTime,game=false,st=60/132/4;if(BG.t<now-.3){BG.t=now+.06;BG.n=0}
   while(BG.t<now+.25){const at=BG.t,n=BG.n++,k=n%16,bar=(n>>4)%8,rep=(n>>7)%2,v=paused?.28:game?.5:1,R=ROOT[bar],N=(m,d,o)=>tone('bgm',mf(m),d,{at,...o,v:o.v*v});
     if(k%8===0||k===11&&bar%2)tone('bgm',130,.16,{at,to:44,v:.32*v});
@@ -2770,7 +2772,7 @@ setInterval(bgmTick,80);
 /* 아이폰은 다른 앱(카톡 등)에 다녀오거나 폰끼리 이어지고 나면, 소리가 '켜져 있음'인데 안 들리는 일이 있다.
    그래서 아이폰에서는 그런 일이 있은 뒤(acD) 처음 화면을 누를 때 소리를 새로 만든다. 어느 폰이든 소리 시계가 멈춰 있으면(acZ) 다시 켜 보고, 그래도 안 되면 새로 만든다 */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;let acD=false,acZ=0,acP=-1,acN=0;
-function acNew(){acD=false;acZ=acN=0;const c=AC;AC=null;BP=CRW=JG=null;bvT=[-9,-9];BG.t=0;if(c)try{c.close().catch(()=>{})}catch(e){}audio()}
+function acNew(){acD=false;acZ=acN=0;const c=AC;AC=null;BP=CRW=JG=null;bvT=[-9,-9];bvL={};BG.t=0;if(c)try{c.close().catch(()=>{})}catch(e){}audio()}
 function acFix(){acZ=0;const c=AC;if(acN++<1)c.suspend().then(()=>c.resume()).catch(()=>{});else acNew()}
 for(const k of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(k,()=>{if(acD&&AC&&k!=='pointerdown')acNew();else if(!live())audio();else if(acZ>1&&k==='pointerdown')acFix()},true);
 setInterval(()=>{if(!live()||document.hidden){acZ=0;acP=-1;return}const t=AC.currentTime;if(t===acP)acZ++;else{acZ=0;acN=0}acP=t},700);
