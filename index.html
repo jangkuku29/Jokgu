@@ -1735,7 +1735,7 @@ function nextIdx(){if(state!=='play'||poss!==0||serving)return DR&&DR.idx!=null?
   if(me.rl<2&&touch===1&&last!==me)return 1;   /* 수비수도 두 번째 공은 토스로 잇는다 */
   if(last!==me&&touch<3){const r=reachOf(me,.6);pl=me;if(r&&r.q.need<P.rc)return touch}
   return me.rl===3?2:me.rl===2?(touch<1?1:2):Math.min(2,touch+1)}
-const BT=i=>charge&&!NET.q&&!isServe()?aimAt(me,i,charge.dx,charge.dy):taOf(me,i);
+const BT=i=>charge&&!NET.q&&!svA()?aimAt(me,i,charge.dx,charge.dy):taOf(me,i);
 /* 큰 공격이 여러 개면 돌아가며 쓴다 */
 const strongTy=()=>{const L=my3(me);if(L){const S=L.map(k=>BIGP[k]).filter(Boolean);return S.length?S[tid%S.length]:['roll','over','spike'][tid%3]}if(MC&&MC.story){const S=[...new Set(ST.sk.map(k=>BIGP[k]).filter(Boolean))];return S.length?S[tid%S.length]:'spike'}return strong1()},strong1=()=>SKL[0]==='roll'||SKL[0]==='over'?SKL[0]:'spike';
 /* 내 몸이 닿을 수 있는 공. 공격은 높은 공을 차고, 안 되면 넘기기로 */
@@ -2600,7 +2600,7 @@ let charge=null,tap=null,ptr=null;const keys={};
 /* 받기 게이지는 짧다. 끝까지 차면 거기서 멈춘다 */
 /* 레벨이 높을수록 천천히 차서 방향을 고칠 시간이 생긴다 */
 const gLv=()=>1+.0125*((me.lv?lvOf(me.lv):1)-1);
-const gv=()=>{if(!charge)return 0;const u=charge.u||0,F=charge.f||(charge.f=[P.gt*SK6('fg','foc'),P.gd*SK6('fd','foc')*gLv(),P.gt*SK6('fg','foc')*gLv()]),i=nextIdx();if(isServe()||i===2)return Math.min(1,u/F[0]);return Math.min(1,u/F[i?2:1]+(i?.15:.3))};
+const gv=()=>{if(!charge)return 0;const u=charge.u||0,F=charge.f||(charge.f=[P.gt*SK6('fg','foc'),P.gd*SK6('fd','foc')*gLv(),P.gt*SK6('fg','foc')*gLv()]),i=nextIdx();if(svW())return 0;/* 서브는 끝까지 차면 다시 내려온다. 오래 눌러도 검정에 붙어 있지 않는다 */if(isServe()){const k=u/F[0]%2;return k>1?2-k:k}if(i===2)return Math.min(1,u/F[0]);return Math.min(1,u/F[i?2:1]+(i?.15:.3))};
 const busy=()=>MODE==='home'||paused;
 const C=$('c');C.onpointerdown=e=>{if(busy())return;try{C.setPointerCapture(e.pointerId)}catch(_){}manual=true;drag={id:e.pointerId,x:e.clientX,y:e.clientY};tap={x:e.clientX,y:e.clientY,t:performance.now()};me.tx=me.x;me.tz=me.z};
 C.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10)tap=null;const k=17/Math.min(innerWidth,560);me.tx=cl(me.tx+(e.clientX-drag.x)*k*(1+zo*.5),-AX+.6,AX-.6);me.tz=cl(me.tz+(e.clientY-drag.y)*k*1.3*(1+zo*.5),.6,AZ-.7);drag.x=e.clientX;drag.y=e.clientY};
@@ -2608,12 +2608,12 @@ C.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;if(tap&&Math.hypot(e.
 C.onpointerup=()=>{if(tap&&!DR&&performance.now()-tap.t<300){let b=null,bd=46;for(const p of PS)if(!p.tm&&p.J){V.set(p.J.hip[0],p.J.hip[1]+.2,p.J.hip[2]).project(cam);const d=Math.hypot((V.x+1)/2*innerWidth-tap.x,(1-V.y)/2*innerHeight-tap.y);if(d<bd){bd=d;b=p}}if(b&&b!==me){if(MC&&MC.mode==='net')netSwap(b);else{setMe(b);say(ROLE[b.r]+' '+b.num+'번으로',1)}}}drag=tap=null;manual=false};
 C.onpointercancel=()=>{drag=tap=null;manual=false};
 {const b=$('rcv');b.onpointerdown=e=>{e.preventDefault();if(busy())return;try{b.setPointerCapture(e.pointerId)}catch(_){}press(e.clientX,e.clientY);ptr=[[performance.now(),e.clientX,e.clientY]]};
-  b.onpointermove=e=>{track(e.clientX,e.clientY);if(!charge){const f=far2()?null:flick(nextIdx()<2?56:24);if(f)toFake(f)}if(charge&&charge.x!=null){if(!isServe()&&nextIdx()<2){charge.x=cl(charge.x,e.clientX-70,e.clientX+70);charge.y=cl(charge.y,e.clientY-70,e.clientY+150)}charge.dx=cl((e.clientX-charge.x)/70,-1,1);charge.dy=cl((e.clientY-charge.y)/70,-1,1);charge.ry=(e.clientY-charge.y)/70}};b.onpointerup=e=>{track(e.clientX,e.clientY);release();ptr=null};b.onpointercancel=()=>{btnUp(b);charge=ptr=null};b.oncontextmenu=e=>e.preventDefault()}
+  b.onpointermove=e=>{track(e.clientX,e.clientY);if(!charge){const f=far2()?null:flick(nextIdx()<2?56:24);if(f)toFake(f)}if(charge&&charge.x!=null){if(!svA()&&nextIdx()<2){charge.x=cl(charge.x,e.clientX-70,e.clientX+70);charge.y=cl(charge.y,e.clientY-70,e.clientY+150)}charge.dx=cl((e.clientX-charge.x)/70,-1,1);charge.dy=cl((e.clientY-charge.y)/70,-1,1);charge.ry=(e.clientY-charge.y)/70}};b.onpointerup=e=>{track(e.clientX,e.clientY);release();ptr=null};b.onpointercancel=()=>{btnUp(b);charge=ptr=null};b.oncontextmenu=e=>e.preventDefault()}
 /* 받기: 게이지 가운데(40~78%)는 어디서 떼도 세터 자리. 넘쳐도 네트 앞에서 멈춘다 */
 const rcL=(g,D)=>{if(g>=BK())return D*1.25;const c=.59,h=HWD(),x=Math.abs(g-c)-h;return x<=0?D:D*Math.max(.35,1+Math.sign(g-c)*x*SK6('sl','tim'))};
 const tossAim=g=>{const B=BT(nextIdx()),ox=me.x,oz=me.z-.2,bx=B[0]-ox,bz=B[1]-oz,D=Math.max(.8,Math.hypot(bx,bz)),L=rcL(g,D);return{p:[ox+bx/D*L,oz+bz/D*L],D}};
 /* 지금 조준을 남겨 둔다: 공격수가 그쪽으로 미리 뛰고, 친구 폰에도 보인다 */
-function taKeep(){if(!charge||isServe())return;const i=nextIdx();if(i>1)return;const o=me.ti===i&&me.ta,n=aimAt(me,i,charge.dx,charge.dy);me.ta=n;me.ti=i;if(NET.guest&&(!NET.taS||tick-NET.taT>24)&&(!o||!NET.taS||Math.hypot(n[0]-NET.taS[0],n[1]-NET.taS[1])>.15)){NET.taS=n;NET.taT=tick;NET.tx({k:'ta',i,v:n})}}
+function taKeep(){if(!charge||svA())return;const i=nextIdx();if(i>1)return;const o=me.ti===i&&me.ta,n=aimAt(me,i,charge.dx,charge.dy);me.ta=n;me.ti=i;if(NET.guest&&(!NET.taS||tick-NET.taT>24)&&(!o||!NET.taS||Math.hypot(n[0]-NET.taS[0],n[1]-NET.taS[1])>.15)){NET.taS=n;NET.taT=tick;NET.tx({k:'ta',i,v:n})}}
 const goalG=()=>.59;
 const aimCol=(g,a)=>{const B=BT(nextIdx()),d=Math.hypot(a[0]-B[0],a[1]-B[1]);return g>=BK()?'#111111':d<.6?'#4ee06d':g<goalG()?'#ffffff':'#ff8a2a'};
 /* 공격 조준: 옆으로 끌면 방향, 아래로 끌면 네트 바로 앞까지, 위로 천천히 끌면 깊게 */
@@ -2622,11 +2622,13 @@ const sendAim=(g,dx,z0,k,z1=7)=>[cl(me.x*k+dx*3.2,-3,3),g<BK()?-mix(z0,z1,g/BK()
 /* 수비수의 토스는 위로 끌어 거리를 맞추므로, 휙 튕겨도 넘기지 않는다 */
 const far2=()=>nextIdx()===1&&me.rl<2;
 const isServe=()=>serving===1&&server()===me;
+/* 내 서브 차례인데 아직 호각 전. 이때 누르고 있어도 게이지는 차지 않고, 호각이 울리면 0부터 찬다 */
+const svW=()=>state==='wait'&&!demo&&server()===me,svA=()=>isServe()||svW();
 /* 토스 게이지가 끝까지 찼을 때 상대 쪽(위)으로 밀면 그 방향으로 페인트 넘기기 */
-const maxFk=()=>charge&&!isServe()&&nextIdx()===1&&gv()>=BK()&&charge.dy<-.2?[cl(charge.dx*2.9,-2.9,2.9),-mix(2,6,cl((-charge.dy-.2)/.8,0,1))]:null;
-const isOver=()=>!!charge&&!isServe()&&nextIdx()<2&&(charge.ry??charge.dy)<-1.6;
+const maxFk=()=>charge&&!svA()&&nextIdx()===1&&gv()>=BK()&&charge.dy<-.2?[cl(charge.dx*2.9,-2.9,2.9),-mix(2,6,cl((-charge.dy-.2)/.8,0,1))]:null;
+const isOver=()=>!!charge&&!svA()&&nextIdx()<2&&(charge.ry??charge.dy)<-1.6;
 const aimNow=()=>{const g=gv(),blk=g>=BK(),i=nextIdx();
-  if(isServe())return{p:svNow==='drop'?sendAim(g,charge.dx,1.5,.3,3.4):sendAim(g,charge.dx,1.6,.3),col:blk?'#111111':'#ffd43a',h:SV[svNow].h};
+  if(svA())return{p:svNow==='drop'?sendAim(g,charge.dx,1.5,.3,3.4):sendAim(g,charge.dx,1.6,.3),col:blk?'#111111':'#ffd43a',h:SV[svNow].h};
   if(i===2)return{p:atkAim(g,charge.dx,charge.dy),col:blk?'#111111':g>=.65?'#ff8a2a':g>=.4?'#4ee06d':'#ffffff',h:g>=.65?.9:1.5};
   {const k=maxFk();if(k)return{p:k,col:'#c08bff',h:1.1}}
   if(isOver())return{p:sendAim(g,charge.dx,1.1,.8),col:blk?'#111111':'#c08bff',h:2.4};
@@ -2640,7 +2642,7 @@ const spinFl=()=>{if(!ptr||ptr.length<2||!charge||performance.now()-charge.t<220
 /* 버튼이 실제로 눌리는 느낌: 누르면 들어가고, 떼거나 찰 때 튕겨 나온다 */
 function btnDn(b){b.classList.remove('bup');b.classList.add('dn')}
 function btnUp(b){if(!b.classList.contains('dn'))return;b.classList.remove('dn','bup');void b.offsetWidth;b.classList.add('bup');clearTimeout(b.upT);b.upT=setTimeout(()=>b.classList.remove('bup'),320)}
-function press(x,y){btnDn($('rcv'));audio();queued=null;if(me.sw&&me.sw.kind!=='serve'&&me.sw.ty!=='dive'&&me.sw.i>me.sw.n+(me.sw.miss?0:30))me.sw=null;me.ta=null;charge={t:performance.now(),x,y,dx:0,dy:0,ts:state==='play'&&!poss&&!serving&&who===me?touch:-1,rc:!isServe()&&!(state==='wait'&&server()===me)&&nextIdx()===0}}
+function press(x,y){btnDn($('rcv'));audio();queued=null;if(me.sw&&me.sw.kind!=='serve'&&me.sw.ty!=='dive'&&me.sw.i>me.sw.n+(me.sw.miss?0:30))me.sw=null;me.ta=null;charge={t:performance.now(),x,y,dx:0,dy:0,ts:state==='play'&&!poss&&!serving&&who===me?touch:-1,rc:!svA()&&nextIdx()===0}}
 function release(auto){btnUp($('rcv'));if(!charge)return;pl=me;taKeep();const i=nextIdx(),g=auto===1&&!i?Math.min(gv(),BK()-.02):gv();   /* 공이 와서 저절로 찰 때는 검정이 되지 않는다 */
   if(isServe()){const sp=spinFl(),a=aimNow().p;charge=null;launch(me,svNow,g,a);if(me.sw)me.sw.spo=sp;showServe();pl=me;return}
   const f=maxFk()||(far2()?null:flick(i<2?56:24)),at=i===2,sp=at&&!f?spinFl():null,mode=at?(f?'hine':'atk'):f?'fake':isOver()?'over':'lift',a=f?(at?[f[0],-2.3]:f):aimNow().p;charge=null;
@@ -2759,7 +2761,7 @@ setInterval(()=>{if(!live()||document.hidden){acZ=0;acP=-1;return}const t=AC.cur
 {const g=document.createElement('button');g.id='gate';g.innerHTML='<span>화면을 눌러 시작</span>';const off=()=>{g.remove();document.body.classList.remove('gated')};
   const st=document.createElement('style');st.textContent='#gate{position:fixed;inset:0;z-index:70;border:0;background:none;padding:0;cursor:pointer}#gate span{position:absolute;left:50%;bottom:20%;transform:translateX(-50%);white-space:nowrap;font-size:22px;font-weight:900;line-height:1;font-family:inherit;color:#14261c;background:#fffdf4;border:3px solid #14261c;border-radius:16px;padding:16px 26px;box-shadow:0 4px 0 #14261c}.gated #home nav,.gated #hset{visibility:hidden}';document.head.append(st);
   setTimeout(()=>{if(!SET.bgm||MODE!=='home')return;document.body.classList.add('gated');document.body.append(g);g.onclick=()=>{audio();off()};audio();if(live())off();else if(AC)AC.addEventListener('statechange',()=>{if(live())off()})},0)}
-document.addEventListener('visibilitychange',()=>{if(AC){if(document.hidden){AC.suspend();acD=IOS}else AC.resume()}});
+document.addEventListener('visibilitychange',()=>{if(AC){const q=document.hidden?(acD=IOS,AC.suspend()):AC.resume();q&&q.catch&&q.catch(()=>{})}});
 /* ===== 6. 화면 ===== */
 const pb=$('pb'),HTM=(p,h)=>{const d=document.createElement('div');d.innerHTML=h;p.appendChild(d);return d},on=(d,s,f)=>d.querySelectorAll(s).forEach(e=>e.onclick=()=>f(e.dataset,e)),pc=v=>Math.round(v*100);
 const meter=(f,c)=>`<div class="meter"><i style="width:${pc(cl(f,0,1))}%;background:${c||'var(--blue)'}"></i></div>`,stc=v=>v<20?'#e5453a':v<50?'#ffb020':'#35b653';
@@ -2868,7 +2870,7 @@ SCR.look={t:'꾸미기',b:'me',f(p){const L=ME.look,sw=(k,a)=>`<div class="fld">
 let hpTab=0;
 SCR.help={t:'도움말',b:'home',f(p){const T=['조작','규칙','포지션','기술'],B=[
  `<div class="card"><h3>움직이기</h3><p>화면 아무 곳이나 손가락으로 끌어요. 노란 세모가 있는 선수가 나예요. 우리 선수를 톡 치면 그 선수로 바뀌어요.</p><p>컴퓨터에서는 방향키로 움직이고 스페이스바로 차요. 스페이스바를 누른 채 방향키를 누르면 공 방향이 바뀌어요.</p></div><div class="card"><h3>버튼 하나로 모두</h3><p>오른쪽 아래 버튼은 상황에 따라 <b>서브, 받기, 토스, 공격</b>으로 바뀌어요. 누르면 화살표가 길어지고, 떼면 화살표 끝으로 공이 가요. 누른 채 좌우로 끌면 방향이 바뀌어요.</p><p>공격은 <b>아래로 끌면 네트 바로 앞</b>, 위로 천천히 끌면 깊은 곳까지 조준돼요.</p></div><div class="card"><h3>받기와 토스 방향</h3><p>버튼을 <b>누른 채 끌면</b> 공이 떨어질 곳이 움직여요. 가만히 누르면 중앙이에요.</p><ul><li><b>왼쪽</b>: 왼쪽 &nbsp; <b>오른쪽</b>: 세터 쪽</li><li><b>위</b>: 네트 가까이 &nbsp; <b>아래</b>: 네트에서 멀리</li></ul><p>누르고 있는 동안은 몇 번이든 바꿀 수 있어요. 레벨이 높을수록 게이지가 천천히 차서 고칠 시간이 길어요. 끝까지 차면 거기서 멈춰요.</p><p><b>페인트 넘기기</b>: 토스 게이지가 끝까지(검정) 찼을 때 <b>위쪽</b>으로 밀고 떼면, 민 방향으로 상대 코트에 살짝 넘겨요. 왼쪽 위, 오른쪽 위도 돼요.</p><p class="mut">컴퓨터에서는 스페이스바를 누른 채 방향키예요.</p></div>
-  <div class="card"><h3>게이지 색</h3><ul><li><b>초록</b>: 받기와 토스는 여기서 떼면 딱 맞아요</li><li><b>주황</b>: 공격이 제일 세요</li><li><b>검정</b>: 너무 세서 빗나가거나 나가요</li></ul></div><div class="card"><h3>스핀</h3><p>공격과 서브는 떼기 직전에 손가락을 <b>휙 긋는 방향</b>으로 회전이 걸려요. 날아가는 공의 꼬리 색으로 알아봐요.</p><ul><li><b>아래로 = 앞회전</b> (빨강): 빨리 떨어지고 쭉 뻗어요</li><li><b>옆으로 = 옆회전</b> (노랑): 휘고, 튈 때 그쪽으로 꺾여요</li><li><b>위로 = 역회전</b> (파랑): 튄 뒤 죽어요. 공격에서는 살짝 놓기예요</li></ul><p class="mut">스핀을 걸면 조준이 조금 더 흔들려요</p></div><div class="card"><h3>속이기</h3><ul><li><b>올리는 척 공격</b>: 토스 버튼을 누르고 있다가 공이 닿기 직전에 위로 휙 튕기며 떼요</li><li><b>살짝 놓기</b>: 공격 버튼을 위로 휙 튕겨요</li><li><b>넘기기</b>: 받기나 토스 때 위로 <b>아주 길게</b> 끌면 화살표가 보라색이 되고 네트를 넘어가요</li></ul></div>
+  <div class="card"><h3>게이지 색</h3><ul><li><b>초록</b>: 받기와 토스는 여기서 떼면 딱 맞아요</li><li><b>주황</b>: 공격이 제일 세요</li><li><b>검정</b>: 너무 세서 빗나가거나 나가요</li><li>서브 게이지는 심판이 호각을 분 뒤부터 차고, 끝까지 차면 다시 내려와요</li></ul></div><div class="card"><h3>스핀</h3><p>공격과 서브는 떼기 직전에 손가락을 <b>휙 긋는 방향</b>으로 회전이 걸려요. 날아가는 공의 꼬리 색으로 알아봐요.</p><ul><li><b>아래로 = 앞회전</b> (빨강): 빨리 떨어지고 쭉 뻗어요</li><li><b>옆으로 = 옆회전</b> (노랑): 휘고, 튈 때 그쪽으로 꺾여요</li><li><b>위로 = 역회전</b> (파랑): 튄 뒤 죽어요. 공격에서는 살짝 놓기예요</li></ul><p class="mut">스핀을 걸면 조준이 조금 더 흔들려요</p></div><div class="card"><h3>속이기</h3><ul><li><b>올리는 척 공격</b>: 토스 버튼을 누르고 있다가 공이 닿기 직전에 위로 휙 튕기며 떼요</li><li><b>살짝 놓기</b>: 공격 버튼을 위로 휙 튕겨요</li><li><b>넘기기</b>: 받기나 토스 때 위로 <b>아주 길게</b> 끌면 화살표가 보라색이 되고 네트를 넘어가요</li></ul></div>
   <div class="card"><h3>공의 길</h3><p>노란 원은 처음 떨어질 자리, 주황 원은 한 번 튄 뒤 두 번째로 떨어질 자리예요. 주황 원에 닿기 전에 받아야 해요.</p></div>`,
  `<div class="card"><h3>한 랠리</h3><ul><li>발과 머리만 써요. 우리 팀은 세 번 안에 넘겨야 해요</li><li>같은 선수가 연달아 두 번 찰 수 없어요</li><li>공이 멀 때 누르면 <b>몸을 던져</b> 받아요. 세 걸음 거리까지 닿지만 일어나는 동안은 못 움직여요</li><li>수비 자리는 뒤쪽 긴 공을 좌수비와 우수비가, 왼쪽 앞을 <b>공격수</b>가, 오른쪽 앞을 <b>세터</b>가 맡아요. 짧은 공은 둘 중 가까운 쪽이 뛰어들어요</li><li>상대가 공을 띄우면 수비는 짧게, 중간, 길게 중 하나를 예상하고 자리를 옮겨요. 차기 직전에 앞줄이 나와 있으면 길게, 물러나 있으면 <b>살짝 놓기</b>가 잘 통해요. 같은 공격만 하면 읽혀요</li><li><b>MY</b>를 누르면 "마이!!"를 외치고 다음 공은 내가 맡아요. 동료는 비켜 줘요. 한 번 더 누르면 취소예요</li><li>수비수도 두 번째 공은 <b>토스</b>로 이어요. 바로 넘기고 싶으면 버튼을 누른 채 위로 길게 끌어 화살표가 보라색일 때 떼세요</li><li>한 사람이 찬 뒤 공은 한 번까지 튀어도 돼요. 두 번 튀면 실점이에요</li><li>공이 네트에 걸리거나 코트 밖에 떨어지면 실점이에요</li><li>우리 코트에 튄 공이 <b>아무도 안 닿고</b> 네트를 넘어가면 아웃, 실점이에요. 튄 공은 꼭 다시 차서 넘겨야 해요</li><li>심판은 최강부와 일반부가 네트 양옆 <b>2명</b>, 관내부가 <b>1명</b>이에요. 점수가 나면 이긴 팀 쪽으로 팔을 뻗어요</li><li>코트 안에 한 번 튄 공이 관중석을 넘어가면 그대로 때린 팀의 득점이에요. 받다가 관중석으로 넘겨도 실점이에요</li></ul></div><div class="card"><h3>점수</h3><ul><li>득점한 팀이 서브해요. 서브 차례가 바뀔 때마다 서브할 선수도 바뀌어요</li><li>한 세트 점수는 설정에서 5, 11, 15점 중에 골라요. 2점 차가 나야 끝나고, 길어져도 4점까지만 더 가요</li><li>두 세트를 먼저 이기면 경기에서 이겨요</li></ul></div><div class="card"><h3>체력과 작전타임</h3><p>뛰고 찰수록 체력이 줄어요. 50% 아래면 능력이 85%, 20% 아래면 70%가 돼요. 일시정지에서 세트마다 한 번 작전타임을 쓰면 체력이 15 올라가고 상대 흐름이 끊겨요. 동료도 바꿀 수 있어요.</p></div>`,
  ROLE.map((n,i)=>`<div class="card slot"><canvas width="208" height="208" data-c="${['roll','fake','hrecv','dig'][i]}"></canvas><div><h3>${n}</h3><p class="sm">${ROLED[i]}</p><p class="mut">중요한 능력: ${Object.entries(OVW[i]).filter(q=>q[1]>=.2).sort((a,b)=>b[1]-a[1]).map(q=>SIXN[q[0]]).join(', ')}</p></div></div>`).join('')+`<div class="card"><h3>환상의 호흡</h3><p>세터의 토스와 공격수의 공격을 더해 140이 넘으면 공격 코인이 10% 더 자주 발동해요.</p></div>`,
@@ -3125,7 +3127,7 @@ let LT=0,LP=0,LAZ=Math.PI,LTM=null,LSPIN=true;
 /* 머리 고르는 칸: 지금 얼굴에 씌워 본 그림. 한 번 그린 건 다시 쓴다 */
 const HTH=new Map();let HTI=0;
 function hairThumb(cv,L,hs){const c=cv.getContext('2d'),k=[hs,L.hb,L.top>3?L.top:0,L.hair,L.skin,L.eye,L.brow,L.fc,L.es,L.et,L.nose,L.ns,L.mouth,L.beard,L.iris].join(),o=HTH.get(k);if(o){c.drawImage(o,0,0);return true}const b=document.createElement('canvas'),t=document.createElement('canvas');b.width=b.height=230;t.width=t.height=cv.width;if(!shot(b,{look:{...L,hs,acc:[]},...HMC(),num:'',bust:true,br:L.hb?.40:0,az:Math.PI-.62}))return true;t.getContext('2d').drawImage(b,38,0,154,154,0,0,cv.width,cv.width);if(HTH.size>64)HTH.delete(HTH.keys().next().value);HTH.set(k,t);c.drawImage(t,0,0);return false}
-const lookDef=L=>{const D={fc:0,es:1,et:1,er:1,dl:0,fp:0,ns:2,ht:2,bw:1,hk:1,brow:0,ck:1,sock:0,iris:null,boot:0};for(const k in D)if(L[k]===undefined)L[k]=D[k];return L};
+const lookDef=L=>{const D={fc:0,es:1,et:1,er:1,dl:0,fp:0,ns:2,ht:2,bw:1,hk:1,brow:0,ck:1,sock:0,iris:null,boot:0};for(const k in D)if(L[k]===undefined)L[k]=D[k];if(!Array.isArray(L.acc))L.acc=[];return L};
 SCR.look={t:'꾸미기',b:'me',f(p){const L=lookDef(ME.look);clearInterval(LTM);
   const val=(t,k,a)=>t==='c'?`<div class="sws">${a.map(c=>`<button data-k="${k}" data-v="${c}" aria-label="${c}" aria-pressed="${(L[k]??(k==='iris'?IRIS[0]:''))===c}" style="background:${c}"></button>`).join('')}</div>`
     :t==='h'?`<div class="hgr">${a.map(x=>`<button data-o="${k}" data-v="${x[0]}" aria-pressed="${(L[k]|0)===x[0]}"><canvas width="150" height="150" data-h="${x[0]}"></canvas>${x[1]}</button>`).join('')}</div>`
@@ -4302,17 +4304,20 @@ function advance(dt){
 function frame(dt,now){
   const go=MODE!=='home';
   if(go&&!paused){const kx=(keys.ArrowRight||0)-(keys.ArrowLeft||0),kz=(keys.ArrowDown||0)-(keys.ArrowUp||0);manual=!!(drag||kx||kz);if(charge&&charge.x==null){/* 게이지 중 방향키 = 조준. 뛰느라 누르고 있던 키는 잠깐 봐준다 */if(!charge.k0)charge.k0={...keys};for(const k in charge.k0)if(!keys[k])delete charge.k0[k];const kv=k=>keys[k]&&(!charge.k0[k]||(charge.u||0)>.16)?1:0,q=2.4*Math.min(dt,.034);charge.dx=cl(charge.dx+(kv('ArrowRight')-kv('ArrowLeft'))*q,-1,1);charge.ry=cl((charge.ry||0)+(kv('ArrowDown')-kv('ArrowUp'))*q,-2,1);charge.dy=cl(charge.ry,-1,1)}if((kx||kz)&&charge){if(!charge.st&&!me.sw){charge.st=1;me.tx=cl(me.x+me.vx*.08,-AX+.6,AX-.6);me.tz=cl(me.z+me.vz*.08,.6,AZ-.7)}}else if(kx||kz){me.tx=cl(me.x+kx*1.2,-AX+.6,AX-.6);me.tz=cl(me.z+kz*1.2,.6,AZ-.7)}}
-  if(charge&&!(go&&paused))charge.u=(charge.u||0)+Math.min(dt,.034);
+  if(charge&&!(go&&paused))charge.u=svW()?0:(charge.u||0)+Math.min(dt,.034);
   advance(dt);NET.f&&NET.f();if($('panel').hidden||$('panel').clientHeight<innerHeight)draw(now,paused&&go?0:dt);
   if(MODE==='home')return;
   if(!paused){if(msgT>0){if((msgT-=dt)<=0)$('msg').textContent=''}if(msgT<=0&&MQ.length)say(MQ.shift(),1.3)}
   if((staT-=dt)<0){staT=.3;staBar()}
-  const G=gv(),i=nextIdx(),pg=$('pg');pg.hidden=!charge;const lb=isServe()||state==='wait'&&server()===me&&!demo?'서브':maxFk()?'페인트':['받기','토스','공격'][i];if($('rcv').textContent!==lb)$('rcv').textContent=lb;
-  if(charge){let bg;const K=(BK()*100).toFixed(1),H6=HWD();if(isServe())bg='#fff3b8 0%,#ffb21f 93%,#111 93%';else if(i===2)bg='#e6f3fb 40%,#35b653 40% 65%,#ff8a2a 65% 93%,#111 93%';else if(isOver())bg='#e3d2ff 0%,#a866ff 93%,#111 93%';else{const a=(59-H6*100).toFixed(1),b=(59+H6*100).toFixed(1);bg=`#ffd9cc 0%,#e6f3fb ${a}%,#35b653 ${a}% ${b}%,#ff8a2a ${b}% 93%,#111 93%`}
+  const G=gv(),i=nextIdx(),pg=$('pg');pg.hidden=!charge;const lb=svA()?'서브':maxFk()?'페인트':['받기','토스','공격'][i];if($('rcv').textContent!==lb)$('rcv').textContent=lb;
+  if(charge){let bg;const K=(BK()*100).toFixed(1),H6=HWD();if(svA())bg='#fff3b8 0%,#ffb21f 93%,#111 93%';else if(i===2)bg='#e6f3fb 40%,#35b653 40% 65%,#ff8a2a 65% 93%,#111 93%';else if(isOver())bg='#e3d2ff 0%,#a866ff 93%,#111 93%';else{const a=(59-H6*100).toFixed(1),b=(59+H6*100).toFixed(1);bg=`#ffd9cc 0%,#e6f3fb ${a}%,#35b653 ${a}% ${b}%,#ff8a2a ${b}% 93%,#111 93%`}
     bg=bg.replace(/93%/g,K+'%');pg.style.background=`linear-gradient(90deg,${bg})`;V.set(joints.neck[0],joints.neck[1]+.62,joints.neck[2]).project(cam);pg.style.transform=`translate(${cl((V.x+1)/2*innerWidth,66,innerWidth-66)}px,${(1-V.y)/2*innerHeight-8}px)`;pg.firstChild.style.left=G*95+'%'}
   $('rcv').classList.toggle('on',!!ready);$('my').hidden=!!DR&&!DR.st.my;showMy();
-  {const J=$('jk'),o=!!charge&&!isServe();if(J.hidden===o)J.hidden=!o;if(o){const k=J.lastChild;k.style.transform=`translate(${charge.dx*46}px,${charge.dy*46}px)`;k.style.opacity=.25+.75*Math.min(1,Math.hypot(charge.dx,charge.dy)*2)}}}
+  {const J=$('jk'),o=!!charge&&!svA();if(J.hidden===o)J.hidden=!o;if(o){const k=J.lastChild;k.style.transform=`translate(${charge.dx*46}px,${charge.dy*46}px)`;k.style.opacity=.25+.75*Math.min(1,Math.hypot(charge.dx,charge.dy)*2)}}}
 window.__t={shot,TYn:()=>Object.keys(TY),HOMEC,KITX,mkBody,bgmWant,BPk:()=>BP&&BP.k,CRW:()=>CRW,SNB,vsay,vnPlay,CH,setVenue,refN,refSig,RFS:()=>RFS,maxFk,stMatch,VS,TROS,troHas,tnNew,tnGo,tnEnd,tro,setSets(a){sets=a},MS:()=>MS,HRO:()=>HRO,heroLoad,dressAll,mcGo,critP,BN:()=>BN,aiSub,MQ,TRD,BUBS:()=>BUBS,SW,swGo,fxAtk,netSnap,netApply,NET,ren,gv,hqT(){const q=hq(0,.5,BT(0),'lift',2.5);return q?{t:q.n*DT,x:q.x,z:q.z}:null},get paused(){return paused},MC:()=>MC,ST:()=>ST,vnTap,vnSkip,vnBack,vnExit,get SVN(){return SVN},fxOn:()=>FXR.filter(r=>r.on).length,step,solve,get spn(){return spn},sc:()=>sc,sco:()=>sc,get AC(){return AC},BUS,VB,audio,sfx,hit,vox,myShout,bgmTick,ptSnd,nextIdx,PS,SHD:()=>[shD,GS[0].d===shD&&poss===0||GS[1].d===shD&&poss===1],get srvP(){return server()},get me(){return me},SET,P,ME,SCR,LES,log,setMe,startMatch,startTut,open2,home,coin,shot,SK,hook(f){dbgHit=f},setDemo(v){demo=v},get DR(){return DR},SPOT,taOf,aimAt,SKQ:()=>me.ta,netRoom,netLost,get hz(){return NET.hz},get who(){return who},get sc(){return sc},get sets(){return sets},get tq(){return tq},get by(){return by},get CL(){return CL},set CL(v){CL=v},get RES(){return RES},newClub,cam,frame,ball,setOv(t,o){PS.forEach(p=>{if(p.tm===t&&!p.hero){p.ov=o;tune(p)}})},get s(){return{state,touch,bn,poss,serving,srv,land,MODE,paused,msg:$('msg').textContent,zo,hold,tick,setNo}},stop(){off=true}};let off=false;
+/* 폰이 그래픽을 끊으면(메모리 부족, 다른 앱에 다녀옴) 화면이 하얗거나 까매진다. 안 보이는 동안 점수를 잃지 않게 멈추고, 돌아오면 이어서 한다 */
+{const c=$('c');let t=0;c.addEventListener('webglcontextlost',e=>{e.preventDefault();if(MODE!=='home'&&!paused&&!RP&&state!=='over'&&!(MC&&MC.mode==='net'))pauseOpen('화면이 잠깐 끊겨서 멈췄어요. 경기장이 다시 보이면 계속하기를 누르세요.');clearTimeout(t);t=setTimeout(()=>{const z=$('err');z.textContent='화면이 돌아오지 않아요. 새로고침해 주세요. 스토리와 내 기록은 저장돼 있어요.';z.style.zIndex=99;z.hidden=false},6000)});
+  c.addEventListener('webglcontextrestored',()=>{clearTimeout(t);$('err').hidden=true;size()})}
 function loop(t){if(off)return;requestAnimationFrame(loop);const raw=(t-last0)/1000||0,dt=Math.min(.04,raw);last0=t;
   /* 느린 폰에서는 화면 해상도를 낮춰 끊김을 줄인다 */
   if(MODE!=='home'&&!paused&&raw<.2){slowN++;slowT+=raw;if(slowN>=100){if(slowT/slowN>1/43&&PRX>1.01){PRX=Math.max(1,PRX-.35);size()}slowN=slowT=0}}
