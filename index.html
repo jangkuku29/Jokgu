@@ -1368,7 +1368,7 @@ const rv0=p=>p.lv?P.rv*tI(T6.rv,LVk(p,'reach'))*(.5+.5*p.f)*(isMe(p)?1+(p.s6.AGI
 const erOf=(p,k,d)=>cl(1-(p.s6[k]-(isMe(p)?60:p.ov))/d,.6,1.45)*(isMe(p)?1/p.f:p.k.er);
 const spd=(p,k)=>cl(1-(p.s6[k]-60)/300,.86,1.08);
 const flip=()=>{for(const q of[ball.p,ball.v,ball.w]){q[0]*=-1;q[2]*=-1}if(ball.kn)ball.kn*=-1};
-const asP=(p,f)=>{pl=p;if(p.tm)flip();const r=f();if(p.tm)flip();return r};
+const asP=(p,f)=>{pl=p;if(p.tm)flip();try{return f()}finally{if(p.tm)flip()}};   // 안에서 무슨 오류가 나도 공은 꼭 제자리로 돌려놓는다
 const mem0=()=>[{x:0,z:5,c:0},{x:0,z:5,c:0}];
 let rh=0,poss=0,touch=0,bn=0,last=null,sent=null,who=null,serving=0,srv=0,srvT=0,tid=0,by='',fkTick=0,react=.3,fakes=[0,0],mem=mem0(),fkLead=0,sc=[0,0],sets=[0,0],setNo=1,setBrk=false,paused=false,MODE='home',DR=null;
 let state='wait',timer=.6,demo=false,slow=false,hold=0,tick=0,land=null,msgT=0,shake=0,net=0,lastGap=0,manual=false,ready=false,punch=0,smash=null,tq=null,queued=null,fz=0,fx2=0,zo=0,svNow='safe';
@@ -1623,7 +1623,7 @@ function contact(p,s){
       let H=(hum?P.th:3.2)*(bad?.8:1);if(id==='high')H=Math.max(H,3.2)+1;if(id==='quick')H=2.35;if(!hum&&!bad&&!DR){const h=PS[t*4+3];if(h!==p&&isMe(h)&&!h.off)H=Math.max(H,3.3)+.3*cl(Math.abs(h.x+.65-tx)-.7,0,2)}Object.assign(ball,solve(ball.p,tx,tz,flight(ball.p[1],Math.max(ball.p[1]+.5,H)),-3,tz<-.1));
       const d=dSpot(tx,tz,p);tq={d,high:id==='high'};{const T=TZN[t];T.z=tzOf(tx);T.tn=atkN;T.t=tick;for(let i=0;i<3;i++)T.n[i]*=.84;T.n[T.z]+=1}COMBO[t]=id==='blade'||id==='quick'||id==='back'||id==='topset'?id:null;if(id==='back'&&!DR){const G=tzGuess(1-t);G.z=(TZN[t].z+1+rI(2))%3;G.c=.85;G.d=.5}/* 백토스: 상대가 다른 자리로 쏠리고, 늦게 알아챈다 */
       if(hum)say((id?SK[id].n+'!! ':s.ty==='head'?'머리로 ':'')+(bad?'너무 세요!':d<.5?'완벽한 토스!!':d<1.05?'좋은 토스!':d<1.9?'아쉬운 토스':'빗나간 토스'),1);else if(id)say(pre+SK[id].n+'!',.9);fakes[t]=Math.max(0,fakes[t]-.5);ev('hit',{p,s,mode,d,ta:tsAt(p)})}
-    touch++;last=p;bn=0;hold=.025;punch=.2;hit(.28,s.ty==='head');return id?.55:tq&&tq.d<.5&&hum?.35:0}
+    touch++;last=p;bn=0;hold=.025;punch=.2;hit(.28);return id?.55:tq&&tq.d<.5&&hum?.35:0}
   /* 여기부터 상대 코트로 넘기는 공 */
   let big=.35;fkLead=0;const qk=(COMBO[t]==='quick'?.12:COMBO[t]==='back'?.08:0)+(FT[t]?.1:0),calm=COMBO[t]==='topset'?.4:1;
   if(mode==='serve'){const S=SV[s.k];id=trig(p,'serve',k=>k===s.k);if(sp)spn=sp.k;const e=S.er*(sp?1.35:1)*(id==='safe'?0:hum?1:.6)*(hum?erOf(p,'SRV',100):p.k.er);if(bad)tz=-rnd(7.85,9);else{tx+=rnd(-e,e);tz+=rnd(-e,e)}if(id==='lob')tz=-rnd(6.8,7.2);if(id==='drop'&&!bad)tz=-rnd(1.7,2.2);
@@ -1647,7 +1647,7 @@ function contact(p,s){
   if(mode==='atk'||mode==='fake'){const M=mem[t],L2=s.g>=.65?2.6:1.2,a=[-tx*(1+L2/8),-tz+L2];if(mode==='fake'){a[0]=-s.fk[0];a[1]=-s.fk[1]+1.2}   // 같은 곳으로 또 오면 상대가 자리를 잡고 기다린다
       const same=Math.hypot(a[0]-M.x,a[1]-M.z)<1.5;M.c=cl(M.c+(same?.34:-.4),0,1);const k=same?.5:1;M.x=mix(M.x,a[0],k);M.z=mix(M.z,a[1],k)}
   if(p===me)sTy=mode==='atk'?s.ty==='push'?'spike':s.ty:mode==='hine'?'hine':'';if(mode!=='serve')mzAdd(p,s,mode,tx,tz);if(id==='bend'){const A=TZN[t];A.rn=atkN;A.rk=Math.min(A.rk||0,0)-.35}/* 꺾어차기: 읽고 있던 쪽이 오히려 헛짚는다 */if(mode!=='fake')dvAtk(p,mode==='serve'?.5:s.g||.5);ev('send',{p,s,mode,bad,tx,tz});
-  for(const q of PS)if(q.tm===t)q.ta=null;atkN++;by=mode;serving=0;poss=1-t;touch=0;last=sent=p;bn=0;tq=null;COMBO[t]=null;LK[t]=FT[t]=0;hold=big>1?.09:big>.45?.06:.03;shake=SET.shk?.2*big:0;punch=big;hit(big,!!s&&s.ty==='head');showServe();return big}
+  for(const q of PS)if(q.tm===t)q.ta=null;atkN++;by=mode;serving=0;poss=1-t;touch=0;last=sent=p;bn=0;tq=null;COMBO[t]=null;LK[t]=FT[t]=0;hold=big>1?.09:big>.45?.06:.03;shake=SET.shk?.2*big:0;punch=big;hit(big);showServe();return big}
 /* 자리마다 어디로 때렸는지 외운다. 같은 코스가 이어지면 c 가 오른다 */
 function mzAdd(p,s,mode,tx,tz){const A=TZN[p.tm];if(A.tn!==atkN||mode==='over')return;const M=MZ[p.tm][A.z],L2=mode==='atk'?s.g>=.65?2.6:1.2:.5,a=mode==='fake'?[-s.fk[0],-s.fk[1]+1.2]:[-tx*(1+L2/8),-tz+L2],same=M.n&&Math.hypot(a[0]-M.x,(a[1]-M.z)*.7)<1.6;
   A.rn=atkN;A.rk=M.n>1?same?M.c:-.6*M.c:0;/* 외운 코스 그대로 왔으면 +, 예상을 깼으면 - */A.rx=M.x;A.rz=M.z;M.c=cl(M.c+(same?.42:-.2),0,1);const k=!M.n?1:same?.45:M.c>.3?.3:.8;M.x=mix(M.x,a[0],k);M.z=mix(M.z,a[1],k);M.n++}
@@ -1773,7 +1773,6 @@ const angd=(a,b)=>{let d=(b-a)%(2*Math.PI);return d>Math.PI?d-2*Math.PI:d<-Math.
 const gaitOf=(v,bk)=>{const run=pl.rn,rate=mix(mix(v/.62,Math.max(3.8-.1*v,v*.34),run),4.6*cl((v+bk*.4)/.6,0,1),bk),duty=mix(mix(.6,.28,run),.5,bk);return{run,duty,rate,S:rate>.05?Math.min(.46,v*duty/(2*rate)):0}};
 function move(){
   const s=pl.sw,st=s?(s.i-s.n)*DT:0;if(s&&(s.ty==='roll'&&s.i===s.n+Math.round(.42/DT)||s.ty==='dive'&&s.i===s.n+Math.round(.16/DT))){puff.push({p:wp([pl.x,0,pl.z]),t:0});sfx('fall');shake=SET.shk?.04:0}
-  if(s&&s.kind==='atk'&&(s.ty==='spike'||s.ty==='roll')&&s.i===s.n-Math.round(.12/DT))sfx('swing');
   if(s&&st>.24&&s.ty!=='dive'&&s.ty!=='over'&&s.ty!=='roll'&&s.kind!=='serve'&&Math.hypot(pl.tx-pl.x,pl.tz-pl.z)>.35)s.end=Math.min(s.end,st+.22);
   if(s&&s.i*DT<s.arr){const T=s.arr,u=cl(s.i*DT/T,0,1),u2=u*u,u3=u2*u,H=k=>[(2*u3-3*u2+1)*s.p0[k]+(u3-2*u2+u)*T*s.v0[k]+(3*u2-2*u3)*(k?s.bz:s.bx),((6*u2-6*u)*(s.p0[k]-(k?s.bz:s.bx))+(3*u2-4*u+1)*T*s.v0[k])/T];[pl.x,pl.vx]=H(0);[pl.z,pl.vz]=H(1)}
   else if(s&&st<s.end-.22){if(st<0){pl.x=s.bx;pl.z=s.bz}if(s.ty==='dive'&&st>=0&&st<.3){const u=1.8*(1-st/.3);pl.vx=s.D[0]*u;pl.vz=s.D[2]*u;pl.x+=pl.vx*DT;pl.z=Math.max(.45,pl.z+pl.vz*DT)}else{pl.vx*=.9;pl.vz*=.9}}
@@ -2706,7 +2705,7 @@ ah:'UklGRkZWAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YSJWAAAAAAAA//8BAP//BgAL
 /* ===== 소리: 파일 없이 코드로 만든다. 효과음, 목소리, 음악이 따로 흐른다 ===== */
 var AC,BUS={},VB={},NZ=null;
 function audio(){if(!SET.sfx&&!SET.vox&&!SET.bgm)return;try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const c=AC.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=5;c.connect(AC.destination);BUS.out=c;
-    for(const k of['sfx','vox','bgm']){BUS[k]=AC.createGain();BUS[k].connect(c)}busSet();
+    for(const k of['sfx','ball','vox','bgm']){BUS[k]=AC.createGain();BUS[k].connect(c)}busSet();
     const L=AC.sampleRate,b=AC.createBuffer(1,L,L),d=b.getChannelData(0);for(let i=0;i<L;i++)d[i]=RN()*2-1;NZ=b;
     for(const k in VOX){const s=atob(VOX[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);AC.decodeAudioData(u.buffer,q=>{VB[k]=q},()=>{})}}
   if(AC.state!=='running'&&!document.hidden){const q=AC.resume();q&&q.catch&&q.catch(()=>{})}}catch(e){}}
@@ -2719,7 +2718,7 @@ let GYMR=null;function gymSet(){const on=VEN==='indoor'&&MODE!=='home';if(!GYMR)
     const s=BUS.sqk=AC.createGain(),w=AC.createGain();w.gain.value=1.6;s.connect(BUS.sfx);s.connect(w);w.connect(c);GYMR={c,on:false}}
   if(GYMR.on!==on){GYMR.on=on;on?BUS.sfx.connect(GYMR.c):BUS.sfx.disconnect(GYMR.c)}}
 const gymV=.5;
-function busSet(){if(!AC)return;BUS.sfx.gain.value=SET.sfx?1:0;BUS.vox.gain.value=SET.vox?1:0;BUS.bgm.gain.value=SET.bgm?1:0}
+function busSet(){if(!AC)return;BUS.sfx.gain.value=BUS.ball.gain.value=SET.sfx?1:0;BUS.vox.gain.value=SET.vox?1:0;BUS.bgm.gain.value=SET.bgm?1:0}
 /* 음 하나 / 잡음 하나 / 목소리 하나 */
 function tone(bus,f,d,o={}){const t=(o.at||AC.currentTime)+(o.dl||0),q=AC.createOscillator(),g=AC.createGain();q.type=o.ty||'sine';q.connect(g);g.connect(BUS[bus]);q.frequency.setValueAtTime(f,t);if(o.to)q.frequency.exponentialRampToValueAtTime(o.to,t+d);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.v||.3,t+(o.a||.004));g.gain.exponentialRampToValueAtTime(.001,t+d);q.start(t);q.stop(t+d+.02)}
@@ -2730,32 +2729,32 @@ function snd(f,d,ty,f2,v){if(SET.sfx&&live())tone('sfx',f,d,{ty,to:f2||f*.5,v:v|
 const SFX={tick(){tone('sfx',620,.05,{ty:'triangle',to:420,v:.16})},good(){tone('sfx',523,.1,{ty:'triangle',v:.2});tone('sfx',784,.16,{ty:'triangle',v:.2,dl:.06})},
   perfect(){[784,988,1175,1568].forEach((f,i)=>tone('sfx',f,.22,{ty:'triangle',v:.17,dl:i*.045}));noise('sfx',.3,{ty:'highpass',f:6000,v:.035})},
   lose(){tone('sfx',240,.4,{ty:'triangle',to:110,v:.2})},
-  bounce(){const s=cl(len(ball.v)/12,.25,1),h=VEN==='dirt'||VEN==='grass'?.7:1;if(fxs(fxP('튐',['b0','b1']),(.25+.55*s)*(h<1?.8:1),(h<1?.86:1)*fxR(.95,1.06)))return;tone('sfx',190*h,.13,{to:78*h,v:.34*s});noise('sfx',.045,{f:h<1?480:1100,v:.16*s})},
+  bounce(){const s=cl(len(ball.v)/12,.25,1),h=VEN==='dirt'||VEN==='grass'?.7:1;tone('ball',190*h,.13,{to:78*h,v:.34*s});noise('ball',.045,{f:h<1?480:1100,v:.16*s})},
   net(){noise('sfx',.24,{f:2400,to:700,v:.24});tone('sfx',150,.12,{to:90,v:.2})},
   wh(){fxs('w'+whN,WHV)||whis(0,.32)},wh2(){fxs('x'+whN,WHV)||(whis(0,.16),whis(.22,.42))},wh3(){fxs('y'+whN,WHV)||(whis(0,.16),whis(.24,.16),whis(.48,.75))},
-  /* 몸이 바닥에 떨어질 때, 높이 뛰어 찰 때, 관중이 놀랄 때 */
-  fall(){fxs(fxP('넘어짐',['fa','fb']),.6,fxR(.94,1.05))||snd(80,.1)},swing(){fxs('sw',.4,fxR(.94,1.08))},
+  /* 몸이 바닥에 떨어질 때, 관중이 놀랄 때 */
+  fall(){fxs(fxP('넘어짐',['fa','fb']),.6,fxR(.94,1.05))||snd(80,.1)},
   wow(){const n=AC.currentTime;if(!SET.vox||n<wowT)return;wowT=n+7;fxs('wow',.8*crN(),fxR(.95,1.05),.05,'vox')}};
 let whN=0,wowT=0;const WHV=.5,crN=()=>[.35,.55,.75,.9,1][refN()]||.7;
 /* 휘슬: 구슬이 굴러 떨리는 높은 소리 */
 function whis(dl,d){const t=AC.currentTime+dl,g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();l.type='square';l.frequency.value=34;lg.gain.value=70;l.connect(lg);g.connect(BUS.sfx);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.042,t+.015);g.gain.setValueAtTime(.042,t+d-.04);g.gain.exponentialRampToValueAtTime(.001,t+d);
   for(const f of[2350,2820]){const q=AC.createOscillator();q.frequency.value=f;lg.connect(q.frequency);q.connect(g);q.start(t);q.stop(t+d+.02)}l.start(t);l.stop(t+d+.02);noise('sfx',d,{f:2600,q:3,v:.015,dl})}
-function sfx(k){if(SET.sfx&&live()&&SFX[k])SFX[k]()}
+function sfx(k){if(SET.sfx&&live()&&SFX[k])try{SFX[k]()}catch(e){}}
 /* 같이하기 방장: 내 폰에서 난 경기 소리를 친구 폰에서도 내게 한다. 단추 소리는 보내지 않는다 */
 const nA=(...a)=>{if(NET.role==='host'&&NET.peers.length&&nIn())nCast({k:'a',a})},mSfx=k=>{if(/^wh/.test(k)&&MC&&MC.noref)return;nA('s',k);sfx(k)},mSnd=(f,d)=>{nA('n',f,d);snd(f,d)};
 /* 공 차는 소리: 세게 찰수록 낮고 묵직하다 */
-function hit(s,hd){nA('h',Math.round(s*100)/100,hd?1:0);if(SET.vib&&navigator.vibrate)try{navigator.vibrate(s>.5?[35]:10)}catch(e){}if(!SET.sfx||!live())return;const b=s>.5,r=rnd(.94,1.06);
-  if(hd?fxs('hd',.6+.3*Math.min(1,s),r):b?fxs(fxP('세게',['ka','kb']),.72+.2*Math.min(1.2,s),r):fxs(fxP('살살',['sa','sb']),.62+.5*s,r)){if(b)tone('sfx',75,.2,{to:42,v:.22});return}
-  tone('sfx',(b?230:300)*r,b?.2:.1,{to:b?52:120,v:b?.55:.3});noise('sfx',b?.09:.04,{f:b?1500:1900,to:b?500:1000,v:b?.5*Math.min(1.2,s):.18});if(b){noise('sfx',.025,{ty:'highpass',f:3500,v:.32});tone('sfx',75,.28,{to:38,v:.4})}if(s>1)noise('sfx',.35,{f:900,to:2600,q:1.5,v:.07,dl:.03,a:.08})}
+/* 공 차는 소리: 주인이 고른 맨 처음 소리. 체육관 울림(BUS.sfx)을 거치지 않게 ball 길로 보낸다 */
+function hit(s){nA('h',Math.round(s*100)/100);if(SET.vib&&navigator.vibrate)try{navigator.vibrate(s>.5?[35]:10)}catch(e){}if(!SET.sfx||!live())return;const b=s>.5,r=rnd(.94,1.06);
+  tone('ball',(b?230:300)*r,b?.2:.1,{to:b?52:120,v:b?.55:.3});noise('ball',b?.09:.04,{f:b?1500:1900,to:b?500:1000,v:b?.5*Math.min(1.2,s):.18});if(b){noise('ball',.025,{ty:'highpass',f:3500,v:.32});tone('ball',75,.28,{to:38,v:.4})}if(s>1)noise('ball',.35,{f:900,to:2600,q:1.5,v:.07,dl:.03,a:.08})}
 /* ----- 소리 파일 (snd/): 노래, 가게 노래, 관중, 외치는 목소리. 필요할 때 받는다 ----- */
 const SLN={"menu1":58.1818,"menu2":58.1818,"shop1":73.8461,"shop3":71.1111,"sad":83.4783,"una":87.2727,"rival":53.3333,"end":93.913,"win":7.0,"lose":8.0,"crowd":14.0},VO={"my1":[0.1,0.645],"my2":[0.885,0.703],"my3":[1.728,0.703],"my4":[2.571,0.715],"my5":[3.426,0.599],"fi1":[4.165,1.6],"fi2":[5.905,1.6],"fi3":[7.645,1.063],"fi4":[8.848,0.842],"fi5":[9.83,1.6],"ni1":[11.57,0.75],"ni2":[12.46,0.819],"ni3":[13.419,0.808],"ok1":[14.367,0.924],"ok2":[15.43,0.866],"go1":[16.436,0.657],"go2":[17.233,0.668],"gw1":[18.041,0.912],"gw2":[19.093,0.877],"ga1":[20.11,0.761],"ga2":[21.012,0.715],"ai1":[22.826,0.831],"ji1":[24.651,0.831],"ye1":[25.622,0.75],"ye2":[26.512,0.738],"na1":[27.389,1.6],"hi1":[29.129,0.871],"ut":[33.231,0.502,"fx"],"ah":[33.882,0.73,"fx"],"le":[34.762,0.841,"fx"],"ce":[35.753,0.831,"fx"],"ri":[36.735,0.919,"fx"],"sh":[37.803,0.8,"fx"],"fw":[38.753,0.745,"fx"],"mi":[39.648,0.682,"fx"],"lo":[40.48,0.7,"fx"],"bk":[41.33,0.697,"fx"],"bl":[42.177,0.72,"fx"],"rd":[43.047,0.952,"fx"],"nx":[44.149,0.755,"fx"],"lg":[45.054,1.006,"fx"],"hh":[30.641,1.08,"fx"],"hu":[31.871,0.64,"fx"],"hk":[32.661,0.42,"fx"]},SNB={},
 /* 주인이 고른 효과음 (fx.mp3 하나를 이 시각으로 잘라 씀). k s h b 공(세게, 살살, 머리, 튐), w x y 호각, a g 발소리(맨땅, 잔디), q 실내에서 운동화가 끽 밀리는 소리 */
 FXT={"ka":[0.15,0.3],"kb":[0.6,0.3],"sa":[1.05,0.24],"sb":[1.44,0.24],"hd":[1.83,0.22],"b0":[2.2,0.26],"b1":[2.61,0.26],"w0":[3.02,0.42],"w1":[3.59,0.4],"x0":[4.14,0.95],"x1":[5.24,0.7],"y0":[6.09,1.65],"y1":[7.89,1.83],"ooh":[9.87,1.75],"wow":[11.77,1.0],"boo":[12.92,2.6],"laf":[15.67,2.4],"chr":[18.22,3.3],"sgh":[21.67,2.8],"a0":[24.62,0.164],"a1":[24.934,0.164],"a2":[25.248,0.164],"a3":[25.562,0.164],"g0":[25.876,0.164],"g1":[26.19,0.164],"g2":[26.504,0.164],"g3":[26.818,0.164],"q0":[27.132,0.26],"q1":[27.542,0.24],"q2":[27.932,0.2],"q3":[28.282,0.24],"q4":[28.672,0.24],"fa":[29.062,0.4],"fb":[29.612,0.321],"sw":[30.083,0.408]};
 function sndGet(k){if(SNB[k]!==undefined)return SNB[k];SNB[k]=null;fetch('snd/'+k+'.mp3?v='+(k==='voice'?3:2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>AC.decodeAudioData(b,y,n))).then(q=>{SNB[k]=q}).catch(()=>{SNB[k]=false;setTimeout(()=>{if(SNB[k]===false)delete SNB[k]},20000)});return null}
 /* 외치는 소리 하나. 아직 못 받았으면 false */
-function vsay(k,v=.8,r=1,dl=0){if(!SET.vox||!live())return true;const q=VO[k],b=q&&sndGet(q[2]||'voice');if(!b)return false;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.playbackRate.value=r;g.gain.value=v;s.connect(g);g.connect(BUS.vox);s.start(AC.currentTime+dl,Math.max(0,q[0]-.02),q[1]+.1);return true}
+function vsay(k,v=.8,r=1,dl=0){if(!SET.vox||!live())return true;const q=VO[k],b=q&&sndGet(q[2]||'voice');if(!b)return false;try{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.playbackRate.value=r;g.gain.value=v;s.connect(g);g.connect(BUS.vox);s.start(AC.currentTime+dl,Math.max(0,q[0]-.02),q[1]+.1);}catch(e){return false}return true}
 /* 효과음 하나. 아직 못 받았으면 false (그때는 코드로 만든 예전 소리가 난다) */
-function fxs(k,v=1,r=1,dl=0,bus='sfx'){if(!live())return false;const b=sndGet('fx'),q=FXT[k];if(!b||!q)return false;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.playbackRate.value=r;g.gain.value=v;s.connect(g);g.connect(BUS[bus]);s.start(AC.currentTime+dl,Math.max(0,q[0]-.004),q[1]+.03);return true}
+function fxs(k,v=1,r=1,dl=0,bus='sfx'){if(!live())return false;const b=sndGet('fx'),q=FXT[k];if(!b||!q)return false;try{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.playbackRate.value=r;g.gain.value=v;s.connect(g);g.connect(BUS[bus]);s.start(AC.currentTime+dl,Math.max(0,q[0]-.004),q[1]+.03);}catch(e){return false}return true}
 const fxLast={},fxP=(t,L)=>{const C=L.filter(k=>k!==fxLast[t]);return fxLast[t]=C[Math.random()*C.length|0]},fxR=(a,b)=>a+Math.random()*(b-a);
 /* 같은 말의 목소리가 여럿이면 바로 앞에 난 것은 빼고 고른다 */
 const vLast={},vPick=(t,L)=>{const C=L.length>1?L.filter(k=>k!==vLast[t]):L;return vLast[t]=C[rI(C.length)]};
@@ -2769,7 +2768,7 @@ function bubSay(p,t){const M=/^(왼쪽|가운데|오른쪽) 막아!$/.exec(t);if
 function ptSnd(w,why,wk='wh'){const big=why==='crowd'||smash&&smash.s>1,c=crN()*(wk==='wh'?1:1.25),n=(k,v,dl=0)=>SET.vox&&fxs(k,v*c,fxR(.96,1.04),dl,'vox');
   if(SET.vox&&live()&&!(sndGet('fx')&&FXT.chr)){if(!w){vox('wa',big?.85:.6,rnd(.96,1.06));vox('ye',.6,rnd(.95,1.08),.12);vox('ye',.35,rnd(.8,.92),.2)}else{vox('ah',.55,rnd(.95,1.05));vox('wa',.22,.92,.15)}}
   else if(!w){n('chr',big?1.2:.85);if(MOM[0]>=2)n('boo',.35,.5)}
-  else{n(why==='out'||why==='net'||why==='own'?'ooh':'sgh',.9);if((why==='own'||why==='back')&&Math.random()<.5)n('laf',.5,.7)}
+  else{n(why==='out'||why==='net'||why==='own'?'ooh':'sgh',.9)}
   if(!(MC&&MC.noref))sfx(wk)}
 /* ===== 배경 음악: 직접 지은 8마디 응원 리듬 (노래 파일을 못 받았을 때만 쓴다) ===== */
 const BG={n:0,t:0},mf=n=>440*Math.pow(2,(n-69)/12),ROOT=[45,45,41,43,45,48,41,40],
@@ -2802,7 +2801,7 @@ setInterval(bgmTick,80);
 /* 아이폰은 다른 앱(카톡 등)에 다녀오거나 폰끼리 이어지고 나면, 소리가 '켜져 있음'인데 안 들리는 일이 있다.
    그래서 아이폰에서는 그런 일이 있은 뒤(acD) 처음 화면을 누를 때 소리를 새로 만든다. 어느 폰이든 소리 시계가 멈춰 있으면(acZ) 다시 켜 보고, 그래도 안 되면 새로 만든다 */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;let acD=false,acZ=0,acP=-1,acN=0;
-function acNew(){acD=false;acZ=acN=0;const c=AC;AC=null;BP=CRW=JG=null;bvT=[-9,-9];bvL={};BG.t=0;if(c)try{c.close().catch(()=>{})}catch(e){}audio()}
+function acNew(){acD=false;acZ=acN=0;const c=AC;AC=null;BP=CRW=JG=GYMR=null;BUS.sqk=null;bvT=[-9,-9];bvL={};BG.t=0;if(c)try{c.close().catch(()=>{})}catch(e){}audio()}
 function acFix(){acZ=0;const c=AC;if(acN++<1)c.suspend().then(()=>c.resume()).catch(()=>{});else acNew()}
 for(const k of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(k,()=>{if(acD&&AC&&k!=='pointerdown')acNew();else if(!live())audio();else if(acZ>1&&k==='pointerdown')acFix()},true);
 setInterval(()=>{if(!live()||document.hidden){acZ=0;acP=-1;return}const t=AC.currentTime;if(t===acP)acZ++;else{acZ=0;acN=0}acP=t},700);
@@ -4559,7 +4558,7 @@ function netMsg(m,q){const N=NET;if(m.k==='full'){if(N.role==='guest'&&q===N.hos
   else if(m.k==='srv'&&serving===1&&server()===p){N.q=q;try{launch(p,SV[m.sk]?m.sk:'safe',+m.g||.5,Array.isArray(m.aim)?m.aim:[0,-5],m.hd)}finally{N.q=null}}}
 /* 친구: 방장 폰에서 난 소리와 말풍선을 내 화면의 같은 선수에게서 낸다 */
 function netSnd(a){const N=NET,P=i=>Number.isInteger(i)&&i>=0&&i<8?PS[(i+(N.side?4:0))%8]:null,k=a[0],v=+a[1]||0;N.sn=1;
-  if(k==='h')hit(cl(v,.1,1.6),a[2]===1);else if(k==='s'){if(['wh','net','bounce','wow'].includes(a[1]))sfx(a[1])}else if(k==='n')snd(cl(v,60,300),cl(+a[2]||.1,.05,.3));
+  if(k==='h')hit(cl(v,.1,1.6));else if(k==='s'){if(['wh','net','bounce','wow'].includes(a[1]))sfx(a[1])}else if(k==='n')snd(cl(v,60,300),cl(+a[2]||.1,.05,.3));
   else if(k==='c'){const p=P(a[1]);if(p&&SK[a[2]]){BUBS=BUBS.filter(b=>b.p!==p);BUBS.push({p,id:a[2],l:1.3})}sfx('perfect')}
   else if(k==='b'){const p=P(a[1]);if(p&&p!==me||p&&!/^마이/.test(a[2]))bub(p,String(a[2]||'').replace(/왼쪽|오른쪽/,w=>N.side?w==='왼쪽'?'오른쪽':'왼쪽':w).replace(/[<>&]/g,'').slice(0,12))}
   else if(k==='f')fiSnd((v?1:0)^(N.side?1:0));else if(k==='y')palShout()}
@@ -4588,7 +4587,7 @@ NET.lite=()=>{pl=me;if(NET.hz)return false;tick++;if(state==='over'&&++rpG===Mat
   for(const p of PS)if(!p.off)asP(p,move);
   if(state==='wait'||serving===1){const s=server(),h=s.J&&s.J.hdr;ball.p=h?[h[0],h[1]+R+.03,h[2]]:(s.tm?[-s.x,.95,-s.z]:[s.x,.95,s.z]);ball.v=[0,0,0];ball.w=[0,0,0]}
   else if(step(ball)===1){if(!NET.sn)sfx('bounce');puff.push({p:[...ball.p],t:0})}
-  for(const p of PS){const s=p.sw;if(!s||p.off)continue;s.i++;if(!NET.sn&&s.i===s.n&&!s.miss&&state==='play')hit(.25,s.ty==='head');if((s.i-s.n)*DT>s.end)p.sw=null}
+  for(const p of PS){const s=p.sw;if(!s||p.off)continue;s.i++;if(!NET.sn&&s.i===s.n&&!s.miss&&state==='play')hit(.25);if((s.i-s.n)*DT>s.end)p.sw=null}
   pl=me;return false};
 /* 매 화면: 방장은 상태를, 친구는 내 선수가 갈 자리를 보낸다 */
 NET.f=()=>{const N=NET;if(MODE!=='match'||!MC||MC.mode!=='net')return;const t=performance.now();
