@@ -127,12 +127,18 @@ h3.sub{margin:14px 0 6px;font:400 20px "Black Han Sans",sans-serif}
 .plc b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.plc small{font-size:10.5px;line-height:1.2;text-align:center}.plc.sel{background:#ffe680;transform:translateY(-3px)}.plc.me{box-shadow:0 0 0 3px var(--fire) inset}.plc em{position:absolute;top:4px;left:4px;background:var(--fire);color:#fff;font:400 13px/1 "Black Han Sans",sans-serif;padding:3px 6px;border-radius:8px;font-style:normal}
 .plc.rest{opacity:.42;filter:grayscale(1)}.plc .mini{display:flex;align-items:flex-end;gap:2px;height:20px}.plc .mini i{display:block;width:6px;background:#35b653;border:1px solid var(--ink);border-radius:2px}.plc .meter{width:90%}.plc[disabled]{opacity:.55}
 #vinfo{margin-top:10px}.subw{max-height:88vh;overflow:auto}
-.tcourt{position:relative;width:100%;aspect-ratio:7.8/10.2;background:#3c9a52;border:3px solid var(--ink);border-radius:14px;overflow:hidden}
-.tcourt .tline{position:absolute;left:8.3%;right:8.3%;top:0;height:73.5%;background:#cf6546;border:3px solid #fffdf4;border-top:0}
-.tnet{position:absolute;left:0;right:0;top:0;height:16px;background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 8px),#14261c;color:#fff;font-size:10px;text-align:center;z-index:2}
-.tcell{position:absolute;width:15.5%;height:10.8%;transform:translate(-50%,-50%);min-height:0;padding:0;border:2px dashed #ffffff55;background:#ffffff0f;border-radius:8px;z-index:1}
-.tchip{position:absolute;transform:translate(-50%,-50%);width:58px;min-height:0;height:50px;padding:0;border-radius:14px;background:#35d06a;border:3px solid var(--ink);z-index:3;display:grid;place-items:center;line-height:1;box-shadow:0 3px 0 var(--ink)}
-.tchip b{font:400 16px "Black Han Sans",sans-serif}.tchip small{font-size:9.5px;font-weight:700;max-width:54px;overflow:hidden;white-space:nowrap}.tchip.on{background:#ffe14a;transform:translate(-50%,-50%) scale(1.12)}
+.tcourt{position:relative;width:100%;height:clamp(320px,calc(100dvh - 268px),620px);background:var(--fl,#3c9a52);border:3px solid var(--ink);border-radius:14px;overflow:hidden;user-select:none;-webkit-user-select:none}
+.tcourt.half{height:clamp(300px,calc(100dvh - 330px),440px)}
+.tcourt .tline{position:absolute;left:8.3%;right:8.3%;background:var(--ct,#cf6546);border:3px solid #fffdf4;pointer-events:none}
+.tnet{position:absolute;left:0;right:0;height:12px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 8px),#14261c;border-block:2px solid #fff;z-index:2;pointer-events:none}
+.tk{position:absolute;width:max-content;min-width:46px;min-height:0;padding:0;margin:0;border:0;background:none;box-shadow:none;transform:translate(-50%,-24px);z-index:3;display:grid;justify-items:center;gap:0;line-height:1.1;touch-action:none;transition:left .28s,top .28s;color:var(--ink)}
+.tk:active{transform:translate(-50%,-24px)}.tk canvas{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff,#dbe7f1 75%);border:4px solid var(--c);box-shadow:0 0 0 2px var(--ink),0 4px 0 2px #0004;pointer-events:none}
+.tk span{margin-top:3px;background:var(--c);color:var(--k);border:2px solid var(--ink);border-radius:9px;padding:1px 6px 2px;font-size:12.5px;line-height:1.15;font-weight:700;white-space:nowrap;pointer-events:none}.tk span b{font:400 12.5px/1 "Black Han Sans",sans-serif;margin-right:3px;opacity:.85}
+.tk.op{z-index:1;pointer-events:none;transform:translate(-50%,-17px)}.tk.op canvas{width:34px;height:34px;border-width:3px}.tk.op span{margin-top:1px;font-size:11.5px;padding:0 5px 1px;border-width:1.5px}.tk.op span b{display:none}
+.tk.on{z-index:5}.tk.on canvas{box-shadow:0 0 0 4px #ffe14a,0 6px 0 4px #0005}.tk.drag{transition:none;z-index:6}.tk.drag canvas{scale:1.14}
+.tk em{position:absolute;top:-7px;left:4px;background:var(--fire);color:#fff;font:400 14px/1 "Black Han Sans",sans-serif;padding:3px 6px;border:2px solid var(--ink);border-radius:9px;z-index:1;pointer-events:none}
+.pvs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.tch{position:absolute;left:28%;right:22%;transform:translateY(-50%);text-align:center;font-size:14px;line-height:1.35;font-weight:700;color:#fff;text-shadow:0 0 3px #14261c,0 1px 2px #14261c;pointer-events:none;z-index:1}#pb .seg>.trs{flex:0 0 auto;padding:0 12px;font-size:14px}@media(max-height:690px){.tk:not(.op) canvas{width:38px;height:38px}.tk:not(.op){transform:translate(-50%,-20px)}.tk:not(.op):active{transform:translate(-50%,-20px)}.tk.op canvas{width:30px;height:30px}.tk span{font-size:11.5px}.tk span b{font-size:11.5px}}.pvs div{background:var(--c);color:var(--k);border:3px solid var(--ink);border-radius:12px;padding:4px 9px 5px;min-width:0}.pvs b{display:block;font:400 16px/1.2 "Black Han Sans",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pvs small{display:block;font-size:13px;line-height:1.25;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pre{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:7px 0 0;padding-bottom:3px}.pre button{flex:1 0 auto;min-height:44px;padding:0 11px;font-size:14px}
 .tlist{display:grid;gap:4px;margin-top:8px}.tlist div{display:grid;grid-template-columns:52px 1fr;column-gap:8px;align-items:center;background:#fffdf4;border:2px solid var(--ink);border-radius:10px;padding:5px 8px}.tlist small{grid-column:2;font-size:12px;color:#4a5a50}
 .tpos{grid-row:span 2;background:#2f6bd6;color:#fff;border-radius:8px;text-align:center;font:400 15px/30px "Black Han Sans",sans-serif}
 .lvx>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.lvx>div:first-child b{font:400 24px "Black Han Sans",sans-serif}.lvx span{font-weight:700;font-size:15px}.lvx p{margin:4px 0 0;font-size:14px;color:#4a5a50}.lvx{text-align:left;margin:4px 0}
@@ -1497,7 +1503,7 @@ function calcChem(){[0,1].forEach(t=>{CHEM[t]=PS[t*4+2].s6.TOS+PS[t*4+3].s6.ATK>
 /* r: 이어하기 저장 */
 function shReset(){for(const a of SH){a[0]=1;a[1]=1.2;a[2]=1.6}}
 function startMatch(r){
-  whN=Math.random()*2|0;ttS=true;MODE='match';DR=null;TACX=MC?[tacOf(MC.us.key),MC.them.tac||null]:[null,null];demo=false;paused=false;hold=0;smash=null;swWarm();NET.aw=null;MQ.length=0;BUBS=[];
+  whN=Math.random()*2|0;ttS=true;MODE='match';DR=null;TACX=MC?[MC.us.tac||tacOf(sdKey(MC),sdLf(MC.us),MC.us.tid),MC.them.tac||tacBase(MC.them.tid,sdLf(MC.them))]:[null,null];demo=false;paused=false;hold=0;smash=null;swWarm();NET.aw=null;MQ.length=0;BUBS=[];
   const oo=CM?team(CM.opp).ovr-6:[46,54,62][SET.diff]-(0);CMLU=null;
   if(CM&&!r){const L=lineup(myi);CMLU=L;OC=oppCol(team(CM.opp).col)}else if(!CM)OC=oppCol('#ffc928');if(MC){OC={...MC.them.kit};Object.assign(HOMEC,MC.us.kit)}
   homePos();
@@ -1767,13 +1773,13 @@ function aiOne(p){
     strike({m:1,off:[0,0],n:72,ty:'spike',a:.15,D,x,z,bx:x,bz:z,need:.5,sp:0,miss:true,c:add(add([x,1.18,z],fwd(.15),.45),rgt(.15),.82)},'atk',.5,[0,-4]);return}
   let x=p.hx,z=p.hz;
   if(play&&!serving){const b=1-.27*fakes[1-p.tm];
-    if(my){[x,z]=tacAtk(p);if(p.rl===3&&touch===1&&last!==p){const S=who&&who.tm===p.tm?tsAt(who):SPOT;x=S[0]-.75;z=S[1]+.95}else if(p.rl===2&&touch===0){const S=who&&who.tm===p.tm&&tsHu(who)?taOf(who,0):RS;x=S[0]+.1;z=S[1]+.4}else if(p.rl<2&&touch>0){z=4.9}}
+    if(my){[x,z]=tacAtk(p);if(p.rl===3&&touch===1&&last!==p){const S=who&&who.tm===p.tm?tsAt(who):SPOT;x=S[0]-.75;z=S[1]+.95}else if(p.rl===2&&touch===0){const S=who&&who.tm===p.tm&&tsHu(who)?taOf(who,0):RS;x=S[0]+.1;z=S[1]+.4}else if(p.rl<2&&touch>0){z=Math.max(3.8,z-.9)}}
     else if(touch){x+=.55*b+(DR?0:tzX(p)*(p.rl<2?1:.5));if(p.rl<2&&!DR)z=touch===2&&(!tq||tq.d>1.2)?7.6:p.hz;const M=mem[1-p.tm];if(p.rt!==tid){p.rt=tid;p.r1=RN();p.r2=RN()}
-      if(touch===1&&!DR&&p.tm&&!NET.role){if(p.rl===2){x=Math.min(x,2.1);z=3.2}else if(p.rl===3){x=Math.max(x,-1.7);z=Math.min(z,4.2)}}
+      if(touch===1&&!DR&&p.tm&&!NET.role&&p.rl>1){const D=tacD(p);if(p.rl===2){x=Math.min(x-D[0]*2,2.1)+D[0];z=3.2+D[1]}else{x=Math.max(x-D[0]*2,-1.7)+D[0];z=Math.min(z-D[1]*2,4.2)+D[1]}}
       const gd=touch===2&&!DR?guess(p.tm):2;
       if(touch===2&&!DR){const s=who&&who.sw,sht=s&&s.mode==='hine',sx=sht?-s.aim[0]*MRr:0,sz=sht?-s.aim[1]+.6:0;
-        if(p.rl===2){if(gd===0)x=1.5;else if(gd===1){x=2.3;z=2.9}else if(p.tm&&!NET.role){x=Math.min(x,2.5);z=Math.min(z,3.2)}if(sht&&p.r1<dif(p.tm).sh+p.k.gs*wfR()&&shNear(p,sx,sz)){x=sx;z=sz;p.rx=tid}}   // 짧은 공은 세터가 맡는다
-        else if(p.rl===3){if(gd===0){x=-1.5;z=2.7}else if(gd===1){x=-2;z=4.2}else if(p.tm&&!NET.role){x=Math.max(x,-2.1);z=Math.min(z,4.5)}if(sht&&p.r1<dif(p.tm).sh+p.k.gs*wfR()&&shNear(p,sx,sz)){x=sx;z=sz;p.rx=tid}}   // 공격수는 왼쪽 앞의 짧은 공과 중간 공
+        if(p.rl===2){if(gd===0)x=1.5;else if(gd===1){x=2.3;z=2.9}else if(p.tm&&!NET.role){const D=tacD(p);x=Math.min(x-D[0]*2,2.5)+D[0];z=Math.min(z-D[1]*2,3.2)+D[1]}if(sht&&p.r1<dif(p.tm).sh+p.k.gs*wfR()&&shNear(p,sx,sz)){x=sx;z=sz;p.rx=tid}}   // 짧은 공은 세터가 맡는다
+        else if(p.rl===3){if(gd===0){x=-1.5;z=2.7}else if(gd===1){x=-2;z=4.2}else if(p.tm&&!NET.role){const D=tacD(p);x=Math.max(x-D[0]*2,-2.1)+D[0];z=Math.min(z-D[1]*2,4.5)+D[1]}if(sht&&p.r1<dif(p.tm).sh+p.k.gs*wfR()&&shNear(p,sx,sz)){x=sx;z=sz;p.rx=tid}}   // 공격수는 왼쪽 앞의 짧은 공과 중간 공
         else z=gd===0?5.7:gd===1?6.7:Math.max(7.5,p.hz);
         if((p.rl<2||p.rl===3&&-s?.aim?.[1]<4.6)&&s&&s.mode==='atk'&&p.r1<p.k.gs*wfR()+.1){const a=-s.aim[0]*MRr,L2=s.g>=.65?2.6:1.2,X=a*(1+L2/8),nr=PS.filter(q=>q.tm===p.tm&&!q.off&&!isMe(q)&&(q.rl<2||q.rl===3&&-s.aim[1]<4.6)).sort((e,f)=>Math.abs(e.x-X)-Math.abs(f.x-X))[0];if(nr===p){x=X;z=Math.min(-s.aim[1]+L2+.7,10)}}
         else if(dS(p)===(M.x<.6?0:1)&&p.r2<.75&&gd===2){const k=M.c*p.k.rd;x=mix(x,M.x,k);z=mix(z,Math.min(M.z+.7,10),k)}}
@@ -3565,43 +3571,118 @@ SCR.teams={t:'팀 정보',b:'lrn',f(p){let tab=SCR.teams.tab||'최강부';const 
 SCR.team={t:()=>tmById(SCR.team.id).n,b:'teams',f(p){const t=tmById(SCR.team.id),st=t.pl.filter(q=>!q.sub).sort((a,b)=>a.rl-b.rl),sb=t.pl.filter(q=>q.sub);
   const row=(q,i)=>{const V=plV(q,t);return `<div class="plr"><canvas width="160" height="176" data-i="${i}"></canvas><div><b>${q.nm} <span class="mut">${q.no}번 · ${pNm(q,teamL(t))}</span></b><p class="plv">Lv.${lvOf(V)}${q.sub?' · 후보':''}</p>${ftL(q)}${lvBars(V)}<div class="skl">${q.sk.map(skChip).join('')}</div>${q.d?`<small class="mut">${q.d}</small>`:''}</div></div>`};
   const all=st.concat(sb);
-  const d=HTM(p,`<div class="tmh" style="--tc:${t.col};--ti:${t.ink}">${lfB(t)}<b>${t.n}</b><span>${t.div} · 평균 Lv.${tmAvg(t)}</span><p>${t.d}</p><p class="tts"><b>팀 특성 · ${t.ts}</b> ${t.td}<br><small>같이 뛰면 ${Object.entries(t.bon).map(([k,v])=>SKT.find(s=>s[0]===k)[1]+' +'+v).join(', ')}</small></p></div>
+  const d=HTM(p,`<div class="tmh" style="--tc:${t.col};--ti:${t.ink}">${lfB(t)}<b>${t.n}</b><span>${t.div} · 평균 Lv.${tmAvg(t)}</span><p>${t.d}</p><p class="tts"><b>팀 배치 · ${tacNm(t.id)}</b><br><b>팀 특성 · ${t.ts}</b> ${t.td}<br><small>같이 뛰면 ${Object.entries(t.bon).map(([k,v])=>SKT.find(s=>s[0]===k)[1]+' +'+v).join(', ')}</small></p></div>
    <h3 class="sub">주전</h3>${st.map((q,i)=>row(q,i)).join('')}<h3 class="sub">후보</h3>${sb.map((q,i)=>row(q,st.length+i)).join('')}
    <div class="go" style="position:sticky;bottom:-28px;background:var(--soft);padding:8px 0 14px"><button class="pri" data-vs="1" style="min-height:52px;font-size:17px">이 팀으로 1:1 경기</button></div>`);
   d.querySelectorAll('canvas[data-i]').forEach(cv=>plShot(cv,all[+cv.dataset.i],t));
   on(d,'[data-vs]',()=>{VS.my=t.id;vsSave();sfx('good');open2('v1')})}};
 /* ===== 전술판 (FM처럼 바둑판): 수비 때·공격 때 선수 자리 =====
    좌표는 우리 코트 기준. x 왼쪽(-)~오른쪽(+), z 네트(0)~끝줄(7.5) 뒤까지 */
-const TGX=[-3.25,-1.95,-.65,.65,1.95,3.25],TGZ=[1.2,2.4,3.6,4.8,6,7.2,8.4,9.6];
-const TACD=()=>({def:DEFO.map(a=>a.slice()),atk:HOME.map(a=>a.slice()),pd:'기본',pa:'기본'});
-const TPRE={def:{'기본':()=>DEFO.map(a=>a.slice()),'깊게 서기':()=>[[-1,9.6],[1.95,9.6],[3.25,2.4],[-3.25,6]],'앞으로 압박':()=>[[-1.3,7.2],[1.6,7.2],[1.95,2.4],[-1.95,3.6]],'세터도 수비':()=>[[-1.95,8.4],[1.95,8.4],[.65,6],[-3.25,4.8]]},
-  atk:{'기본':()=>HOME.map(a=>a.slice()),'뒤를 받쳐 주기':()=>[[-1.95,6],[1.95,6],[1.25,2.9],[-1.6,3.1]],'넓게 벌리기':()=>[[-3.25,6],[3.25,6],[1.95,2.4],[-1.95,2.4]]}};
-let TACS={};try{TACS=JSON.parse(localStorage.getItem('jokgu_tac_v1')||'{}')||{}}catch(e){}
-const tacSave=()=>{try{localStorage.setItem('jokgu_tac_v1',JSON.stringify(TACS))}catch(e){}};
-const tacOf=(k,lf)=>{const T=TACS[k]||(TACS[k]=TACD());if(lf!==undefined&&!!T.lf!==!!lf){T.def=LM(T.def);T.atk=LM(T.atk);T.lf=lf?1:0}return T};
+/* 팀마다 성격에 맞춘 배치. [이름, 수비 때, 공격 때], 자리 순서는 좌수비, 우수비, 세터, 공격수.
+   오른발 팀 기준으로 적고, 왼발 팀은 좌우를 뒤집어 쓴다 */
+const TFM={
+ ddal:['낮은 속공',[[-.9,8.6],[2.2,8.8],[2.7,2.6],[-2.6,4.2]],[[-1.6,5.4],[1.8,5.4],[.9,2.5],[-1.9,2.7]]],
+ saeng:['깊은 철벽',[[-1.1,9.8],[2.2,9.9],[3.1,3.3],[-3,5.7]],[[-1.8,6.4],[1.8,6.4],[1.3,3.1],[-1.6,3.3]]],
+ elc:['공격수 앞세우기',[[-.9,9],[2.1,9.2],[3.3,2.8],[-3,3.6]],[[-1.7,5.9],[1.7,5.9],[1.3,3],[-2.2,3.6]]],
+ eg:['바둑판 연결',[[-1.4,8.8],[2,8.8],[3,3],[-2.8,5]],[[-1.9,5.2],[1.9,5.2],[1.1,2.9],[-1.6,3]]],
+ low:['낮게 압박',[[-1,8.2],[2,8.4],[2.9,2.2],[-2.6,3.8]],[[-1.5,5.1],[1.5,5.1],[1,2.4],[-1.8,2.8]]],
+ sejong:['반듯한 네모',[[-1.8,8.9],[2,8.9],[2.9,3.9],[-2.8,3.9]],[[-1.9,5.8],[1.9,5.8],[1.6,2.9],[-1.6,2.9]]],
+ ssog:['물결',[[-1.2,9.4],[1.8,8.4],[3.2,3.3],[-2.9,5.3]],[[-2.1,6.2],[1.3,5.2],[1.2,2.7],[-1.7,3.4]]],
+ bak:['세 겹 수비',[[-.6,9.8],[2.2,8.4],[3.2,2.7],[-3.1,5.6]],[[-1.2,6.5],[1.9,5],[1.3,2.9],[-1.7,3.1]]],
+ eco:['끈질긴 뒷줄',[[-1,9.6],[2.2,9.6],[3,4.2],[-3,5.9]],[[-2,6.5],[2,6.5],[1.4,3.2],[-1.6,3.4]]],
+ sundae:['촘촘하게',[[-.9,8.8],[1.7,9],[2.6,3.5],[-2.5,4.8]],[[-1.2,5.4],[1.2,5.4],[1,2.9],[-1.3,3]]],
+ daeha:['높은 타점',[[-.8,9],[2.3,9.1],[3.3,2.6],[-2.9,3.6]],[[-1.7,5.7],[1.7,5.7],[1.1,2.4],[-1.5,2.5]]],
+ squid:['세 명 수비',[[.1,9.4],[2.6,9.1],[3.1,2.6],[-2.6,7]],[[-1.5,6],[1.8,6],[1.2,2.9],[-2,3.8]]],
+ ueong:['깊은 뿌리',[[-.9,9.8],[2.3,9.7],[3.1,3.7],[-3,5.4]],[[-1.7,6.6],[1.7,6.6],[1.3,3],[-1.6,3.2]]],
+ seojjok:['득점 먼저',[[-1.1,8.5],[1.9,8.8],[2.8,2.5],[-2.6,3.5]],[[-1.6,5],[1.6,5],[1.1,2.6],[-2.1,2.8]]],
+ anyeo:['꼭 받기',[[-1.1,9.2],[2,9.4],[3.2,3.7],[-3.1,5.3]],[[-1.9,6.1],[1.9,6.1],[1.4,3],[-1.6,3.2]]],
+ seonnam:['넓은 앞줄',[[-.9,8.9],[2.2,9.1],[3.5,3],[-3.3,4.4]],[[-1.9,5.7],[1.9,5.7],[1.5,2.8],[-2,3.1]]],
+ yuja:['새콤한 속공',[[-.9,8.8],[2.2,9],[3,2.5],[-2.8,4.4]],[[-1.6,5.5],[1.6,5.5],[1,2.6],[-1.7,2.8]]],
+ gwangeo:['납작 엎드리기',[[-1.1,8.1],[2,8.2],[2.8,3.1],[-2.7,4.2]],[[-1.6,5],[1.6,5],[1.2,2.8],[-1.6,2.9]]],
+ uljin:['버티는 뒷줄',[[-.8,9.5],[2.3,9.4],[3.3,3.4],[-3.2,5.8]],[[-1.8,6.3],[1.8,6.3],[1.3,3],[-1.7,3.3]]],
+ gogu:['줄줄이 사선',[[-1.4,9.1],[1.6,8.6],[2.9,4],[-2.9,4.7]],[[-2.2,6.2],[.9,5.2],[1.3,3.1],[-1.6,2.9]]],
+ sauna:['덜 뛰는 가운데',[[-1.1,8.7],[1.8,8.8],[2.7,3.2],[-2.7,4.6]],[[-1.3,5.5],[1.3,5.5],[1.1,2.9],[-1.4,3]]],
+ noil:['하이킥 준비',[[-.8,9.1],[2.3,9],[3.2,2.4],[-2.9,3.7]],[[-1.7,5.6],[1.7,5.6],[1.2,2.5],[-1.8,2.6]]],
+ gonggi:['휘어진 활',[[-1.4,9.4],[2,9],[3.1,4],[-2.7,4.4]],[[-2,6.2],[1.6,5.6],[1.5,3.1],[-1.6,2.9]]],
+ mak:['아침 체조',[[-1,8.6],[2.1,8.7],[3,2.8],[-2.9,4.7]],[[-1.7,5.6],[1.7,5.6],[1.2,2.8],[-1.6,3]]],
+ chsu:['한 방 대기',[[-.9,9.1],[2.2,9.2],[3.4,2.8],[-3.1,3.5]],[[-1.7,5.9],[1.7,5.9],[1.3,2.9],[-2.2,3.4]]],
+ yaksu:['쉬엄쉬엄',[[-1.2,8.9],[1.9,9.1],[2.8,4],[-2.7,5.2]],[[-1.4,5.8],[1.4,5.8],[1.2,3.1],[-1.5,3.2]]],
+ fire:['비상 대기',[[-.9,8.4],[1.7,8.6],[2.5,3.8],[-2.4,4.6]],[[-1.1,5.3],[1.1,5.3],[1,2.9],[-1.3,3]]],
+ post:['빠른 동선',[[-1,8.7],[2.1,8.6],[2.8,2.5],[-2.7,4.1]],[[-1.6,5.3],[1.6,5.3],[1,2.6],[-1.7,2.8]]],
+ clean:['칼주름 두 줄',[[-1.5,9.1],[1.9,9.1],[3,3.6],[-2.9,3.6]],[[-1.8,5.7],[1.8,5.7],[1.6,2.8],[-1.6,2.8]]],
+ ijang:['이장님이 앞장',[[-.5,8.2],[2.3,9.6],[3.1,3],[-3,5.1]],[[-1,5],[2,6.2],[1.3,2.9],[-1.7,3.1]]],
+ lgship:['노련한 간격',[[-1,8.9],[2.1,9.3],[3.1,3.2],[-2.9,4.8]],[[-1.8,5.6],[1.8,5.6],[1.2,2.8],[-1.7,3]]],
+ lgsteel:['용광로 앞줄',[[-1,8.8],[2.1,9],[3.3,2.7],[-3,3.7]],[[-1.7,5.6],[1.7,5.6],[1.2,2.7],[-2.1,3.1]]]};
+const cpA=A=>A.map(a=>a.slice()),TPRE={def:{'깊게 서기':[[-1,9.6],[1.95,9.6],[3.25,2.8],[-3.25,6]],'앞으로 압박':[[-1.3,7.6],[1.7,7.6],[2.3,2.4],[-2.3,3.6]],'세터도 수비':[[-1.95,8.6],[1.95,8.6],[.9,5.8],[-3.25,4.8]]},
+  atk:{'뒤를 받쳐 주기':[[-1.95,6.8],[1.95,6.8],[1.25,2.9],[-1.6,3.1]],'넓게 벌리기':[[-3.25,6],[3.25,6],[1.95,2.4],[-1.95,2.4]]}};
+/* 저장: 직접 바꾼 것만 적는다 {열쇠:{def:{a:[자리 넷],lf:왼발 팀 기준인지,n:이름},atk:…}}. 안 바꿨으면 팀 배치를 쓴다 */
+let TACS={};
+const tacFix=a=>Array.isArray(a)&&a.length===4&&a.every(q=>Array.isArray(q)&&q.length===2&&q.every(Number.isFinite))?a.map(q=>[cl(q[0],-3.75,3.75),cl(q[1],.9,10)]):null;
+try{const d=JSON.parse(localStorage.getItem('jokgu_tac_v2')||'null');if(d&&typeof d==='object')TACS=d;else{const o=JSON.parse(localStorage.getItem('jokgu_tac_v1')||'{}')||{};for(const k in o){const T=o[k]||{},S={};for(const[t,n]of[['def',T.pd],['atk',T.pa]]){const a=n&&n!=='기본'?tacFix(T[t]):null;if(a)S[t]={a,lf:T.lf?1:0,n:'직접'}}if(S.def||S.atk)TACS[k]=S}}}catch(e){TACS={}}
+const tacSave=()=>{try{localStorage.setItem('jokgu_tac_v2',JSON.stringify(TACS))}catch(e){}},
+ tacBase=(id,lf)=>{const F=TFM[id]||['기본',DEFO,HOME],m=lf?LM:cpA;return{def:m(F[1]),atk:m(F[2]),lf:lf?1:0}},
+ tacNm=id=>(TFM[id]||['기본 배치'])[0],
+ /* 경기에서 쓸 배치: 내가 바꾼 것이 있으면 그것, 없으면 그 팀 배치 */
+ tacOf=(k,lf,id)=>{const S=TACS[k]||{},B=tacBase(id,lf);for(const t of['def','atk']){const q=S[t],a=q&&tacFix(q.a);if(a)B[t]=!!q.lf===!!lf?a:LM(a)}return B},
+ tacPut=(k,t,a,lf,n)=>{(TACS[k]||(TACS[k]={}))[t]={a:cpA(a),lf:lf?1:0,n};tacSave()},
+ tacDel=(k,t)=>{if(TACS[k]){delete TACS[k][t];if(!TACS[k].def&&!TACS[k].atk)delete TACS[k]}tacSave()},
+ tacMy=(k,t)=>TACS[k]&&TACS[k][t]?TACS[k][t].n||'직접':'',
+ sdLf=S=>!!(S&&S.pl&&S.pl[3]&&S.pl[3].ft<0),sdKey=M=>M.mode==='merc'&&!(M.mv&&M.mv.rv)&&M.us.tid||M.us.key;
 var TACX=[null,null];   /* 경기 중: [우리, 상대] */
 /* 경기에서 쓰는 자리 */
 /* 전술판은 화면에 보이는 방향으로 적는다 (lf: 왼발 팀 판). 왼발 팀은 좌수비와 우수비가 맡는 깊이도 서로 바뀐다 */
 const LMX=[1,0,2,3],LM=A=>LMX.map(i=>[-A[i][0],A[i][1]]),
  tacS=(p,k,D)=>{const a=TACX[p.tm],l=MT[p.tm]<0,i=p.rl;if(!a)return D[l?LMX[i]:i];if(!!a.lf===l){const q=a[k][i];return l?[-q[0],q[1]]:q}const q=a[k][LMX[i]];return l?q:[-q[0],q[1]]};
-const tacDef=p=>tacS(p,'def',DEFO),tacAtk=p=>tacS(p,'atk',HOME);
-/* 전술판 화면: o={key, names:[rl마다 이름], col, title, back, next(텍스트), onNext()} */
+const tacDef=p=>tacS(p,'def',DEFO),tacAtk=p=>tacS(p,'atk',HOME),
+ /* 상대 앞줄이 배치에 따라 기본 자리에서 얼마나 옮겨 서는지 (절반만) */
+ tacD=p=>[(p.hx-DEFO[p.rl][0])*.5,(p.hz-DEFO[p.rl][1])*.5];
+/* ===== 배치판 =====
+   o={key 저장할 열쇠, tid 팀, lf 왼발 팀인지, us:{name,kit,pl,my 내 자리,off 빈 자리}, them:{name,kit,pl,tac,lf,tid}, ven 경기장, title, back, next, onNext}
+   우리 선수를 끌면 아무 데나 놓인다. 눌러서 고른 뒤 빈 곳을 눌러도 옮겨진다. 상대 팀은 보기만 한다 */
 let TACO=null,TSEL=-1,TTAB='def';
-SCR.tac={t:()=>TACO&&TACO.title||'전술판',b:()=>TACO&&TACO.back||'home',f(p){const o=TACO||{key:'me',names:POSN.slice(),col:HOMEC.col},T=tacOf(o.key,!!o.lf),A=T[TTAB];
-  const pos=(x,z)=>`left:${cl((x+3.9)/7.8*100,8.3,91.7).toFixed(1)}%;top:${(z/10.2*100).toFixed(1)}%`;
-  const d=HTM(p,`<div class="seg" style="margin-bottom:8px"><button data-tt="def" aria-pressed="${TTAB==='def'}">수비 때</button><button data-tt="atk" aria-pressed="${TTAB==='atk'}">공격 때</button></div>
-   ${o.key==='me'?'<div class="card"><p style="margin:0"><b>스토리 경기</b>에서 컴퓨터가 움직이는 우리 동료들이 이 자리를 기준으로 서요. 내가 움직이는 선수는 내 마음대로 움직여요.</p><p class="mut" style="margin:4px 0 0">일반 게임은 팀마다 전술판이 따로 있어요. 선수 정하기 화면에서 열어요.</p></div>':''}<p class="mut" style="margin:0 0 6px">${TTAB==='def'?'상대가 공격할 때 서 있을 자리예요.':'우리가 공을 갖고 있을 때, 공을 안 맡은 선수가 설 자리예요.'} 선수를 누르고 칸을 누르면 옮겨져요.</p>
-   <div class="tcourt" style="--tc:${o.col}"><div class="tnet">네트</div><div class="tline"></div>
-    ${TGZ.map(z=>TGX.map(x=>`<button class="tcell" data-c="${x},${z}" style="${pos(x,z)}" aria-label="칸"></button>`).join('')).join('')}
-    ${A.map((a,rl)=>`<button class="tchip${TSEL===rl?' on':''}" data-p="${rl}" style="${pos(a[0],a[1])}"><b>${rl>1?posL(rl,o.lf).slice(0,3):POSS[rl]}</b><small>${esc((o.names&&o.names[rl])||'')}</small></button>`).join('')}</div>
-   <div class="pre" style="margin-top:8px">${Object.keys(TPRE[TTAB]).map(n=>`<button data-pr="${n}" aria-pressed="${T[TTAB==='def'?'pd':'pa']===n}">${n}</button>`).join('')}</div>
-   <div class="tlist">${[0,1,2,3].map(rl=>`<div><span class="tpos">${rl>1?posL(rl,o.lf).slice(0,3):POSS[rl]}</span><b>${esc((o.names&&o.names[rl])||posL(rl,o.lf))}</b><small>${TTAB==='def'?['왼쪽 깊은 공','오른쪽 깊은 공','짧은 공·네트 앞',(o.lf?'오른쪽':'왼쪽')+' 앞 짧은 공'][rl]:['세터 뒤 받쳐 주기','반대쪽 받쳐 주기','토스 자리','공격 준비'][rl]}</small></div>`).join('')}</div>
-   ${o.next?`<div class="go" style="position:sticky;bottom:-28px;background:var(--soft);padding:8px 0 14px"><button class="pri" id="tgo" style="min-height:54px;font-size:18px">${o.next}</button></div>`:''}`);
-  on(d,'[data-tt]',q=>{TTAB=q.tt;TSEL=-1;sfx('tick');redo()});
-  on(d,'[data-p]',q=>{TSEL=TSEL===+q.p?-1:+q.p;sfx('tick');redo()});
-  on(d,'[data-c]',q=>{if(TSEL<0){say('먼저 선수를 누르세요',.8);return}const[x,z]=q.c.split(',').map(Number);A[TSEL]=[x,z];T[TTAB==='def'?'pd':'pa']='직접';TSEL=-1;tacSave();sfx('good');redo()});
-  on(d,'[data-pr]',q=>{T[TTAB]=(o.lf?LM:x=>x)(TPRE[TTAB][q.pr]());T[TTAB==='def'?'pd':'pa']=q.pr;TSEL=-1;tacSave();sfx('tick');redo()});
-  if(o.next)$('tgo').onclick=()=>{audio();sfx('perfect');o.onNext()}}};
+const TFL={indoor:['#d2a566','#3b70b6'],urethane:['#3c9a52','#cf6546'],grass:['#7fb95a','#5a9c46'],dirt:['#d9bd8c','#c39a66'],sand:['#f0dfae','#e2c882']},
+ tkFace=(cv,q,kit)=>shot(cv,{look:lookDef({...(q.look||{})}),col:kit.col,sh:kit.sh,ink:kit.ink,num:q.no,bust:true,br:.27,pan:.02,az:Math.PI-.18});
+function tBoard(o){const ZS=12.1,f=o.them?.41:0,mine=()=>tacOf(o.key,o.lf,o.tid),A={def:mine().def,atk:mine().atk},X=x=>cl((x+3.9)/7.8*100,11,89),Y=z=>(f+(1-f)*(z+.3)/ZS)*100,Y2=z=>(f-f*(z+.75)/11.3)*100,c=TFL[o.ven]||TFL.urethane,
+  tk=(q,rl,k,kit,my)=>q?`<button type="button" class="tk ${k}" data-${k==='us'?'p':'q'}="${rl}" style="--c:${kit.col};--k:${kit.ink||'#fff'}"${k==='op'?' tabindex="-1" aria-hidden="true"':` aria-label="${posL(rl,o.lf)} ${esc(q.nm||'')}. 끌어서 옮기기"`}>${my?'<em>나</em>':''}<canvas width="${k==='us'?112:84}" height="${k==='us'?112:84}"></canvas><span><b>${posL(rl,k==='us'?o.lf:o.them.lf)}</b>${esc(q.nm||'')}</span></button>`:'',
+  html=`<div class="tcourt${o.them?'':' half'}" id="tcv" style="--fl:${c[0]};--ct:${c[1]}">${o.them?`<div class="tline" style="top:${Y2(7.5)}%;height:${f*100-Y2(7.5)}%;border-bottom:0"></div>`:''}<div class="tline" style="top:${f*100}%;height:${Y(7.5)-f*100}%;border-top:0"></div><div class="tnet" style="top:${o.them?f*100:.8}%"></div>
+   ${o.them?o.them.pl.map((q,rl)=>tk(q,rl,'op',o.them.kit)).join(''):''}${o.us.pl.map((q,rl)=>rl===o.us.off?'':tk(q,rl,'us',o.us.kit,rl===o.us.my)).join('')}<p class="tch" style="margin:0">선수를 끌어서<br>아무 데나 놓으세요</p></div>`;
+  const bind=(d,ch)=>{const B=d.querySelector('#tcv'),E=[...B.querySelectorAll('.tk.us')],O=[...B.querySelectorAll('.tk.op')];let g=null;
+    const fit=e=>{const p=e.lastElementChild,w=B.clientWidth,x=parseFloat(e.style.left)/100*w,h=p.offsetWidth/2+3;p.style.translate=Math.max(0,h-x)-Math.max(0,x+h-w)+'px'},put=()=>{for(const e of E){const q=A[TTAB][+e.dataset.p];e.style.left=X(q[0])+'%';e.style.top=Y(q[1])+'%';e.style.zIndex=20+Math.round(q[1]*2)+(TSEL===+e.dataset.p?40:0);e.classList.toggle('on',TSEL===+e.dataset.p);fit(e)}
+      /* 우리가 막을 때 상대는 공격 자리, 우리가 공격할 때 상대는 수비 자리 */
+      if(o.them){const T=o.them.tac[TTAB==='def'?'atk':'def'];for(const e of O){const q=T[+e.dataset.q];e.style.left=X(-q[0])+'%';e.style.top=Y2(q[1])+'%';e.style.zIndex=19-Math.round(q[1]);fit(e)}}},
+     at=(x,y)=>{const r=B.getBoundingClientRect(),bw=3;return[(x-r.left-bw)/(r.width-bw*2)*7.8-3.9,(((y-r.top-bw)/(r.height-bw*2)-f)/(1-f))*ZS-.3]},
+     /* 코트 안쪽 우리 땅에서만, 동료와 겹치지 않게 */
+     set=(i,x,z)=>{x=cl(x,-3.75,3.75);z=cl(z,.9,10);for(let k=0;k<3;k++)A[TTAB].forEach((q,j)=>{if(j===i||j===o.us.off)return;const dx=x-q[0],dz=z-q[1],m=Math.hypot(dx,dz);if(m<.95){const u=m>.01?[dx/m,dz/m]:[0,1];x=cl(q[0]+u[0]*.95,-3.75,3.75);z=cl(q[1]+u[1]*.95,.9,10)}});A[TTAB][i]=[+x.toFixed(2),+z.toFixed(2)]},
+     keep=()=>{tacPut(o.key,TTAB,A[TTAB],o.lf,'직접');put();ch&&ch()};
+    E.forEach(e=>{const i=+e.dataset.p;
+      e.onpointerdown=v=>{v.preventDefault();v.stopPropagation();if(g){const o=g;g=null;o.e.classList.remove('drag');if(o.mv)keep()}const p=at(v.clientX,v.clientY),q=A[TTAB][i];g={i,e,id:v.pointerId,dx:q[0]-p[0],dz:q[1]-p[1],x:v.clientX,y:v.clientY,mv:false};try{e.setPointerCapture(v.pointerId)}catch(_){}};
+      e.onpointermove=v=>{if(!g||g.e!==e||g.id!==v.pointerId)return;if(!g.mv&&Math.hypot(v.clientX-g.x,v.clientY-g.y)<6)return;if(!g.mv){g.mv=true;TSEL=i;e.classList.add('drag');sfx('tick')}const p=at(v.clientX,v.clientY);set(i,p[0]+g.dx,p[1]+g.dz);put()};
+      const up=()=>{if(!g||g.e!==e)return;const m=g.mv;g=null;e.classList.remove('drag');if(m){TSEL=-1;sfx('good');keep()}else{TSEL=TSEL===i?-1:i;sfx('tick');put()}};
+      e.onpointerup=up;e.addEventListener('touchend',up);/* 아이폰이 pointerup 을 빠뜨려도 놓이게 */e.onpointercancel=()=>{if(g&&g.mv)up();g=null;e.classList.remove('drag')};e.oncontextmenu=v=>v.preventDefault();
+      e.onkeydown=v=>{const k={ArrowLeft:[-.25,0],ArrowRight:[.25,0],ArrowUp:[0,-.25],ArrowDown:[0,.25]}[v.key];if(!k)return;v.preventDefault();const q=A[TTAB][i];set(i,q[0]+k[0],q[1]+k[1]);keep()}});
+    B.onclick=v=>{if(TSEL<0||v.target.closest('.tk,.trs'))return;const p=at(v.clientX,v.clientY);set(TSEL,p[0],p[1]);TSEL=-1;sfx('good');keep()};
+    E.forEach(e=>tkFace(e.querySelector('canvas'),o.us.pl[+e.dataset.p],o.us.kit));O.forEach(e=>tkFace(e.querySelector('canvas'),o.them.pl[+e.dataset.q],o.them.kit));put();
+    return{put,A,load(){const T=mine();A.def=T.def;A.atk=T.atk;put()}}};
+  return{html,bind}}
+SCR.tac={t:()=>TACO&&TACO.title||'전술판',b:()=>TACO&&TACO.back||'my',f(p){const o=TACO;if(!o){setTimeout(()=>open2('my'),0);return}TSEL=-1;const B=tBoard(o),nm=()=>{const m=tacMy(o.key,TTAB);return m||tacNm(o.tid)},V=o.them,
+   prs=()=>V?'':Object.keys(TPRE[TTAB]).map(n=>`<button type="button" data-pr="${n}" aria-pressed="${tacMy(o.key,TTAB)===n}">${n}</button>`).join('');
+  const d=HTM(p,`${V?`<div class="pvs"><div style="--c:${o.us.kit.col};--k:${o.us.kit.ink||'#fff'}"><b>${esc(o.us.name)}</b><small id="tnm"></small></div><div style="--c:${V.kit.col};--k:${V.kit.ink||'#fff'}"><b>${esc(V.name)}</b><small>${tacNm(V.tid)}</small></div></div>`:o.note?`<p class="mut" style="margin:0 0 8px">${o.note}</p>`:''}
+   <div class="seg" style="margin-bottom:8px"><button data-tt="def" aria-pressed="${TTAB==='def'}">수비 때</button><button data-tt="atk" aria-pressed="${TTAB==='atk'}">공격 때</button><button type="button" class="trs" data-pr="">처음대로</button></div>
+   ${B.html}${V?'':`<div class="pre" id="tpre"></div>`}
+   ${o.next?`<div class="go" style="position:sticky;bottom:-28px;background:var(--soft);padding:8px 0 14px;z-index:90"><button class="pri" id="tgo" style="min-height:56px;font-size:20px">${o.next}</button></div>`:''}`);
+  const up=()=>{if($('tnm'))$('tnm').textContent=nm()==='직접'?'내가 정한 배치':nm();{const c=!!tacMy(o.key,TTAB);const h=d.querySelector('.tch');d.querySelector('.trs').style.display=c?'':'none';h.style.display=c?'none':'';h.style.top=(V?TTAB==='def'?70:92:TTAB==='def'?52:86)+'%';}if($('tpre'))$('tpre').innerHTML=prs();on(d,'[data-pr]',q=>{q.pr?tacPut(o.key,TTAB,(o.lf?LM:cpA)(TPRE[TTAB][q.pr]),o.lf,q.pr):tacDel(o.key,TTAB);TSEL=-1;sfx('tick');W.load();up()})},
+   W=B.bind(d,up);up();
+  on(d,'[data-tt]',q=>{TTAB=q.tt;TSEL=-1;sfx('tick');d.querySelectorAll('[data-tt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tt===TTAB));W.put();up()});
+  if(o.next)$('tgo').onclick=()=>{audio();sfx('perfect');o.onNext(W.A)}}};
+/* ===== 경기 전 배치 화면 =====
+   경기마다 시작하기 전에 나온다. 그대로 두거나 옮기고 "경기장으로"를 누르면 시작한다. (이어하기, 몸풀기, 이야기 속 짧은 장면, 같이하기는 바로 시작) */
+const tacMe=()=>{const id=ST.club||'',S=id?stClub(id,stRl()):stSide('희망인력',WORK,stTeam(stRl()),'me');TTAB='def';TACO={key:'me',tid:id||'me',lf:sdLf(S),title:'내 전술판',back:'my',ven:'indoor',note:'스토리에서 우리 팀이 서는 자리예요. 경기 전마다 다시 볼 수 있어요.',us:{name:S.name,kit:S.kit,pl:S.pl,my:stRl()}}};
+let PRE=null,PRS=false;
+function prOpen(){const M=MC;home();PRE=M;TTAB='def';const lf=sdLf(M.us),tl=sdLf(M.them);M.them.tac=M.them.tac||tacBase(M.them.tid,tl);
+  TACO={key:sdKey(M),tid:M.us.tid,lf,title:'경기 전 배치',back:M.tn?'tn':M.mode==='vs'?'vsl':M.mode==='merc'?'mv':'story',ven:M.venue,
+   us:{name:M.us.name,kit:M.us.kit,pl:M.us.pl,my:M.myRl,off:M.offRl},them:{name:M.them.name,kit:M.them.kit,pl:M.them.pl,tac:M.them.tac,lf:tl,tid:M.them.tid},
+   next:'경기장으로',onNext(A){const m=PRE;if(!m)return;PRE=null;TACO=null;m.us.tac={def:cpA(A.def),atk:cpA(A.atk),lf:lf?1:0};m.ready=1;MC=m;mcGo()}};
+  if(M.tn)TNM=true;open2('tac')}
 /* ===== 경기 설정(MC)과 1대1 대전 (나 대 컴퓨터) =====
    MC={us:{key,name,kit,div,pl:[rl마다 선수],bench:[]}, them:{...}, myRl, hero:'me'|'pl', goal, sets, venue, diff, onEnd(w)} */
 var MC=null,HOMEC0={...HOMEC};
@@ -3692,7 +3773,7 @@ SCR.vsl={t:'선수 정하기',b:()=>TNM?'tn':'v1',f(p){const t=tmById(VS.my),{L,
    <div class="plg">${LS.map((q,i)=>pc(q,i,'s')).join('')}</div><h3 class="sub">후보 ${go4.length}명 <span class="mut" style="font:400 14px 'Noto Sans KR',sans-serif">0명부터 4명까지 마음대로</span></h3><div class="plg">${bench.map((q,i)=>pc(q,i,'b')).join('')}</div>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0"><button data-ba="1" style="min-height:46px" ${go4.length===bench.length?'disabled':''}>후보 모두 넣기</button><button data-ba="0" style="min-height:46px" ${go4.length?'':'disabled'}>후보 모두 빼기</button></div>
    <div class="card" id="vinfo"></div><button id="vmx" class="${VS.mx?'':'blu'}" style="width:100%;min-height:50px;margin-bottom:10px">${VS.mx?`팀 선수로 되돌리기 (${esc(L[VS.myRl].nm)})`:'내 캐릭터 가져오기'}</button><p class="mut" style="margin:-4px 2px 10px">${VS.mx?'내 얼굴과 내 기술로 뛰어요. 능력치는 바뀐 선수 것을 써요.':'지금은 팀 선수의 고유 기술로 뛰어요.'}</p>
-   <div class="go" style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px;position:sticky;bottom:-28px;background:var(--soft);padding:8px 0 14px"><button id="vtac" style="min-height:52px">전술판</button><button class="pri" id="vgo2" style="min-height:52px;font-size:18px">경기 시작</button></div>`);
+   <div class="go" style="position:sticky;bottom:-28px;background:var(--soft);padding:8px 0 14px"><button class="pri" id="vgo2" style="min-height:52px;font-size:18px">다음: 배치</button></div>`);
   d.querySelectorAll('canvas[data-n]').forEach(cv=>plShot(cv,[...LS,...bench].find(x=>x.nm===cv.dataset.n),t));$('vmx').onclick=()=>{audio();sfx('good');VS.mx=!VS.mx;vsSave();VSEL=null;redo()};
   const info=q=>{$('vinfo').innerHTML=`<b>${q.nm}</b> <span class="mut">${q.no}번 · ${pNm(q,q.sub?null:LS[3].ft<0)} · Lv.${lvOf(plV(q,t))}</span>${ftL(q)}${lvBars(plV(q,t))}<div class="skl">${q.sk.map(skChip).join('')}</div>${VSEL&&VSEL.k==='b'?`<button id="vbo" class="${go4.includes(q)?'':'blu'}" style="width:100%;min-height:48px;margin-top:8px">${go4.includes(q)?'후보에서 빼기':'후보로 넣기'}</button>`:''}`;if($('vbo'))$('vbo').onclick=()=>{sfx('good');setBo(go4.includes(q)?go4.filter(x=>x!==q):[...go4,q]);redo()}};
   const setBo=L2=>{VS.bo=VS.bo||{};VS.bo[t.id]=bench.filter(q=>!L2.includes(q)).map(q=>q.nm);vsSave()};info(VSEL&&(VSEL.k==='b'?bench:LS)[VSEL.i]||LS[VS.myRl]);on(d,'[data-ba]',q=>{sfx('good');VSEL=null;setBo(+q.ba?bench:[]);redo()});
@@ -3701,18 +3782,16 @@ SCR.vsl={t:'선수 정하기',b:()=>TNM?'tn':'v1',f(p){const t=tmById(VS.my),{L,
     if(VSEL&&VSEL.k==='s'&&VSEL.i===i){VS.myRl=i;vsSave();VSEL=null;sfx('good');return redo()}
     if(VSEL&&VSEL.k==='s'){const L2=L.slice();[L2[i],L2[VSEL.i]]=[L2[VSEL.i],L2[i]];setSt(L2);VSEL=null;sfx('good');return redo()}VSEL={k:'s',i};sfx('tick');info(LS[i]);redo()});
   on(d,'[data-b]',q=>{const i=+q.b;if(VSEL&&VSEL.k==='s'){const L2=L.slice();L2[VSEL.i]=bench[i];setSt(L2);VSEL=null;sfx('good');return redo()}VSEL={k:'b',i};sfx('tick');info(bench[i]);redo()});
-  $('vtac').onclick=()=>{sfx('tick');TACO={key:t.id,lf:LS[3].ft<0,names:L.map(q=>q.nm),col:t.col,title:t.n+' 전술판',back:'vsl',next:'경기 시작',onNext:TNM?tnGo:vsStart};open2('tac')};
-  $('vgo2').onclick=()=>{audio();sfx('perfect');TNM?tnGo():vsStart()}}};
-function vsSide(t,line){const chem=true;return{key:t.id,name:t.n,kit:{col:t.col,sh:t.sh,ink:t.ink},div:t.div,team:t,chem,pl:line.L,bench:line.bench}}
+  $('vgo2').onclick=()=>{audio();sfx('good');TNM?tnGo():vsStart()}}};
+function vsSide(t,line){const chem=true;return{key:t.id,tid:t.id,name:t.n,kit:{col:t.col,sh:t.sh,ink:t.ink},div:t.div,team:t,chem,pl:line.L,bench:line.bench}}
 function vsStart(){const t=tmById(VS.my);let o=tmById(VS.op);if(!o){const c=TEAMS.filter(x=>x.id!==t.id&&x.div===t.div);const c2=c.length?c:TEAMS.filter(x=>x.id!==t.id&&x.div==='최강부');o=c2[rI(c2.length)]}vsMC(t,o,{})}
 function vsMC(t,o,x){
   const ln0=vsLine(t);if(VS.mx)ln0.L[VS.myRl]=meMx(ln0.L[VS.myRl],meO(),VS.myRl);const us=vsSide(t,ln0),them=vsSide(o,{L:[0,1,2,3].map(rl=>o.pl.find(x=>!x.sub&&x.rl===rl)),bench:o.pl.filter(x=>x.sub)});
-  const pre=Object.keys(TPRE.def);them.tac={def:TPRE.def[pre[rI(pre.length)]](),atk:HOME.map(a=>a.slice())};
   MC={mode:'vs',us,them,myRl:VS.myRl,hero:'pl',goal:VS.len,sets:2,venue:!outD(t.div)?'indoor':VLIST[rI(4)],diff:VS.diff,onEnd:vsEnd,...x};
   mcGo()}
 /* DF0: 내가 설정한 상대 실력. 경기마다 다른 실력을 쓰는 동안 여기 맡겨 두고, 첫 화면으로 오면 되돌린다 */
 var DF0=null;
-function mcGo(){troMark();if(DF0==null)DF0=SET.diff;SET.diff=MC.diff==null?SET.diff:MC.diff;CM=null;myi=RL2R[MC.myRl];const rs=MC.rs;startMatch();if(MC.offRl!=null)sayL(me.name+'이 되어 셋이서 뛰어요');
+function mcGo(){if(!PRS&&!MC.ready&&!MC.rs&&!MC.norec&&MC.mode!=='net')return prOpen();MC.ready=0;troMark();if(DF0==null)DF0=SET.diff;SET.diff=MC.diff==null?SET.diff:MC.diff;CM=null;myi=RL2R[MC.myRl];const rs=MC.rs;startMatch();if(MC.offRl!=null)sayL(me.name+'이 되어 셋이서 뛰어요');
   if(MC.tips&&!rs){const T={3:['박반장이 올려 주면 내 차례예요','버튼을 누르고 주황이나 빨강에서 떼면 세게 때려요'],0:['공이 떨어질 노란 원에서 한 걸음 뒤에 서요','버튼을 누르고, 화살표가 초록일 때 떼요'],1:['공이 떨어질 노란 원에서 한 걸음 뒤에 서요','버튼을 누르고, 화살표가 초록일 때 떼요'],2:['동료가 받은 공은 내가 올려요','버튼을 누르고 초록일 때 떼면 공격수 앞으로 가요']}[MC.myRl];if(MC.mini||MC.sid==='c1')sayL('내 자리: '+roleN(PS[MC.myRl]));T.forEach((t,i)=>setTimeout(()=>{if(MODE==='match'&&MC&&MC.tips)say(t,2.6)},2400+i*3200))}}
 function vsEnd(w){const p=$('rz'),h=PS[R2RL[myi]];fin(w);if(!w)party(0,[HOMEC.col]);if(!w&&MC.them.div==='레전드')tro('leg');const ex=20+(w?0:30)+sets[0]*8;const up=gainExp(ex);save();
   p.hidden=false;p.innerHTML=`<section><canvas width="300" height="300"></canvas><h2 style="color:${w?'#56655b':'var(--fire)'}">${w?'졌어요':'이겼어요!'}</h2><p style="font-size:20px;font-weight:700;margin:0">${esc(MC.us.name)} ${sets[0]} : ${sets[1]} ${esc(MC.them.name)}</p>
@@ -4013,7 +4092,7 @@ const STM={c1:()=>({them:stSide('철근반',RIVAL,[0,1,2,3].map(rl=>rl===3?{nm:'
 const stUp=(s,a)=>({...s,pl:s.pl.map(q=>({...q,lv:q.lv.map((v,i)=>Math.min(5,v+a[i]))}))});
 /* 최씨가 우수비로 함께 뛴다. 옛 실력이 나온다 */
 function choiIn(s){const r=s.pl[1]&&s.pl[1].nm===ME.name?0:1,o=s.pl[r];s.pl[r]={nm:'최씨',no:3,rl:r,wf:4,lv:[4,2,4,5,0,3],sk:['hrecv','safe'],look:CAST.choi.look};s.bench=[{...o,sub:1},...s.bench];return s}
-function stSideT(id){const t=tmById(id);return{key:id,name:t.n,kit:{col:t.col,sh:t.sh,ink:t.ink},div:t.div,team:t,chem:true,pl:[0,1,2,3].map(rl=>t.pl.find(q=>!q.sub&&q.rl===rl)),bench:t.pl.filter(q=>q.sub)}}
+function stSideT(id){const t=tmById(id);return{key:id,tid:id,name:t.n,kit:{col:t.col,sh:t.sh,ink:t.ink},div:t.div,team:t,chem:true,pl:[0,1,2,3].map(rl=>t.pl.find(q=>!q.sub&&q.rl===rl)),bench:t.pl.filter(q=>q.sub)}}
 /* 유자 동료들도 최강부에 도전하면서 함께 는다 (타이밍, 집중, 발 닿기, 버티기, 위력, 체력) */
 const GRW={c7:[1,0,0,1,0,0],c8:[1,1,1,1,0,1],d1:[1,1,1,2,0,1],d2:[1,1,1,2,0,1],d3:[1,1,2,2,1,1],d4:[2,1,2,2,1,1],d5:[2,1,2,2,1,1]},
  stGrow=(s,id)=>{const a=GRW[id];if(!a)return s;const g=q=>q.nm===ME.name||q.nm==='최씨'?q:{...q,lv:q.lv.map((v,i)=>Math.min(5,v+a[i]))};return{...s,pl:s.pl.map(g),bench:s.bench.map(g)}};
@@ -4538,7 +4617,7 @@ const GRP={play:['게임하기',()=>{const T=VS.tn&&!VS.tn.end&&tmById(VS.tn.my)
  lrn:['알아보기',()=>[['prac','연습 · 공략','튜토리얼, 단계별 공략, 조작과 규칙'],['teams','팀 정보','팀마다 선수와 능력을 봐요'],['maps','맵 보기','경기장 네 곳을 구경해요']]]};
 for(const g in GRP)SCR[g]={t:GRP[g][0],b:'home',f(p){const L=GRP[g][1](),d=HTM(p,L.map(([k,n,t,c])=>c?`<button class="pickrow" data-k="${k}" style="--c:${c}"><canvas width="192" height="184"></canvas><div><b>${n}</b><span>${t}</span></div></button>`:`<button class="mrow" data-k="${k}"><b>${n}</b><span>${t}</span></button>`).join(''));
   d.querySelectorAll('canvas').forEach((c,i)=>shot(c,{look:ME.look,...HMC(),num:7,...L[i][4]}));
-  on(d,'[data-k]',q=>{audio();sfx('good');MEF='';MVF='play';if(q.k==='tac')TACO={key:'me',lf:stLf(),names:[0,1,2,3].map(i=>posL(i,stLf())),col:HOMEC.col,title:'내 전술판',back:'my'};open2(q.k)})}};
+  on(d,'[data-k]',q=>{audio();sfx('good');MEF='';MVF='play';if(q.k==='tac')tacMe();open2(q.k)})}};
 $('home').querySelectorAll('button').forEach(b=>b.onclick=()=>{audio();sfx('good');open2(b.dataset.go)});troDot();heroLoad();
 SCR.prac={t:'연습 · 공략',b:'lrn',f(p){const d=HTM(p,`<div class="go" style="display:grid;gap:10px">
   <button class="pri" data-g="tut" style="min-height:64px;font-size:18px">튜토리얼 · 포지션 연습</button>
@@ -4565,7 +4644,7 @@ const GUIDE=[['초보','1레벨~12레벨',`<ul><li><b>한 걸음 뒤에 서기</
  ['고수','30레벨~50레벨',`<ul><li><b>감속해서 받기</b> 버티기가 높으면 센 공을 머리는 몸을 젖혀, 발은 다리를 살짝 빼서 죽여 받아요. 받자마자 반격하기 좋아요.</li>
   <li><b>궤적 끝까지 보기</b> 휘는 공과 앞회전 공은 처음 방향에 속지 말고 끝까지 봐요. 집중이 높을수록 빨리 알아채요.</li>
   <li><b>스핀과 코스</b> 공격은 옆회전으로 수비 사이를 노리고, 서브는 상대의 약한 수비 쪽으로 넣어요.</li>
-  <li><b>전술판</b> 상대가 짧은 공을 잘 쓰면 수비 때 앞으로 압박, 강타 팀이면 깊게 서기로 바꿔요.</li>
+  <li><b>경기 전 배치</b> 선수를 끌어서 아무 데나 놓을 수 있어요. 상대가 짧은 공을 잘 쓰면 앞줄을 네트 가까이, 강타 팀이면 수비수를 끝줄 뒤로 옮겨요. 바꾼 배치는 팀마다 따로 저장돼요.</li>
   <li><b>포인트 나누기</b> 자기 자리에 맞는 스탯에 몰아줘요. 수비형은 버티기·발 닿기, 공격형은 위력·타이밍, 세터형은 타이밍·집중·발 닿기.</li></ul>`]];
 SCR.guide={t:'단계별 공략',b:'prac',f(p){HTM(p,GUIDE.map(([n,l,h])=>`<div class="card"><h3>${n} <span class="mut" style="font-size:14px">${l}</span></h3>${h}</div>`).join(''))}};
 SCR.lvhelp={t:'레벨이 하는 일',b:'prac',f(p){HTM(p,`<div class="card"><p>레벨이 오를 때마다 포인트 1개. 여섯 가지 능력치에 나눠요 (0~10칸, 만렙 50). 완벽하게 하면 레벨이 낮아도 되고, 대충 했을 때를 레벨이 살려 줘요. 위력은 레벨에 따라 크게 벌어져요. 컴퓨터 선수도 같은 표로 움직여요.</p></div>
@@ -4730,6 +4809,11 @@ setInterval(()=>{const N=NET,m={k:'ping',t:performance.now()},gap=Date.now()-N.t
 document.addEventListener('visibilitychange',()=>{const N=NET;if(!document.hidden&&N.hl){const no=N.hl;N.hl='';if(N.role==='host'&&nIn()&&!N.room){N.room=no;netOwner();return}}if(!document.hidden&&N.role==='host'&&N.room&&N.sig&&N.sig.w.readyState>1&&!N.sig.dead)N.sig.w.onclose()});
 /* ----- 대기실 (방장이 정한다) ----- */
 const nFree=side=>NORD.find(r=>!NET.L.seats.some(s=>s.side===side&&s.rl===r)),nPick=sd=>{const s=NET.L.seats.find(s=>s.side===sd);return s?s.id:0},nOne=()=>NET.L.seats.every(s=>s.side===NET.L.seats[0].side);
+/* 우리 팀 배치: 같은 팀이면 누구나 바꿀 수 있고, 마지막에 바꾼 것을 쓴다 */
+function netTc(id,o){const L=NET.L,s=L&&L.seats.find(x=>x.id===id);if(!s||!o)return;const sd=s.side?1:0,d=tacFix(o.def),a=tacFix(o.atk);if(!d||!a||String(o.id)!==String(sd?L.tb:L.ta))return;L.tc=L.tc||[null,null];L.tc[sd]={id:String(o.id),def:d,atk:a,lf:o.lf?1:0,n:o.n?1:0};netLob()}
+function netTac(){const L=NET.L,ms=L&&L.seats.find(s=>s.id===NET.my);if(!ms)return;const sd=ms.side?1:0,S=k=>{const t=tmById(String(k?L.tb:L.ta)),pl=[0,1,2,3].map(rl=>{const q=t.pl.find(q=>!q.sub&&q.rl===rl),z=L.seats.find(z=>z.me&&(z.side?1:0)===k&&z.rl===rl);return z?meMx(q,meFix(z.me),rl):q});return vsSide(t,{L:pl,bench:[]})},U=S(sd),V=S(1-sd),lf=sdLf(U),q=L.tc&&L.tc[1-sd],vl=sdLf(V),b=tacBase(V.tid,vl);
+  if(q&&q.id===V.tid){const m=!!q.lf===vl?cpA:LM;b.def=m(q.def);b.atk=m(q.atk)}TTAB='def';
+  TACO={key:U.tid,tid:U.tid,lf,title:'우리 팀 배치',back:'net',ven:'indoor',us:{name:U.name,kit:U.kit,pl:U.pl,my:ms.rl},them:{name:V.name,kit:V.kit,pl:V.pl,tac:b,lf:vl,tid:V.tid},next:'이 배치로 하기',onNext(A){const o={id:U.tid,def:cpA(A.def),atk:cpA(A.atk),lf:lf?1:0,n:TACS[U.tid]?1:0};if(NET.role==='host')netTc(NET.my,o);else NET.tx({k:'req',tc:o});open2('net')}};open2('tac')}
 function netLob(){const L=NET.L;if(NET.role!=='host'||!L)return;NET.peers.forEach(q=>q.tx({k:'lob',L,you:q.id}));if(!NET.add)nRedo()}
 /* 자리 바꾸기. 안 되면 이유를 돌려준다 */
 function netSeat(id,o){const L=NET.L,s=L.seats.find(x=>x.id===id);if(!s)return'';const side=o.side==null?s.side:o.side?1:0,rl=[0,1,2,3].includes(o.rl)?o.rl:s.rl,u=L.seats.find(x=>x!==s&&x.side===side&&x.rl===rl);
@@ -4767,6 +4851,7 @@ function netMsg(m,q){const N=NET;if(m.k==='full'){if(N.role==='guest'&&q===N.hos
   if(m.k==='hi'){q.v=+m.v||1;const u=String(m.u||'');q.uid=/^[a-z0-9]{12}$/.test(u)&&u!==NUID?u:'';if(nIn()){if(q.v<NV){q.tx({k:'full',m:'게임을 새로 열고 다시 들어와 주세요'});return}netSit(q);return}const s=N.L&&N.L.seats.find(x=>x.id===q.id);if(s)s.u=q.uid;q.tx({k:'lob',L:N.L,you:q.id});if(!N.add)nRedo();return}
   if(m.k==='out'){if(nIn()&&!q.out){q.out=1;netOff(q);const t=nGa(q.id)+' 나가서 컴퓨터가 맡아요. 경기는 계속!';say(t,2.6);nCast({k:'say',t,s:2.6});netLob()}return}
   if(m.k==='back'){if(nIn())netSit(q);else{q.out=0;netNew(q);netLob()}return}
+  if(m.k==='req'&&m.tc&&N.L){netTc(q.id,m.tc);return}
   if(m.k==='req'&&N.L){const L=N.L;if('me'in m){netMx(q.id,m.me);return}if(m.t&&tmById(String(m.t))){const sd=m.ts?1:0;if(nPick(sd)===q.id)L[sd?'tb':'ta']=String(m.t);netLob();return}const no=netSeat(q.id,{side:m.side,rl:m.rl});if(no)q.tx({k:'no',m:no});else netLob();return}
   const p=q.p;if(!p||p.hu!==q||MODE!=='match')return;
   if(m.k==='sw'){const t=netSw(q.id,+m.rl);if(t)q.tx({k:'say',t,s:1.4});return}
@@ -4827,7 +4912,7 @@ function netStart(m){const N=NET,L=m.L,host=N.role==='host',mine=L&&Array.isArra
   const ln=(x,sd)=>({L:[0,1,2,3].map(rl=>{const q=x.pl.find(q=>!q.sub&&q.rl===rl),s=L.seats.find(s=>s.me&&(s.side?1:0)===sd&&s.rl===rl);return s?meMx(q,meFix(s.me),rl):q}),bench:[3,2,0,1].map(rl=>x.pl.find(q=>q.sub&&q.rl===rl)).filter(Boolean).slice(0,[0,1,2,3,4].includes(L.bn)?L.bn:4)});
   try{document.activeElement&&document.activeElement.blur();scrollTo(0,0)}catch(e){}if(MODE!=='home')home();
   if(N.ctl0==null)N.ctl0=SET.ctl;SET.ctl='one';N.guest=!host;N.side=rel;$('rz').hidden=true;
-  MC={mode:'net',us:vsSide(t,ln(t,sd)),them:vsSide(o,ln(o,1-sd)),myRl:mine.rl,hero:'pl',goal:[5,11,15].includes(+L.len)?+L.len:11,sets:2,venue:VLIST.includes(m.ven)?m.ven:'urethane',diff:one&&[0,1,2].includes(+L.df)?+L.df:1,hum:!one,onEnd:netEnd};MC.them.tac={def:DEFO.map(a=>a.slice()),atk:HOME.map(a=>a.slice())};
+  MC={mode:'net',us:vsSide(t,ln(t,sd)),them:vsSide(o,ln(o,1-sd)),myRl:mine.rl,hero:'pl',goal:[5,11,15].includes(+L.len)?+L.len:11,sets:2,venue:VLIST.includes(m.ven)?m.ven:'urethane',diff:one&&[0,1,2].includes(+L.df)?+L.df:1,hum:!one,onEnd:netEnd};{const T=(sd,S)=>{const q=L.tc&&L.tc[sd],lf=sdLf(S),d=q&&q.id===S.tid&&tacFix(q.def),a=d&&tacFix(q.atk);return d&&a?!!q.lf===lf?{def:d,atk:a,lf:lf?1:0}:{def:LM(d),atk:LM(a),lf:lf?1:0}:tacBase(S.tid,lf)};MC.us.tac=T(sd,MC.us);MC.them.tac=T(1-sd,MC.them)}
   if(t===o||nFar(t.col,o.col)<110)MC.them.kit=nFar(t.col,'#f4f4f4')<110?{col:'#2b3440',sh:'#14181f',ink:'#ffffff'}:{col:'#f4f4f4',sh:'#3a4450',ink:'#14261c'};   // 옷 색이 비슷하면 상대는 흰 옷
   if(!host&&IOS)acD=true;N.over=false;N.sn=0;N.hz=N.hzS=0;N.sAt=performance.now();N.live=!host;mcGo();N.guest=!host;N.side=rel;PS.forEach(p=>{p.hu=null;p.nid=null;p.ta=null});N.frs=[];nLast(L.no||N.room);
   if(m.rs&&Array.isArray(m.rs.T)){PS.forEach((p,i)=>{const q=m.rs.T[(i+(rel?4:0))%8];if(!q)return;const h=p.hero;dress(p,q);p.lk=1;if(h){p.hero=true;lvSet(p,p.lv,true)}});if(Array.isArray(m.rs.BN))BN=rel?[m.rs.BN[1],m.rs.BN[0]]:m.rs.BN;dressAll();calcChem();infoBox()}
@@ -4858,7 +4943,7 @@ SCR.net={t:'같이하기',b:'play',f(p){const N=NET,L=N.L,H=N.role==='host',lob=
   else{const one=nOne(),n1=L.seats.filter(s=>s.side===0).length,old=H&&N.peers.some(q=>q.v&&q.v<NV),wait=H&&(!N.peers.length||N.peers.some(q=>q.v<NV)),tn=id=>{const t=tmById(String(id));return t?esc(t.n)+lfM(t):''},
       sel=(id,v)=>`<select id="${id}" aria-label="팀 고르기" style="width:100%;font:700 16px 'Noto Sans KR',sans-serif;padding:10px;margin-bottom:8px;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)">${TDV.map(dv=>`<optgroup label="${dv}">${TEAMS.filter(t=>t.div===dv).map(t=>`<option value="${t.id}"${t.id===v?' selected':''}>${esc(t.n)}${teamL(t)?' (왼발)':''}</option>`).join('')}</optgroup>`).join('')}</select>`,
       sPl=(t,rl)=>t.pl.find(q=>!q.sub&&q.rl===rl),side=(sd,id)=>{const t=tmById(String(id))||TEAMS[0],ms=L.seats.find(s=>s.id===N.my&&(s.side?1:0)===sd),mo=ms&&ms.me&&meFix(ms.me),mq=ms&&sPl(t,ms.rl),emp=!L.seats.some(s=>s.side===sd),s3=L.seats.find(x=>x.side===sd&&x.rl===3),lfS=s3&&s3.me?meFix(s3.me).ft<0:teamL(t);return`<div class="card" style="border-top:12px solid ${t.col}"><h3 style="margin:0 0 6px">${sd+1}팀${emp?' <span class="mut" style="font:400 14px sans-serif">컴퓨터 팀</span>':''}</h3>${nPick(sd)===N.my?sel(sd?'ntb':'nta',id):`<p style="margin:0 0 8px;font-weight:700">${tn(id)}</p>`}
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${RLN.map(([r,n])=>{const s=L.seats.find(x=>x.side===sd&&x.rl===r),me1=s&&s.id===N.my;return`<button data-st="${sd}" data-rl="${r}" aria-pressed="${!!me1}" style="min-height:74px;padding:4px;line-height:1.25;${s?`background:${me1?'#ff7a1a':'#2f6bd6'};color:#fff`:''}">${r>1?posL(r,lfS):n}<br><span style="font-size:15px;font-weight:700">${esc(s&&s.me?meFix(s.me).n:sPl(t,r).nm)}</span><br><span style="font-size:14px;font-weight:${s?900:400}">${s?nWho(s.id):'비어 있음'}</span></button>`}).join('')}</div>${ms?`<div style="margin-top:10px;border-top:3px solid var(--ink);padding-top:10px"><b>${mo?esc(mo.n)+' (내 캐릭터)':esc(mq.nm)}</b> <span class="mut">${mo?'내 기술':'고유 기술'}</span><div class="skl">${(mo?mo.s[RL2R[ms.rl]]:mq.sk.filter(k=>SK[k]&&(SK[k].k==='serve'||SK[k].r.includes(RL2R[ms.rl]))).slice(0,4)).map(skChip).join('')}</div><button data-mx="${mo?0:1}" class="${mo?'':'blu'}" style="width:100%;min-height:50px;margin-top:8px">${mo?`팀 선수로 되돌리기 (${esc(mq.nm)})`:'내 캐릭터 가져오기'}</button>${mo?'<p class="mut" style="margin:6px 0 0">이 자리만 내 얼굴과 내 기술로 바뀌어요. 능력치는 원래 선수 것을 써요.</p>':''}</div>`:''}</div>`};
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${RLN.map(([r,n])=>{const s=L.seats.find(x=>x.side===sd&&x.rl===r),me1=s&&s.id===N.my;return`<button data-st="${sd}" data-rl="${r}" aria-pressed="${!!me1}" style="min-height:74px;padding:4px;line-height:1.25;${s?`background:${me1?'#ff7a1a':'#2f6bd6'};color:#fff`:''}">${r>1?posL(r,lfS):n}<br><span style="font-size:15px;font-weight:700">${esc(s&&s.me?meFix(s.me).n:sPl(t,r).nm)}</span><br><span style="font-size:14px;font-weight:${s?900:400}">${s?nWho(s.id):'비어 있음'}</span></button>`}).join('')}</div>${ms?`<div style="margin-top:10px;border-top:3px solid var(--ink);padding-top:10px"><b>${mo?esc(mo.n)+' (내 캐릭터)':esc(mq.nm)}</b> <span class="mut">${mo?'내 기술':'고유 기술'}</span><div class="skl">${(mo?mo.s[RL2R[ms.rl]]:mq.sk.filter(k=>SK[k]&&(SK[k].k==='serve'||SK[k].r.includes(RL2R[ms.rl]))).slice(0,4)).map(skChip).join('')}</div><button data-mx="${mo?0:1}" class="${mo?'':'blu'}" style="width:100%;min-height:50px;margin-top:8px">${mo?`팀 선수로 되돌리기 (${esc(mq.nm)})`:'내 캐릭터 가져오기'}</button>${mo?'<p class="mut" style="margin:6px 0 0">이 자리만 내 얼굴과 내 기술로 바뀌어요. 능력치는 원래 선수 것을 써요.</p>':''}<button data-ntc="1" style="width:100%;min-height:50px;margin-top:8px">우리 팀 배치: ${L.tc&&L.tc[sd]&&L.tc[sd].id===t.id&&L.tc[sd].n?'우리가 정한 배치':tacNm(t.id)}</button></div>`:''}</div>`};
     h+=`<div class="card"><b style="color:var(--green)">${L.seats.length}명 연결됐어요</b> <span class="mut"${H?'':' id="nrtt"'}>${H?'나는 방장':'나는 친구 '+N.my}</span></div>`+(H&&N.room?`<div class="card" style="text-align:center"><b>방 번호</b><p id="nroom" style="margin:0;font:400 58px/1.15 'Black Han Sans',sans-serif;letter-spacing:6px;color:var(--fire)">${N.room}</p><p class="mut" style="margin:0">${L.seats.length<4?'친구에게 이 번호를 불러 주세요':'방이 꽉 찼어요'}</p></div>`:'')+
      (H&&!N.room&&N.peers.length<3?`<button class="blu" data-nh="one" style="margin-bottom:12px">친구 더 부르기 (${L.seats.length}/4)</button>`:'')+
      `<p id="nmode" style="margin:4px 2px 8px;font-weight:900;font-size:18px">${L.seats.length<2?'친구를 기다려요':one?'지금은 모두 한 팀! 컴퓨터 팀과 붙어요':`지금은 편 갈라 대결! ${n1} 대 ${L.seats.length-n1}`}</p><p class="mut" style="margin:0 2px 8px">빈 자리를 누르면 그 팀, 그 자리로 옮겨요. 언제든 왔다 갔다 할 수 있어요.</p>${NOTE?`<p class="warn">${NOTE}</p>`:''}`+side(0,L.ta)+side(1,L.tb)+
@@ -4870,6 +4955,7 @@ SCR.net={t:'같이하기',b:'play',f(p){const N=NET,L=N.L,H=N.role==='host',lob=
   on(d,'[data-nr]',q=>{audio();sfx('good');if(q.nr==='host')netHost(+q.n);else{N.role='guest';N.in2='';N.msg='';redo()}});
   on(d,'[data-nh]',q=>{sfx('tick');if(q.nh==='new')netHost(Math.max(1,N.pend.length));else if(q.nh==='one')netHost(1);else{N.pend.forEach(nKill);N.pend=[];N.add=false;redo()}});
   on(d,'[data-nx]',()=>{sfx('tick');netClose();nLast('');redo()});
+  on(d,'[data-ntc]',()=>{audio();sfx('good');netTac()});
   const c1=d.querySelector('#ncp');if(c1)c1.onclick=()=>netCopy();
   const t2=d.querySelector('#nc2');if(t2)t2.oninput=()=>{N.in2=t2.value;if(H&&t2.value.length>60&&netTake(t2.value)){N.in2='';sfx('good');redo()}};
   on(d,'[data-nc]',q=>{const x=N.pend.find(x=>x.id===+q.nc);if(x)netCopy(x.code)});on(d,'[data-no]',q=>{sfx('good');netGuest(N.offs[+q.no])});
