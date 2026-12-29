@@ -98,8 +98,13 @@ ul{margin:6px 0;padding-left:20px}li{margin:5px 0}
 .srow{padding:8px 0;border-top:2px solid #14261c1f}.srow>div:first-child{display:flex;justify-content:space-between;font-size:16px}.srow output{font-weight:700;font-size:18px}.srow small{font-size:13px;color:#4a5a50;display:block}
 .pts{font-size:15px}.pts span{color:#b3341b;font-weight:700}.pre{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}.pre button{flex:1 1 30%;min-height:40px;font-size:14px;padding:0 4px}
 .lv{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:5px 0 3px}.lv button{min-height:40px;padding:0;font-size:17px}.lv button.on{background:#bfe6c8}.lv button[aria-pressed=true]{background:#35b653;color:#fff}
-.lkv{position:sticky;top:-14px;z-index:3;background:var(--soft);padding:6px 0;display:grid;justify-items:center}.lkv canvas{width:min(68vw,280px);aspect-ratio:300/330;background:radial-gradient(circle at 50% 45%,#ffffff,#cfe3ff 70%);border:3px solid var(--ink);border-radius:16px;touch-action:none}
-.lkz{position:absolute;right:calc(50% - min(34vw,140px) + 6px);display:grid;gap:6px;top:54px}.lkz button{min-height:40px;width:40px;padding:0;border-radius:50%;font-size:22px;line-height:1}#lksp{position:absolute;right:calc(50% - min(34vw,140px) + 6px);top:12px;min-height:34px;width:34px;padding:0;border-radius:50%;font-size:14px}.lkp{margin-top:6px;width:min(92vw,420px)}.lkp button{flex:1 1 30%;min-height:36px;font-size:13px;padding:0 4px}.lkt{margin:8px 0}.lkt button{flex:1}
+.lkv{position:sticky;top:-14px;z-index:4;margin:-14px -14px 0;background:var(--soft);border-bottom:3px solid var(--ink)}.lkv canvas{display:block;width:100%;height:clamp(180px,37vh,360px);height:clamp(180px,37dvh,360px);background:radial-gradient(circle at 50% 45%,#ffffff,#cfe3ff 70%);touch-action:none}
+.lkz{position:absolute;top:10px;display:grid;gap:8px}.lkz.l{left:10px}.lkz.r{right:10px}.lkz button{width:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center}.lkz button[aria-pressed=true]{background:var(--sun)}
+.lkp{position:absolute;left:10px;bottom:10px;display:flex;background:var(--paper);border:3px solid var(--ink);border-radius:22px;overflow:hidden}.lkp button{border:0;border-radius:0;background:none;min-height:38px;min-width:30px;padding:0;font-size:22px;line-height:1}#lkpn{min-width:62px;font-size:14px;letter-spacing:-.04em;white-space:nowrap}
+.lkn{position:sticky;top:calc(clamp(180px,37vh,360px) - 11px);top:calc(clamp(180px,37dvh,360px) - 11px);z-index:3;margin:0 -14px;padding:10px 14px 8px;background:var(--soft)}.lkt button{padding:3px 0 5px}.lkt canvas{width:36px;height:32px;object-fit:contain;display:block}
+.lkq{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lkq button{flex:1 1 auto;min-height:40px;padding:0 6px;border-width:2px;border-radius:20px;font-size:14px;letter-spacing:-.03em;white-space:nowrap}.lkq button[aria-pressed=true]{background:var(--ink);color:#fff}
+.lks>.hgr{padding-top:5px}.lks .sws{gap:10px;padding:8px 4px}.lks .sws button{width:48px;min-height:48px}.lkh button small{font-size:12px;font-weight:700}.lkh button{min-height:52px;font-size:17px}.lkm{margin:8px 2px 0}.lkf{display:flex;gap:8px;margin-top:16px}.lkf button{flex:1;min-height:44px;font-size:14px;border-width:2px;padding:0 6px}
+@media (max-height:480px){#pb>.lkd{max-width:820px}.lkw{display:grid;grid-template-columns:min(40vw,340px) 1fr;gap:0 14px;align-items:start}.lkv{border:3px solid var(--ink);border-radius:16px;overflow:hidden;margin:0;top:0}.lkv canvas{height:calc(100vh - 110px)}.lkn{position:static;margin:0;padding:0 0 8px}}
 #home nav button.pri{background:var(--fire);color:#fff}#home nav button.new{position:relative}#home nav button.new::after{content:'N';position:absolute;right:-6px;top:-8px;min-width:26px;height:26px;line-height:22px;border-radius:13px;background:var(--fire);color:#fff;border:2px solid var(--ink);font-size:14px;font-weight:900}
 .tnm{display:grid;grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);align-items:center;gap:6px;min-height:46px;padding:4px 8px;border:3px solid var(--ink);border-radius:12px;background:var(--paper);margin-bottom:6px;font-size:15px;line-height:1.2}.tnm.mine{background:#ffe680}.tnm b,.tnm span{overflow-wrap:anywhere}.tnm>:last-child{text-align:right}.tnm em{font:400 19px/1 "Black Han Sans",sans-serif;text-align:center}.tnm .no{opacity:.45;font-weight:500}.tnh{font:400 20px/1.2 "Black Han Sans",sans-serif;margin:14px 2px 6px}
 .tml{display:grid;gap:8px}.tmc{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;text-align:left;min-height:68px;padding:8px 10px;border-left:10px solid var(--tc)}.tmc.sm{min-height:56px}
@@ -155,7 +160,7 @@ h3.sub{margin:14px 0 6px;font:400 20px "Black Han Sans",sans-serif}
 .svq button.pick{background:#ff7a1a;color:#fff;transform:scale(1.04)}.svq button.pick em{background:#fff;color:#ff7a1a}.svq button.pick em::after{content:'✓'}.svq button.pick em{font-size:0}.svq button.pick em::after{font-size:20px}.svq button.off{opacity:.28;transform:scale(.97)}
 .stdev{margin-top:10px;display:grid;gap:8px;border-color:#ff7a1a}.stdev>div:first-child{display:flex;justify-content:space-between;align-items:center}.stdev .sm{min-height:36px;padding:0 14px;font-size:14px}.stdev p{margin:0;font-size:13px}
 .seg{display:flex;gap:6px;align-items:center}.seg span{font-weight:700;font-size:14px;margin-right:4px}.seg button{flex:1;min-height:40px;font-size:15px}.seg button.on{background:#14261c;color:#ffd43a}
-.seg.lkp button{flex:1 1 30%;white-space:nowrap}.hgr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.hgr button{padding:4px 2px 6px;font-size:13px;line-height:1.2;display:grid;justify-items:center;gap:2px}.hgr canvas{width:100%;max-width:92px;height:auto;aspect-ratio:1}.chw{display:grid;gap:6px}.chk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.chk button{min-height:42px;font-size:14px;padding:0 4px}
+.hgr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.hgr.h5{grid-template-columns:repeat(5,1fr);gap:6px}.hgr button{min-width:0;padding:0 0 6px;border-radius:14px;overflow:hidden;display:grid;justify-items:center;align-content:start;gap:4px}.hgr canvas{width:100%;height:auto;aspect-ratio:1;background:#dbe8ff;border-bottom:2px solid var(--ink)}.hgr b{font-size:12.5px;line-height:1.15;letter-spacing:-.05em;word-break:keep-all;text-align:center;padding:0 2px}.hgr button[aria-pressed=true]{outline:4px solid var(--fire);outline-offset:-1px;background:#fff3c4}@media (max-width:350px){.hgr.h5{grid-template-columns:repeat(4,1fr)}.lkq button{flex-basis:30%}}.chw{display:grid;gap:6px}.chk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.chk button{min-height:42px;font-size:14px;padding:0 4px}
 </style></head><body>
 <canvas id="c" aria-label="족구 코트"></canvas>
 <div id="home"><h1 class="out"><em>마이!</em>족구<small lang="en">MY! JOKGU</small></h1><nav><button data-go="game">게임</button><button data-go="tut">튜토리얼</button><button data-go="help">도움말</button><button data-go="set">설정</button></nav></div>
@@ -3188,44 +3193,65 @@ SCR.me={t:'능력치와 꾸미기',b:()=>MEF||'my',f(p){if(!meBase)meBase={...ME
   on(d,'[data-lv]',q=>{const[k,l]=q.lv.split(','),L=+l,o=V[k]|0,nu=u-o+L;if(nu>cap){say(`포인트가 모자라요 (${u}/${cap})`,1);sfx('lose');return}V[k]=L;lpSync();save();sfx('tick');redo()})}};
 /* ===== 꾸미기: 얼굴, 머리, 몸, 옷. 키와 체형은 보이는 모습만 바뀐다 ===== */
 const IRIS=['#2a1a12','#5a3a1a','#3a5a8a','#2f7a4a','#6e6e78','#8a2a6a','#4a3f3c'],SKIN2=SKIN.concat(['#fbe3cf','#7a4a2e']),HAIR2=['#3b3431'].concat(HAIR,['#ff8a2a','#3ab0a0']),SHOE2=['#565d6b'].concat(SHOE);
-const LTAB=[['얼굴',[['c','skin','피부',SKIN2],['o','eye','눈 모양',['기본','웃는 눈','날카로운','큰 눈']],['c','iris','눈동자',IRIS],['o','fc','얼굴형',['기본','둥근','갸름','각진','긴','브이라인']],['o','es','눈 크기',['작게','보통','크게']],['o','et','눈꼬리',['처진','보통','올라간']],['o','dl','쌍꺼풀',['없음','있음']],['o','brow','눈썹',['보통','굵게','얇게','일자','각진']],['o','er','귀 크기',['작게','보통','크게']],['o','ns','코 크기',['아주 작게','작게','보통','크게','아주 크게']],['o','nose','코 모양',['기본','넓은 코','오뚝한 코']],['o','mouth','입',['웃음','활짝','일자','오']],['o','ck','볼터치',['없음','있음']],['o','beard','수염',['없음','콧수염','턱수염','구레나룻']],['o','fp','얼굴 포인트',['없음','주근깨','점','흉터','콧등 테이프']]]],
- ['머리',[['h','hs','머리 모양',[[16,'주인공 머리'],[1,'댄디컷'],[6,'포마드'],[9,'가일컷'],[7,'쉼표 머리'],[12,'가르마'],[10,'리젠트컷'],[11,'투블럭'],[0,'크롭컷'],[13,'스포츠컷'],[2,'스파이키'],[8,'곱슬'],[14,'울프컷'],[4,'장발'],[15,'묶은 머리'],[5,'모히칸'],[3,'삭발']]],['c','hair','머리 색',HAIR2],['o','hk','머리 크기',['작게','보통','크게']]]],
- ['몸',[['o','ht','키',['168','172','176','180','184']],['o','bw','체형',['마름','보통','탄탄','통통','근육','아재 배']]]],
- ['옷·장비',[['o','top','옷',['반팔','민소매','긴팔','줄무늬','작업복','운동복']],['o','boot','신발 종류',['운동화','군화']],['o','sock','양말',['팀 색','흰색','검정']],['c','shoe','운동화',SHOE2],['a','acc','액세서리',ACC]]]];
-const LPOSE=[['서기','stand',0],['찍어차기','spike',1.3],['넘어차기','over',1.75],['머리','head',1.75],['받기','sila',.5],['토스','sila',.58,1]];let LZ=1,LPY=0;
-let LT=0,LP=0,LAZ=Math.PI,LTM=null,LSPIN=true;
-/* 머리 고르는 칸: 지금 얼굴에 씌워 본 그림. 한 번 그린 건 다시 쓴다 */
+/* 분류 여섯 가지. 항목 하나씩만 펼쳐서 화면을 내리지 않고 고른다. 넷째 칸은 고르는 종류: c 색, o 하나, h 머리 모양, a 여러 개 */
+const LTAB=[
+ ['얼굴','fc',[['c','skin','피부',SKIN2],['o','fc','얼굴형',['기본','둥근','갸름','각진','긴','브이라인']],['o','ck','볼터치',['없음','있음']],['o','beard','수염',['없음','콧수염','턱수염','구레나룻']],['o','fp','포인트',['없음','주근깨','점','흉터','콧등 테이프']],['o','er','귀',['작게','보통','크게']]]],
+ ['눈','eye',[['o','eye','모양',['기본','웃는 눈','날카로운','큰 눈']],['o','es','크기',['작게','보통','크게']],['o','et','눈꼬리',['처진','보통','올라간']],['o','dl','쌍꺼풀',['없음','있음']],['o','brow','눈썹',['보통','굵게','얇게','일자','각진']],['c','iris','눈동자',IRIS]]],
+ ['코·입','mouth',[['o','nose','코 모양',['기본','넓은 코','오뚝한 코']],['o','ns','코 크기',['아주 작게','작게','보통','크게','아주 크게']],['o','mouth','입',['웃음','활짝','일자','오']]]],
+ ['머리','hs',[['h','hs','머리 모양',[[16,'주인공 머리'],[1,'댄디컷'],[6,'포마드'],[9,'가일컷'],[7,'쉼표 머리'],[12,'가르마'],[10,'리젠트컷'],[11,'투블럭'],[0,'크롭컷'],[13,'스포츠컷'],[2,'스파이키'],[8,'곱슬'],[14,'울프컷'],[4,'장발'],[15,'묶은 머리'],[5,'모히칸'],[3,'삭발']]],['c','hair','머리 색',HAIR2],['o','hk','머리 크기',['작게','보통','크게']]]],
+ ['몸','bw',[['o','bw','체형',['마름','보통','탄탄','통통','근육','아재 배']],['o','ht','키',['168','172','176','180','184']]]],
+ ['옷','top',[['o','top','옷',['반팔','민소매','긴팔','줄무늬','작업복','운동복']],['o','boot','신발',['운동화','군화']],['c','shoe','신발 색',SHOE2],['o','sock','양말',['팀 색','흰색','검정']],['a','acc','액세서리',ACC]]]];
+const LPOSE=[['서기','stand',0],['찍어차기','spike',1.3],['넘어차기','over',1.75],['머리 받기','head',1.75],['안축 받기','sila',.5],['토스','sila',.58,1]];
+/* 큰 그림을 보는 자리: 분류나 항목을 고르면 그 부위로 다가간다 [확대, 위아래, 보는 각도] */
+const LVW={0:[3.3,-.1,.3],1:[4.6,-.09,.12],2:[4.4,-.16,.3],3:[3,-.045,.5],4:[1,0,.3],5:[1,0,.3],boot:[3.1,-1.61,.7],shoe:[3.1,-1.61,.7],sock:[2.6,-1.5,.6]};
+/* 작은 그림을 찍는 자리 [둘레, 위아래, 각도] */
+const LKF={fc:[.27,.02,0],ck:[.17,-.03,.25],beard:[.165,-.095,.3],fp:[.16,-.035,.2],er:[.25,.02,0],eye:[.145,.005,0],es:[.145,.005,0],et:[.145,.005,0],dl:[.12,.005,.1],brow:[.145,.012,0],nose:[.125,-.05,.3],ns:[.125,-.05,.3],mouth:[.12,-.1,.2],hk:[.36,.03,.25],bw:[.62,-.78,.2],top:[.47,-.6,.25],boot:[.27,-1.6,.7],sock:[.3,-1.52,.7],band:[.25,.03,.3],glass:[.2,.0,.3],wrist:[.36,-.78,.3],knee:[.36,-1.22,.35]};
+let LT=0,LP=0,LAZ=Math.PI-.3,LTM=null,LSPIN=false,LZ=LVW[0][0],LPY=LVW[0][1];const LPT={},LUN=[];   // LPT 분류마다 펼친 항목 · LUN 되돌리기
+/* 고르는 칸의 작은 그림: 지금 모습에 그것만 바꿔 씌워 본다. 한 번 그린 건 다시 쓴다 */
 const HTH=new Map();let HTI=0;
-function hairThumb(cv,L,hs){const c=cv.getContext('2d'),k=[hs,L.hb,L.top>3?L.top:0,L.hair,L.skin,L.eye,L.brow,L.fc,L.es,L.et,L.nose,L.ns,L.mouth,L.beard,L.iris].join(),o=HTH.get(k);if(o){c.drawImage(o,0,0);return true}const b=document.createElement('canvas'),t=document.createElement('canvas');b.width=b.height=230;t.width=t.height=cv.width;if(!shot(b,{look:{...L,hs,acc:[]},...HMC(),num:'',bust:true,br:L.hb?.40:0,az:Math.PI-.62}))return true;t.getContext('2d').drawImage(b,38,0,154,154,0,0,cv.width,cv.width);if(HTH.size>64)HTH.delete(HTH.keys().next().value);HTH.set(k,t);c.drawImage(t,0,0);return false}
+const lkPut=(k,t)=>{if(HTH.size>150)HTH.delete(HTH.keys().next().value);HTH.set(k,t)};
+function hairThumb(cv,L,hs){const c=cv.getContext('2d'),k=[hs,L.hb,L.top>3?L.top:0,L.hair,L.skin,L.eye,L.brow,L.fc,L.es,L.et,L.nose,L.ns,L.mouth,L.beard,L.iris].join(),o=HTH.get(k);if(o){c.clearRect(0,0,cv.width,cv.width);c.drawImage(o,0,0,cv.width,cv.width);return true}const b=document.createElement('canvas'),t=document.createElement('canvas');b.width=b.height=230;t.width=t.height=150;if(!shot(b,{look:{...L,hs,acc:[]},...HMC(),num:'',bust:true,br:L.hb?.40:0,az:Math.PI-.62}))return true;t.getContext('2d').drawImage(b,38,0,154,154,0,0,150,150);lkPut(k,t);c.clearRect(0,0,cv.width,cv.width);c.drawImage(t,0,0,cv.width,cv.width);return false}
+function lkTh(cv,L,k,v){if(k==='hs')return hairThumb(cv,L,v);const q=k==='acc'?{...L,acc:[v]}:{...L,[k]:v},f=LKF[k==='acc'?v:k],c=cv.getContext('2d'),key=k+JSON.stringify(q),o=HTH.get(key);if(o){c.clearRect(0,0,cv.width,cv.width);c.drawImage(o,0,0,cv.width,cv.width);return true}const t=document.createElement('canvas');t.width=t.height=150;if(!shot(t,{look:q,...HMC(),num:7,bust:true,br:f[0],pan:f[1],az:Math.PI-f[2]}))return true;lkPut(key,t);c.clearRect(0,0,cv.width,cv.width);c.drawImage(t,0,0,cv.width,cv.width);return false}
+const lkIc=b=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
 const lookDef=L=>{const D={fc:0,es:1,et:1,er:1,dl:0,fp:0,ns:2,ht:2,bw:1,hk:1,brow:0,ck:1,sock:0,iris:null,boot:0};for(const k in D)if(L[k]===undefined)L[k]=D[k];if(!Array.isArray(L.acc))L.acc=[];return L};
-SCR.look={t:'꾸미기',b:'me',f(p){const L=lookDef(ME.look);clearInterval(LTM);
-  const val=(t,k,a)=>t==='c'?`<div class="sws">${a.map(c=>`<button data-k="${k}" data-v="${c}" aria-label="${c}" aria-pressed="${(L[k]??(k==='iris'?IRIS[0]:''))===c}" style="background:${c}"></button>`).join('')}</div>`
-    :t==='h'?`<div class="hgr">${a.map(x=>`<button data-o="${k}" data-v="${x[0]}" aria-pressed="${(L[k]|0)===x[0]}"><canvas width="150" height="150" data-h="${x[0]}"></canvas>${x[1]}</button>`).join('')}</div>`
-    :t==='a'?`<div class="seg">${a.map(x=>`<button data-a="${x[0]}" aria-pressed="${L.acc.includes(x[0])}">${x[1]}</button>`).join('')}</div>`
-    :`<div class="seg">${a.map((x,i)=>`<button data-o="${k}" data-v="${i}" ${a.length>4&&k!=='ht'?'style="flex:1 1 30%"':''} aria-pressed="${(L[k]|0)===i}">${x}${k==='ht'?'cm':''}</button>`).join('')}</div>`;
-  const d=HTM(p,`<div class="lkv"><canvas width="600" height="660" id="lkc"></canvas><div class="lkz"><button id="lkzi" aria-label="확대">+</button><button id="lkzo" aria-label="축소">−</button></div><button id="lksp" aria-label="회전 멈추기">${LSPIN?'⏸':'▶'}</button>
-     <div class="seg lkp">${LPOSE.map((x,i)=>`<button data-ps="${i}" aria-pressed="${LP===i}">${x[0]}</button>`).join('')}</div></div>
-   <div class="seg lkt">${LTAB.map((x,i)=>`<button data-tb="${i}" aria-pressed="${LT===i}">${x[0]}</button>`).join('')}</div>
-   ${LTAB[LT][1].map(([t,k,n,a])=>`<div class="fld"><b>${n}</b>${val(t,k,L.hb?a:k==='hs'?a.filter(x=>x[0]!==16):k==='top'?a.slice(0,5):a)}</div>`).join('')}
-   ${LT===3&&L.hb?'<p class="mut">작업복과 운동복은 경기에서 우리 팀 색으로 바뀌어요.</p>':''}
-   ${LT===2?'<p class="mut">키와 체형은 보이는 모습만 바뀌어요. 경기 능력에는 영향이 없어요.</p>':''}
-   <div class="row2"><button id="rndl">무작위</button><button id="rstl">${L.hb?'주인공 기본 모습':'처음 모습으로'}</button></div>${ME.lk0||!L.hb?`<button id="swl" style="width:100%;margin-top:8px">${L.hb?'예전 캐릭터로 바꾸기':'주인공 캐릭터로 바꾸기'}</button>`:''}`);
-  const cv=$('lkc'),draw=()=>{const[n,ty,cy,tc]=LPOSE[LP];shot(cv,{tc,zoom:LZ,pan:LPY,look:L,...HMC(),num:NUM[R2RL[myi]]||7,ty,cy:cy||undefined,az:LAZ,ball:ty!=='stand',fit:1.05})};draw();
-  {const H=[...d.querySelectorAll('[data-h]')],me=++HTI,nx=()=>{if(me!==HTI||CUR!=='look')return;while(H.length){const c=H.shift();if(!hairThumb(c,L,+c.dataset.h)){setTimeout(nx,0);return}}};nx()}
-  LTM=setInterval(()=>{if(CUR!=='look'||$('panel').hidden){clearInterval(LTM);return}if(LSPIN){LAZ+=.05;draw()}},60);
+SCR.look={t:'꾸미기',b:'me',f(p){const L=lookDef(ME.look),TB=LTAB[LT],PA=TB[2],P0=PA.find(x=>x[1]===LPT[LT])||PA[0],[ty0,k0,,a0]=P0;clearInterval(LTM);
+  const A=L.hb?a0:k0==='hs'?a0.filter(x=>x[0]!==16):k0==='top'?a0.slice(0,5):a0,
+   O=ty0==='h'||ty0==='a'?A:A.map((x,i)=>[i,x]),pr=v=>ty0==='a'?L.acc.includes(v):ty0==='c'?(L[k0]??(k0==='iris'?IRIS[0]:''))===v:(L[k0]|0)===v,
+   opt=ty0==='c'?`<div class="sws">${A.map((c,i)=>`<button data-v="${c}" aria-label="${P0[2]} ${i+1}번" style="background:${c}"></button>`).join('')}</div>`
+    :k0==='ht'?`<div class="seg lkh">${O.map(([v,n])=>`<button data-v="${v}">${n}<small>cm</small></button>`).join('')}</div>`
+    :`<div class="hgr${O.length===5||O.length>8?' h5':''}">${O.map(([v,n])=>`<button data-v="${v}"><canvas width="150" height="150"></canvas><b>${n}</b></button>`).join('')}</div>`,
+   nt=k0==='sock'&&L.hb&&L.top>3?'긴 바지를 입고 있어서 양말이 잘 안 보여요.':k0==='top'&&L.hb?'작업복과 운동복은 경기에서 우리 팀 색으로 바뀌어요.':LT===4?'보이는 모습만 바뀌어요. 경기 능력은 그대로예요.':k0==='shoe'&&L.boot?'군화를 신으면 색이 안 보여요.':'';
+  const d=HTM(p,`<div class="lkw"><div class="lkv"><canvas id="lkc" aria-label="내 선수. 밀면 돌아가요"></canvas>
+     <div class="lkz l"><button id="rndl" aria-label="무작위로 꾸미기">${lkIc('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01"/>')}</button><button id="lkun" aria-label="되돌리기">${lkIc('<path d="M9 14 4 9l5-5M4 9h9a6 6 0 0 1 0 12h-3"/>')}</button></div>
+     <div class="lkz r"><button id="lkzi" aria-label="크게">${lkIc('<path d="M12 5v14M5 12h14"/>')}</button><button id="lkzo" aria-label="작게">${lkIc('<path d="M5 12h14"/>')}</button><button id="lksp" aria-label="빙글빙글 돌리기">${lkIc('<path d="M20 5v5h-5M4 19v-5h5M19 10a8 8 0 0 0-14-2M5 14a8 8 0 0 0 14 2"/>')}</button></div>
+     <div class="lkp"><button data-ps="-1" aria-label="앞 동작">‹</button><button data-ps="1" id="lkpn" aria-label="다음 동작 보기"></button><button data-ps="1" aria-label="다음 동작">›</button></div></div>
+   <div class="lks"><div class="lkn"><div class="shc lkt" role="tablist">${LTAB.map((x,i)=>`<button role="tab" data-tb="${i}" aria-selected="${LT===i}"${LT===i?' class="on"':''}><canvas width="96" height="96"></canvas>${x[0]}</button>`).join('')}</div>
+    <div class="lkq">${PA.map(x=>`<button data-pt="${x[1]}" aria-pressed="${x===P0}">${x[2]}</button>`).join('')}</div></div>
+    ${opt}${nt?`<p class="mut lkm">${nt}</p>`:''}
+    <div class="lkf"><button id="rstl">${L.hb?'주인공 기본 모습':'처음 모습'}</button>${ME.lk0||!L.hb?`<button id="swl">${L.hb?'예전 캐릭터로':'주인공 캐릭터로'}</button>`:''}</div><p class="mut lkm" style="text-align:center">바꾸면 저절로 저장돼요</p></div></div>`);d.className='lkd';
+  const cv=$('lkc'),fitC=()=>{const w=cv.clientWidth,h=cv.clientHeight,r=Math.min(2,window.devicePixelRatio||1);if(w&&(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r))){cv.width=Math.round(w*r);cv.height=Math.round(h*r);return true}},
+   draw=()=>{const[n,ty,cy,tc]=LPOSE[LP];shot(cv,{tc,zoom:LZ,pan:LPY,look:ME.look,...HMC(),num:NUM[R2RL[myi]]||7,ty,cy:cy||undefined,az:LAZ,ball:ty!=='stand',fit:1.05})},
+   mark=()=>{d.querySelectorAll('.lks [data-v]').forEach(b=>b.setAttribute('aria-pressed',pr(ty0==='c'||ty0==='a'?b.dataset.v:+b.dataset.v)));$('lkun').disabled=!LUN.length;$('lkpn').textContent=LPOSE[LP][0];$('lksp').setAttribute('aria-pressed',LSPIN)};
+  fitC();draw();mark();
+  /* 작은 그림은 한 장씩 틈틈이 그린다: 고르는 칸 먼저, 분류 그림은 나중에 */
+  const thumbs=()=>{const H=[...d.querySelectorAll('.hgr [data-v]')].map(b=>[b.firstChild,k0,ty0==='a'?b.dataset.v:+b.dataset.v]),me=++HTI;d.querySelectorAll('.lkt canvas').forEach((c,i)=>{const k=LTAB[i][1];H.push([c,k,L[k]|0])});
+   const nx=()=>{if(me!==HTI||CUR!=='look')return;while(H.length){const[c,k,v]=H.shift();if(!lkTh(c,L,k,v)){setTimeout(nx,0);return}}};nx()};thumbs();
+  LTM=setInterval(()=>{if(CUR!=='look'||$('panel').hidden){clearInterval(LTM);return}if(fitC())draw();if(LSPIN){LAZ+=.05;draw()}},60);
   /* 한 손가락: 돌리기(확대했을 때는 위아래로도 옮김), 두 손가락: 확대·축소 */
-  const PT=new Map(),setZ=z=>{LZ=cl(z,.8,5);if(LZ<=1.05)LPY=0;LPY=cl(LPY,-1.7,.4);draw()},gap=()=>{const[a,b]=[...PT.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])||1};
-  cv.onpointerdown=e=>{PT.set(e.pointerId,[e.clientX,e.clientY]);try{cv.setPointerCapture(e.pointerId)}catch(_){}LSPIN=false;$('lksp').textContent='▶'};
+  const PT=new Map(),spin=v=>{LSPIN=v;$('lksp').setAttribute('aria-pressed',v)},setZ=z=>{LZ=cl(z,.8,5);if(LZ<=1.05)LPY=0;LPY=cl(LPY,-1.7,.4);draw()},gap=()=>{const[a,b]=[...PT.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])||1};
+  cv.onpointerdown=e=>{PT.set(e.pointerId,[e.clientX,e.clientY]);try{cv.setPointerCapture(e.pointerId)}catch(_){}spin(false)};
   cv.onpointermove=e=>{const o=PT.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];if(PT.size===2){const g0=gap();PT.set(e.pointerId,n);setZ(LZ*gap()/g0);return}PT.set(e.pointerId,n);if(PT.size>2)return;LAZ-=(n[0]-o[0])*.02/Math.max(1,LZ*.7);if(LZ>1.05)LPY=cl(LPY+(n[1]-o[1])*.0075/LZ,-1.7,.4);draw()};
   cv.onpointerup=cv.onpointercancel=e=>{PT.delete(e.pointerId)};cv.addEventListener('wheel',e=>{e.preventDefault();setZ(LZ*Math.exp(-e.deltaY*.0015))},{passive:false});
-  $('lkzi').onclick=()=>setZ(LZ*1.35);$('lkzo').onclick=()=>setZ(LZ/1.35);
-  $('lksp').onclick=()=>{LSPIN=!LSPIN;$('lksp').textContent=LSPIN?'⏸':'▶'};
-  const ch=()=>{save();audio();sfx('tick');open2('look',true)};
-  on(d,'.sws button',q=>{L[q.k]=q.v;ch()});on(d,'[data-o]',q=>{L[q.o]=+q.v;ch()});on(d,'[data-a]',q=>{const i=L.acc.indexOf(q.a);i<0?L.acc.push(q.a):L.acc.splice(i,1);ch()});
-  on(d,'[data-tb]',q=>{LT=+q.tb;LZ=LT<2?2.3:1;LPY=0;sfx('tick');open2('look',true)});on(d,'[data-ps]',q=>{LP=+q.ps;sfx('tick');draw();d.querySelectorAll('[data-ps]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ps===LP))});
-  if($('swl'))$('swl').onclick=()=>{const o=ME.lk0&&!!ME.lk0.hb!==!!L.hb?ME.lk0:HLK();ME.lk0=ME.look;ME.look=lookDef({...o,hb:o.hb?1:0});ch()};
-  $('rndl').onclick=()=>{Object.assign(L,rl(),L.hb?{hs:rI(17),top:RN()<.4?5:rI(4)}:{},{hk:rI(3),brow:rI(5),ck:rI(2),dl:rI(2),er:rI(3),sock:rI(3),iris:IRIS[rI(6)]});ch()};
-  $('rstl').onclick=()=>{ME.look=L.hb?HLK():{skin:'#f2c9a0',hair:'#3a2616',hs:1,eye:0,nose:0,mouth:0,beard:0,top:0,shoe:'#f4f4fa',acc:['band']};lookDef(ME.look);ch()}}};
+  $('lkzi').onclick=()=>setZ(LZ*1.35);$('lkzo').onclick=()=>setZ(LZ/1.35);$('lksp').onclick=()=>spin(!LSPIN);
+  /* 보는 자리를 그 부위로 옮긴다 */
+  const view=()=>{const v=LVW[LPT[LT]]||LVW[LT];LZ=v[0];LPY=v[1];if(!LSPIN)LAZ=Math.PI-v[2];LP=0},keep=()=>{LUN.push(JSON.stringify(ME.look));if(LUN.length>30)LUN.shift()},ok=()=>{save();audio();sfx('tick')},all=()=>{ok();open2('look',true)};
+  on(d,'.lks [data-v]',q=>{const v=q.v;if(ty0!=='a'&&pr(ty0==='c'?v:+v))return;keep();if(ty0==='a'){const i=L.acc.indexOf(v);i<0?L.acc.push(v):L.acc.splice(i,1)}else L[k0]=ty0==='c'?v:+v;ok();draw();mark();thumbs()});
+  on(d,'[data-tb]',q=>{LT=+q.tb;view();sfx('tick');open2('look')});on(d,'[data-pt]',q=>{LPT[LT]=q.pt;view();sfx('tick');open2('look')});
+  on(d,'[data-ps]',q=>{LP=(LP+ +q.ps+LPOSE.length)%LPOSE.length;if(LZ>1.3){LZ=1;LPY=0}sfx('tick');draw();mark()});
+  $('lkun').onclick=()=>{const o=LUN.pop();if(!o)return;ME.look=lookDef(JSON.parse(o));all()};
+  if($('swl'))$('swl').onclick=()=>{const o=ME.lk0&&!!ME.lk0.hb!==!!L.hb?ME.lk0:HLK();ME.lk0=ME.look;ME.look=lookDef({...o,hb:o.hb?1:0});LUN.length=0;all()};
+  $('rndl').onclick=()=>{keep();Object.assign(L,rl(),L.hb?{hs:rI(17),top:RN()<.4?5:rI(4)}:{},{hk:rI(3),brow:rI(5),ck:rI(2),dl:rI(2),er:rI(3),sock:rI(3),iris:IRIS[rI(6)]});all()};
+  $('rstl').onclick=()=>{keep();ME.look=L.hb?HLK():{skin:'#f2c9a0',hair:'#3a2616',hs:1,eye:0,nose:0,mouth:0,beard:0,top:0,shoe:'#f4f4fa',acc:['band']};lookDef(ME.look);all()}}};
 /* ===== 레벨이 몸으로 느껴지게: 수비·움직임·위력 =====
    실수는 확률이 아니라 이유가 있을 때만 난다.
    감당 속도(버티기·타이밍) · 센 공 감속(버티기) · 몸 던지기(발 닿기 3단계부터)
