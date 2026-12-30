@@ -1423,7 +1423,7 @@ const asP=(p,f)=>{pl=p;if(p.tm)flip();try{return f()}finally{if(p.tm)flip()}};  
 const mem0=()=>[{x:0,z:5,c:0},{x:0,z:5,c:0}];
 let rh=0,poss=0,touch=0,bn=0,last=null,sent=null,who=null,serving=0,srv=0,srvT=0,tid=0,by='',fkTick=0,react=.3,fakes=[0,0],mem=mem0(),fkLead=0,sc=[0,0],sets=[0,0],setNo=1,setBrk=false,paused=false,MODE='home',DR=null;
 let state='wait',timer=.6,demo=false,slow=false,hold=0,tick=0,land=null,msgT=0,shake=0,net=0,lastGap=0,manual=false,ready=false,punch=0,smash=null,tq=null,queued=null,fz=0,fx2=0,zo=0,svNow='safe';
-var OC={col:'#ffc928',sh:'#3b2a66',ink:'#3b2a66'},BN=[[],[]],CHEM=[false,false],MOM=[0,0],TO=[1,1],TOQ=[0,0],COMBO=[null,null],MS={tch:0,pts:0,sp:[0,0]},spi=[-1,-1],lastSrv=-1,lowW={},CMLU=null,VEN='urethane',NAMES=['우리','상대'];
+var OC={col:'#ffc928',sh:'#3b2a66',ink:'#3b2a66'},BN=[[],[]],CHEM=[false,false],MOM=[0,0],TO=[1,1],TOQ=[0,0],TMB=[0,0],TAC0=null,COMBO=[null,null],MS={tch:0,pts:0,sp:[0,0]},spi=[-1,-1],lastSrv=-1,lowW={},CMLU=null,VEN='urethane',NAMES=['우리','상대'];
 const cur='low',log={};
 const server=()=>{if(DR&&DR.srvP)return DR.srvP;const i=Math.max(0,spi[srv]);for(let k=0;k<4;k++){const p=PS[srv*4+SORD[(i+k)%4]];if(!p.off)return p}return PS[srv*4]};
 const MQ=[];
@@ -1481,7 +1481,7 @@ function trig(p,k,ok,pre){const M3=k!=='serve'&&my3(p),L0=(M3?M3.filter(x=>SK[x]
 /* ===== 세트와 점수 ===== */
 let claim=0;const SH=[[1,1.2,1.6],[1,1.2,1.6]],GS=[{t:-1,d:2},{t:-1,d:2}];
 function clearRally(){claim=0;serving=0;touch=0;bn=0;last=who=sent=null;tq=null;queued=null;by='';land=land2=null;path=[];path2=[];COMBO=[null,null];LK=[0,0];FT=[0,0];poss=srv;for(const p of PS){p.dec=0;p.dk=-1;p.ta=null}}
-function setup(){rh=0;mtSync();for(const p of PS)if(p.look)tune(p);
+function setup(){rh=0;TMB=[0,0];mtSync();for(const p of PS)if(p.look)tune(p);
   if(DR)return DR.start();
   if(setBrk){setBrk=false;setNo++;sc=[0,0];srv=setNo%2?0:1;TO=[1,1];MOM=[0,0];showSc()}
   state='wait';timer=.9;if(srv!==lastSrv){spi[srv]=(spi[srv]+1)%4;lastSrv=srv}clearRally();aiSub();snap();
@@ -1520,7 +1520,7 @@ function startMatch(r){
   if(MC&&MC.offRl!=null)PS[MC.offRl].off=true;   // 스토리: 한 자리가 비어서 셋이 뛰는 경기
   BN=MC?[MC.us.bench.map(q=>({...mcQ(q,MC.us),sta:100})),MC.them.bench.map(q=>({...mcQ(q,MC.them),sta:100}))]:r?r.BN:[CMLU?CMLU.bench.map((q,i)=>({...q,rl:R2RL[q.pos],num:12+i,sta:100})):mkBench(0,54),mkBench(1,oo)];
   sc=r?r.sc.slice():[0,0];sets=r?r.sets.slice():[0,0];setNo=r?r.setNo:1;srv=r?r.srv:RN()<.5?0:1;spi=r?r.spi.slice():[-1,-1];lastSrv=r?r.lastSrv:-1;if(r&&r.srv!==r.lastSrv)lastSrv=-1;
-  TO=r?r.TO:[1,1];TOQ=[0,0];MS=r?r.MS:{tch:0,pts:0,sp:[0,0]};MOM=[0,0];fakes=[0,0];mem=mem0();tzReset();lowW={};setBrk=false;NAMES=MC?[MC.us.name,MC.them.name]:CM&&CL?[CL.name,team(CM.opp).name]:['우리','상대'];
+  TO=r?r.TO:[1,1];TOQ=[0,0];TMB=[0,0];TAC0=TACX[0];MS=r?r.MS:{tch:0,pts:0,sp:[0,0]};MOM=[0,0];fakes=[0,0];mem=mem0();tzReset();lowW={};setBrk=false;NAMES=MC?[MC.us.name,MC.them.name]:CM&&CL?[CL.name,team(CM.opp).name]:['우리','상대'];
   shReset();calcChem();setVenue(MC?MC.venue:r?r.ven:CM&&CM.ven||VLIST[rI(4)]);me=pl=PS[R2RL[myi]];dressAll();hud(true);showSc();const rs=MC&&MC.rs;if(rs)midPut(rs);setup();if(MC&&MC.sc0&&!rs){sc=MC.sc0.slice();showSc();midSave()}if(rs){delete MC.rs;if(rs.over){state='over';timer=.4}}
   say(rs?'하던 경기부터 이어서!':MC?'vs '+MC.them.name:CM&&CL&&!r?'vs '+team(CM.opp).name:VN[VEN],1.6);if(MT[1]<0&&!NET.guest)sayL('상대는 왼발 우공격수예요!');if(CHEM[0])sayL('환상의 호흡! 공격 발동 +10%');setTimeout(()=>{if(MODE==='match'&&!DR&&!NET.guest){bubTeam(0,['화이팅!','가자!'],2);bubTeam(1,['화이팅!'],1)}},400)}
 const teamCol=c=>({col:c,sh:shd(c,-.62),ink:lum(c)>150?shd(c,-.75):'#ffffff'});
@@ -1850,7 +1850,7 @@ function stepSnd(v){if(!SET.sfx||MODE==='home'||VEN==='indoor'||!live())return;c
 function after(){predict();choose();pl=me}
 function tickGame(){if(NET.guest)return NET.lite();
   tick++;
-  if(state==='wait'&&!DR){timer-=DT;const s=server();if(timer<=0&&Math.hypot(s.x-s.tx,s.z-SVZ)<.3){state='play';serving=1;touch=0;bn=0;srvT=rnd(.5,.9);if(ttS){ttS=false;if(me.hero&&!demo&&tNm())bub(me,tNm())}who=s;showServe();mSfx('wh');if(s===me)say('서브! 종류를 골라도 돼요',1.4)}}
+  if(state==='wait'&&!DR){timer-=DT;const s=server();if(timer<=0&&Math.hypot(s.x-s.tx,s.z-SVZ)<.3){state='play';TMB=[0,0];serving=1;touch=0;bn=0;srvT=rnd(.5,.9);if(ttS){ttS=false;if(me.hero&&!demo&&tNm())bub(me,tNm())}who=s;showServe();mSfx('wh');if(s===me)say('서브! 종류를 골라도 돼요',1.4)}}
   else if(state==='end'||state==='over'){timer-=DT;if(timer<=0){if(state==='end'){if(!toDue())setup()}else if(!rpStart(finishMatch))finishMatch()}}
   if(DR&&DR.tick)DR.tick();
   if(tick%6===0)ai();
@@ -2966,7 +2966,7 @@ function home(){rpOff(false);RPF=[];if(dDirty)save();partyOff();NET.guest=false;
 /* k 화면 이름. 내용은 다시 그려도 스크롤이 유지된다 */
 var MAPO;function open2(k,keep){if(k==='maps')return MAPO();if(k==='mid')return midGo();const s=SCR[k],y=keep?pb.scrollTop:0;if(!keep)NOTE='';CUR=k;$('home').hidden=true;$('panel').hidden=false;$('ptt').textContent=typeof s.t==='function'?s.t():s.t;if(!keep)meBase=null;pb.innerHTML='';{const o=$('ppo');o.hidden=k!=='story'||!stPosOn();if(!o.hidden)o.textContent='포지션: '+posN(stRl())}s.f(pb);pb.scrollTop=y}
 const redo=()=>open2(CUR,true);
-$('back').onclick=()=>{const b=SCR[CUR].b,k=typeof b==='function'?b():b;sfx('tick');k==='home'?home():k==='pause'?backPause():open2(k)};
+$('back').onclick=()=>{const b=SCR[CUR].b,k=typeof b==='function'?b():b;sfx('tick');k==='home'?home():k==='pause'?backPause():k==='tmx'?tmBack():open2(k)};
 $('home').querySelectorAll('button').forEach(b=>b.onclick=()=>{audio();sfx('good');open2(b.dataset.go)});
 const seg=(k,cur,L)=>`<div class="seg">${L.map(([v,t])=>`<button data-seg="${k}" data-v="${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')}</div>`;
 const SCR={};let MEF='';/* 내 선수 화면을 스토리에서 열었으면 스토리로 돌아간다 */
@@ -3064,7 +3064,7 @@ SCR.help={t:'도움말',b:'home',f(p){const T=['조작','규칙','포지션','�
  `<div class="card"><h3>움직이기</h3><p>화면 아무 곳이나 손가락으로 끌어요. 노란 세모가 있는 선수가 나예요. 우리 선수를 톡 치면 그 선수로 바뀌어요.</p><p>컴퓨터에서는 방향키로 움직이고 스페이스바로 차요. 스페이스바를 누른 채 방향키를 누르면 공 방향이 바뀌어요.</p></div><div class="card"><h3>버튼 하나로 모두</h3><p>오른쪽 아래 버튼은 상황에 따라 <b>서브, 받기, 토스, 공격</b>으로 바뀌어요. 누르면 화살표가 길어지고, 떼면 화살표 끝으로 공이 가요. 누른 채 좌우로 끌면 방향이 바뀌어요.</p><p>공격은 <b>아래로 끌면 네트 바로 앞</b>, 위로 천천히 끌면 깊은 곳까지 조준돼요.</p></div><div class="card"><h3>받기와 토스 방향</h3><p>버튼을 <b>누른 채 끌면</b> 공이 떨어질 곳이 움직여요. 가만히 누르면 중앙이에요.</p><ul><li><b>왼쪽</b>, <b>오른쪽</b>: 끈 쪽으로. 세터는 보통 오른쪽, 왼발 공격수 팀은 왼쪽에 있어요</li><li><b>위</b>: 네트 가까이 &nbsp; <b>아래</b>: 네트에서 멀리</li></ul><p>누르고 있는 동안은 몇 번이든 바꿀 수 있어요. 레벨이 높을수록 게이지가 천천히 차서 고칠 시간이 길어요. 끝까지 차면 거기서 멈춰요.</p><p><b>페인트 넘기기</b>: 토스 게이지가 끝까지(검정) 찼을 때 <b>위쪽</b>으로 밀고 떼면, 민 방향으로 상대 코트에 살짝 넘겨요. 왼쪽 위, 오른쪽 위도 돼요.</p><p class="mut">컴퓨터에서는 스페이스바를 누른 채 방향키예요.</p></div>
   <div class="card"><h3>게이지 색</h3><ul><li><b>초록</b>: 받기와 토스는 여기서 떼면 딱 맞아요</li><li><b>주황</b>: 공격이 제일 세요</li><li><b>검정</b>: 너무 세서 빗나가거나 나가요</li><li>끝까지 차면 검정에서 멈춰요. 그대로 떼면 실축이에요</li><li><b>공격이 검정까지 찼을 때</b>: 떼지 말고 손가락을 옆이나 위로 끌면 화살표가 보라색이 되고, 그쪽으로 살짝 놓는 페인트로 바뀌어요</li><li>서브 게이지는 심판이 호각을 분 뒤부터 차요</li></ul></div><div class="card"><h3>스핀</h3><p>공격과 서브는 떼기 직전에 손가락을 <b>휙 긋는 방향</b>으로 회전이 걸려요. 날아가는 공의 꼬리 색으로 알아봐요.</p><ul><li><b>아래로 = 앞회전</b> (빨강): 빨리 떨어지고 쭉 뻗어요</li><li><b>옆으로 = 옆회전</b> (노랑): 휘고, 튈 때 그쪽으로 꺾여요</li><li><b>위로 = 역회전</b> (파랑): 튄 뒤 죽어요. 공격에서는 살짝 놓기예요</li></ul><p class="mut">스핀을 걸면 조준이 조금 더 흔들려요</p></div><div class="card"><h3>속이기</h3><ul><li><b>올리는 척 공격</b>: 토스 버튼을 누르고 있다가 공이 닿기 직전에 위로 휙 튕기며 떼요</li><li><b>살짝 놓기</b>: 공격 버튼을 위로 휙 튕겨요</li><li><b>넘기기</b>: 받기나 토스 때 위로 <b>아주 길게</b> 끌면 화살표가 보라색이 되고 네트를 넘어가요</li></ul></div>
   <div class="card"><h3>공의 길</h3><p>노란 원은 처음 떨어질 자리, 주황 원은 한 번 튄 뒤 두 번째로 떨어질 자리예요. 주황 원에 닿기 전에 받아야 해요.</p></div>`,
- `<div class="card"><h3>한 랠리</h3><ul><li>발과 머리만 써요. 우리 팀은 세 번 안에 넘겨야 해요</li><li>같은 선수가 연달아 두 번 찰 수 없어요</li><li>공이 멀 때 누르면 <b>몸을 던져</b> 받아요. 세 걸음 거리까지 닿지만 일어나는 동안은 못 움직여요</li><li>수비 자리는 뒤쪽 긴 공을 좌수비와 우수비가, 왼쪽 앞을 <b>공격수</b>가, 오른쪽 앞을 <b>세터</b>가 맡아요. 공격수가 왼발이면 앞자리 둘이 서로 바뀌어요. 짧은 공은 둘 중 가까운 쪽이 뛰어들어요</li><li>상대가 공을 띄우면 수비는 짧게, 중간, 길게 중 하나를 예상하고 자리를 옮겨요. 차기 직전에 앞줄이 나와 있으면 길게, 물러나 있으면 <b>살짝 놓기</b>가 잘 통해요. 같은 공격만 하면 읽혀요</li><li><b>발자국 숫자</b>는 왼발과 오른발을 얼마나 잘 쓰는지예요 (1~5). 주로 쓰는 발은 5예요. 내 몸 왼쪽으로 온 공은 왼발, 오른쪽으로 온 공은 오른발로 차고, 약발로 차면 힘이 약하고 더 흔들려요. 한 걸음 옮겨 주발 쪽에 공을 두면 손해가 없어요</li><li><b>MY</b>를 누르면 "마이!!"를 외치고 다음 공은 내가 맡아요. 동료는 비켜 줘요. 한 번 더 누르면 취소예요</li><li>수비수도 두 번째 공은 <b>토스</b>로 이어요. 바로 넘기고 싶으면 버튼을 누른 채 위로 길게 끌어 화살표가 보라색일 때 떼세요</li><li>한 사람이 찬 뒤 공은 한 번까지 튀어도 돼요. 두 번 튀면 실점이에요</li><li>공이 네트에 걸리거나 코트 밖에 떨어지면 실점이에요</li><li>우리 코트에 튄 공이 <b>아무도 안 닿고</b> 네트를 넘어가면 아웃, 실점이에요. 튄 공은 꼭 다시 차서 넘겨야 해요</li><li>심판은 최강부와 일반부가 네트 양옆 <b>2명</b>, 관내부가 <b>1명</b>이에요. 점수가 나면 이긴 팀 쪽으로 팔을 뻗어요</li><li>코트 안에 한 번 튄 공이 관중석을 넘어가면 그대로 때린 팀의 득점이에요. 받다가 관중석으로 넘겨도 실점이에요</li></ul></div><div class="card"><h3>점수</h3><ul><li>득점한 팀이 서브해요. 서브 차례가 바뀔 때마다 서브할 선수도 바뀌어요</li><li>한 세트 점수는 설정에서 5, 11, 15점 중에 골라요. 2점 차가 나야 끝나고, 길어져도 4점까지만 더 가요</li><li>두 세트를 먼저 이기면 경기에서 이겨요</li></ul></div><div class="card"><h3>체력과 작전타임</h3><p>뛰고 찰수록 체력이 줄어요. 50% 아래면 능력이 85%, 20% 아래면 70%가 돼요. 세트마다 한 번, 점수판 아래 <b>작전타임</b> 버튼을 누르면 체력이 15 올라가고 상대 흐름이 끊겨요. 공이 오가는 중에 누르면 예약돼서 그 공이 끝난 뒤에 쉬어요. 그때 동료도 바꿀 수 있어요.</p></div>`,
+ `<div class="card"><h3>한 랠리</h3><ul><li>발과 머리만 써요. 우리 팀은 세 번 안에 넘겨야 해요</li><li>같은 선수가 연달아 두 번 찰 수 없어요</li><li>공이 멀 때 누르면 <b>몸을 던져</b> 받아요. 세 걸음 거리까지 닿지만 일어나는 동안은 못 움직여요</li><li>수비 자리는 뒤쪽 긴 공을 좌수비와 우수비가, 왼쪽 앞을 <b>공격수</b>가, 오른쪽 앞을 <b>세터</b>가 맡아요. 공격수가 왼발이면 앞자리 둘이 서로 바뀌어요. 짧은 공은 둘 중 가까운 쪽이 뛰어들어요</li><li>상대가 공을 띄우면 수비는 짧게, 중간, 길게 중 하나를 예상하고 자리를 옮겨요. 차기 직전에 앞줄이 나와 있으면 길게, 물러나 있으면 <b>살짝 놓기</b>가 잘 통해요. 같은 공격만 하면 읽혀요</li><li><b>발자국 숫자</b>는 왼발과 오른발을 얼마나 잘 쓰는지예요 (1~5). 주로 쓰는 발은 5예요. 내 몸 왼쪽으로 온 공은 왼발, 오른쪽으로 온 공은 오른발로 차고, 약발로 차면 힘이 약하고 더 흔들려요. 한 걸음 옮겨 주발 쪽에 공을 두면 손해가 없어요</li><li><b>MY</b>를 누르면 "마이!!"를 외치고 다음 공은 내가 맡아요. 동료는 비켜 줘요. 한 번 더 누르면 취소예요</li><li>수비수도 두 번째 공은 <b>토스</b>로 이어요. 바로 넘기고 싶으면 버튼을 누른 채 위로 길게 끌어 화살표가 보라색일 때 떼세요</li><li>한 사람이 찬 뒤 공은 한 번까지 튀어도 돼요. 두 번 튀면 실점이에요</li><li>공이 네트에 걸리거나 코트 밖에 떨어지면 실점이에요</li><li>우리 코트에 튄 공이 <b>아무도 안 닿고</b> 네트를 넘어가면 아웃, 실점이에요. 튄 공은 꼭 다시 차서 넘겨야 해요</li><li>심판은 최강부와 일반부가 네트 양옆 <b>2명</b>, 관내부가 <b>1명</b>이에요. 점수가 나면 이긴 팀 쪽으로 팔을 뻗어요</li><li>코트 안에 한 번 튄 공이 관중석을 넘어가면 그대로 때린 팀의 득점이에요. 받다가 관중석으로 넘겨도 실점이에요</li></ul></div><div class="card"><h3>점수</h3><ul><li>득점한 팀이 서브해요. 서브 차례가 바뀔 때마다 서브할 선수도 바뀌어요</li><li>한 세트 점수는 설정에서 5, 11, 15점 중에 골라요. 2점 차가 나야 끝나고, 길어져도 4점까지만 더 가요</li><li>두 세트를 먼저 이기면 경기에서 이겨요</li></ul></div><div class="card"><h3>체력과 작전타임</h3><p>뛰고 찰수록 체력이 줄어요. 50% 아래면 능력이 85%, 20% 아래면 70%가 돼요. 세트마다 한 번, 점수판 아래 <b>작전타임</b> 버튼을 누르면 체력이 15 올라가고 상대 흐름이 끊겨요. 공이 오가는 중에 누르면 예약돼서 그 공이 끝난 뒤에 쉬어요. 그때 선수 배치와 동료도 바꿀 수 있어요.</p></div>`,
  ROLE.map((n,i)=>`<div class="card slot"><canvas width="208" height="208" data-c="${['roll','fake','hrecv','dig'][i]}"></canvas><div><h3>${n}</h3><p class="sm">${ROLED[i]}</p><p class="mut">중요한 능력: ${Object.entries(OVW[i]).filter(q=>q[1]>=.2).sort((a,b)=>b[1]-a[1]).map(q=>SIXN[q[0]]).join(', ')}</p></div></div>`).join('')+`<div class="card"><h3>환상의 호흡</h3><p>세터의 토스와 공격수의 공격을 더해 140이 넘으면 공격 코인이 10% 더 자주 발동해요.</p></div>`,
  Object.keys(SK).map(k=>`<div class="card slot"><canvas width="208" height="208" data-c="${k}"></canvas><div><h3>${SK[k].n}</h3><p class="sm">${SK[k].d}</p><p class="mut">발동하면: ${SK[k].b}</p></div></div>`).join('')];
   const d=HTM(p,`<div class="seg" style="margin-bottom:12px">${T.map((t,i)=>`<button data-t="${i}" aria-pressed="${i===hpTab}">${t}</button>`).join('')}</div>${B[hpTab]}`);d.querySelectorAll('[data-c]').forEach(c=>coin(c,c.dataset.c));on(d,'[data-t]',q=>{hpTab=+q.t;sfx('tick');open2('help')})}};
@@ -3120,14 +3120,30 @@ SCR.c_tr={t:'훈련',b:'club',f(p){const cost=Math.round(TIERS[CL.tier].pay*.5),
 SCR.c_sch={t:()=>'시즌 '+CL.season+' 일정',b:'club',f(p){let m=0;HTM(p,CL.ev.map((e,i)=>(e.m!==m?(m=e.m,`<h3 style="margin:14px 0 4px;font-size:19px">${m}월</h3>`):'')+`<div style="padding:7px 10px;border-radius:10px;font-size:14px;${i===CL.wk?'background:var(--sun);font-weight:700':i<CL.wk?'color:var(--mut)':''}">${esc(evName(e))}${e.res?', '+e.res:''}</div>`).join(''))}};
 /* ===== 경기 중 ===== */
 function infoBox(){const b=$('info'),cs=b.querySelectorAll('.cs canvas'),r=me.r,M3=my3(me),own=MC&&MC.story&&plCoins(me,SK[SKD[r][0]].k),IL=M3||(own&&own.length?own.slice(0,3):SKL[r]?[SKL[r]]:[]);b.querySelector('.cs').className='cs'+(IL.length>1?' c3':'');b.querySelector('b').textContent=(me.hero&&!(MC&&MC.hero==='pl')?ME.name:me.name||me.num+'번')+(me.lv?' Lv.'+(me.hero&&MC&&MC.story&&MC.hero==='me'?ME.lv:lvOf(me.lv)):'');b.querySelector(':scope>div span').innerHTML=roleN(me)+ftp(me,22)+(CHEM[0]&&!DR?'<br>환상의 호흡':'');cs.forEach((c,i)=>{c.hidden=!IL[i];if(IL[i])coin(c,IL[i])});staBar()}
-/* 작전타임 버튼: 공이 오가는 중에 누르면 예약(다시 누르면 취소), 공이 끝난 뒤에 누르면 바로. TOQ 는 팀마다 예약했는지 */
-const toOk=()=>MODE==='match'&&!DR&&!demo&&TO[0]>0&&state!=='over',TOT='우리 팀 체력 +15';
-function toBar(){const b=$('tob'),o=toOk();b.hidden=!o;if(!o)return;const q=!!TOQ[0],t=q?'예약됨':'작전타임';if(b.textContent!==t)b.textContent=t;b.classList.toggle('on',q);b.classList.toggle('hot',!q&&(MOM[1]>=3||me.sta<45))}
-function toAsk(){if(!toOk())return;if(NET.guest)NET.tx({k:'to'});else if(MC&&MC.mode==='net')netTO(0);else if(state==='play'){TOQ[0]^=1;say(TOQ[0]?'이 공이 끝나면 작전타임!':'작전타임 예약 취소',1.2)}else{TOQ[0]=0;TO[0]--;timeout(0);snap();pauseOpen(TOT,1)}toBar()}
+/* 작전타임 버튼: 공이 오가는 중에 누르면 예약(다시 누르면 취소), 공이 끝난 뒤에 누르면 바로. TOQ 는 팀마다 예약했는지
+   TMB 는 팀마다 지금 작전타임인지 (1 쉬는 중, 2 배치 바꾸는 중, 3 다 바꿈). 같이하기에서는 쉬는 동안 이 버튼이 '배치 바꾸기'가 된다 */
+const toNet=()=>!!MC&&MC.mode==='net',toOk=()=>MODE==='match'&&!DR&&!demo&&TO[0]>0&&state!=='over',
+ toPl=()=>MODE==='match'&&toNet()&&(TMB[0]===1||TMB[0]===2)&&state!=='play'&&state!=='over',TOT='우리 팀 체력 +15';
+function toBar(){const b=$('tob'),pl=toPl(),o=pl||toOk();b.hidden=!o;if(!o)return;const q=!pl&&!!TOQ[0],t=pl?'배치 바꾸기':q?'예약됨':'작전타임';if(b.textContent!==t)b.textContent=t;b.classList.toggle('on',q);b.classList.toggle('hot',pl||!q&&(MOM[1]>=3||me.sta<45))}
+function toUse(){TOQ[0]=0;TO[0]--;timeout(0)}
+function toAsk(){if(toPl()){tmOpen();return}if(!toOk())return;if(NET.guest)NET.tx({k:'to'});else if(toNet())netTO(0);else if(state==='play'){TOQ[0]^=1;say(TOQ[0]?'이 공이 끝나면 작전타임!':'작전타임 예약 취소',1.2)}else{toUse();TMB[0]=1;snap();pauseOpen(TOT)}toBar()}
 /* 공이 끝나고 다음 서브로 넘어가기 직전: 예약해 둔 작전타임을 쓴다 */
 function toDue(){const Q=TOQ,ok=MODE==='match'&&!DR&&!demo;TOQ=[0,0];if(!ok||!Q[0]&&!Q[1])return false;
- if(MC&&MC.mode==='net'){let r=false;for(const t of[0,1])if(Q[t]&&TO[t]>0){netTO(t);r=true}return r}
- if(!Q[0]||TO[0]<1)return false;TO[0]--;timeout(0);setup();toBar();pauseOpen(TOT,1);return true}
+ if(toNet()){let r=false;for(const t of[0,1])if(Q[t]&&TO[t]>0){netTO(t);r=true}return r}
+ if(!Q[0]||TO[0]<1)return false;toUse();setup();TMB[0]=1;toBar();pauseOpen(TOT);return true}
+/* ----- 작전타임 때 배치 바꾸기: 이 경기에서만 쓴다 (경기 전 배치판에 저장한 것은 그대로) ----- */
+function tacUse(t,T){TACX[t]=T;if(MC)(t?MC.them:MC.us).tac=T;for(const p of PS)if(p.tm===t){[p.hx,p.hz]=tacDef(p);if(p===me&&state!=='play'&&server()!==p){p.tx=p.hx;p.tz=p.hz}}}
+function tmOpen(){const lf=MT[0]<0,cv=T=>{const q=T||tacBase(MC.us.tid,lf),f=!!q.lf===lf?cpA:LM;return{def:f(q.def),atk:f(q.atk)}},C=cv(TACX[0]),B=cv(TAC0),same=t=>JSON.stringify(C[t])===JSON.stringify(B[t]),L=PS.slice(0,4),net=toNet();
+  clrIn();$('ps').hidden=true;$('hud').hidden=true;TTAB='def';
+  const o=TACO={tid:MC.us.tid,lf,title:'작전타임',back:'tmx',ven:MC.venue,us:{name:MC.us.name,kit:MC.us.kit,pl:L.map(p=>({nm:p.name,no:p.num,look:p.look})),my:net?me.rl:L.findIndex(p=>p.hero),off:L.findIndex(p=>p.off)},vs:{name:MC.them.name,kit:MC.them.kit},
+   st:{get:()=>({def:cpA(C.def),atk:cpA(C.atk)}),put:(t,a)=>{C[t]=cpA(a)},del:t=>{C[t]=cpA(B[t])},my:t=>same(t)?'':'직접'},next:'이 배치로 하기',
+   onNext(){const T={def:cpA(C.def),atk:cpA(C.atk),lf:lf?1:0};if(net){if(NET.guest)NET.tx({k:'tmt',v:T});else netTmt(0,T)}else{tacUse(0,T);snap()}tmClose(net?'':'배치를 바꿨어요')}};
+  open2('tac');if(!net)return;if(NET.guest)NET.tx({k:'tmh'});else netTmh(0);
+  /* 같이하기: 남은 시간을 보여 주고, 다 되면 옮겨 둔 그대로 쓴다 */
+  const iv=setInterval(()=>{if(TACO!==o||CUR!=='tac'||$('panel').hidden){clearInterval(iv);return}if(!nIn()){clearInterval(iv);return}if(state==='play'||state==='over'||!TMB[0]||timer<.7&&TMB[0]>1){clearInterval(iv);o.onNext();return}const n=Math.ceil(timer);const b=$('tgo');if(b)b.textContent=o.next+(TMB[0]>1?` (${Math.max(0,n)}초)`:'')},200)}
+/* 뒤로: 옮긴 것을 버리고 돌아간다 */
+function tmBack(){if(toNet()){if(NET.guest)NET.tx({k:'tmt'});else netTmt(0)}tmClose('')}
+function tmClose(nt){TACO=null;$('panel').hidden=true;CUR=null;$('hud').hidden=false;infoBox();showServe();toBar();if(!toNet())pauseOpen(nt)}
 function staBar(){toBar();$('hud').classList.toggle('lh',SET.hand==='l');const i=$('info').querySelector('i');i.style.width=Math.round(me.sta)+'%';i.style.background=stc(me.sta)}
 $('svr').innerHTML=SRVK.map(k=>`<button data-k="${k}"><canvas width="88" height="88"></canvas>${SK[k].n.replace(' 서브','')}</button>`).join('');let svArt=false;
 function showServe(){const o=MODE!=='home'&&server()===me&&!demo&&(state==='wait'||serving===1)&&!(DR&&DR.nosv);$('svr').hidden=!o;$('info').hidden=o;if(!o)return;if(!svArt){svArt=true;$('svr').querySelectorAll('canvas').forEach((c,i)=>coin(c,SRVK[i]))}$('svr').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===svNow))}
@@ -3135,9 +3151,9 @@ $('svr').onclick=e=>{const b=e.target.closest('button');if(b){svNow=b.dataset.k;
 /* 일시정지 */
 $('pz').onclick=()=>pauseOpen();
 const dead=()=>state!=='play';
-function pauseOpen(nt,tm){if(MODE==='home'||state==='over')return;clrIn();paused=true;const p=$('ps'),d=dead();p.hidden=false;
-  p.innerHTML=`<section><h2>${tm?'작전타임':'일시정지'}</h2>${nt?note(nt):''}${PS.slice(0,4).filter(q=>!q.off).sort((a,b)=>a.r-b.r).map(q=>`<div class="sta"><span>${roleN(q)}${q.hero?' (나)':q.name?' '+esc(q.name):''}</span>${meter(q.sta/100,stc(q.sta))}<b>${Math.round(q.sta)}</b></div>`).join('')}<p class="mut" id="osta" style="margin:8px 0 0">상대 체력<br>${PS.slice(4).sort((a,b)=>a.r-b.r).map(q=>roleN(q)+' '+Math.round(q.sta)).join(' · ')}</p><div class="go"><button class="pri" data-a="go">계속하기</button><button data-a="to" ${TO[0]?'':'disabled'}>${d||!TO[0]?`작전타임 (남은 ${TO[0]}번)`:TOQ[0]?'작전타임 예약 취소':'작전타임 예약하기'}</button><button data-a="sub" ${d&&BN[0].length?'':'disabled'}>선수 교체${BN[0].length?` (후보 ${BN[0].length}명)`:' (후보 없음)'}</button><button data-a="set">설정과 기술 셋팅</button>${CM&&CL?'<button data-a="skip">남은 경기 빠른 진행</button>':''}${MC&&MC.story&&ST.dev?'<button data-a="qw">점검: 바로 이김</button><button data-a="ql">점검: 바로 짐</button>':''}<button class="drk" data-a="out">${MC&&MC.mode==='merc'?'용병 게시판으로 나가기':MC&&MC.story?'스토리로 나가기':MC&&MC.tn?'대진표로 나가기':'나가기'}</button></div>${MC&&MC.mode==='net'?`<p class="mut">나가도 남은 사람은 그대로 이어서 해요. 자리는 컴퓨터가 맡고, 돌아오면 다시 내 자리예요.${NET.L&&NET.L.no?` 방 번호 <b>${esc(NET.L.no)}</b>`:''}</p>`:''}${d?'':'<p class="mut">'+(TO[0]?'작전타임을 예약하면 이 공이 끝난 뒤에 쉬어요. ':'')+'선수 교체는 공이 끝난 뒤에 할 수 있어요.</p>'}${MC&&MC.mode!=='net'?'<p class="mut">나가도 지금 점수는 저장돼요. 첫 화면에서 이어 할 수 있어요.</p>':''}</section>`;
-  on(p,'[data-a]',q=>{audio();const a=q.a;if(a==='go'){paused=false;p.hidden=true}if(a==='to'){if(!dead()||MC&&MC.mode==='net'){paused=false;p.hidden=true}toAsk()}if(a==='sub')subOpen();if(a==='set'){p.hidden=true;$('hud').hidden=true;setFrom='pause';open2('set')}if(a==='skip')skipNow();if(a==='qw'||a==='ql'){p.hidden=true;paused=false;sets[0]=a==='qw'?1:0;sets[1]=a==='qw'?0:1;finishMatch()}if(a==='out')leave()})}
+function pauseOpen(nt){if(MODE==='home'||state==='over')return;clrIn();paused=true;const p=$('ps'),d=dead(),tm=TMB[0]&&d&&!toNet();p.hidden=false;
+  p.innerHTML=`<section><h2>${tm?'작전타임':'일시정지'}</h2>${nt?note(nt):''}${PS.slice(0,4).filter(q=>!q.off).sort((a,b)=>a.r-b.r).map(q=>`<div class="sta"><span>${roleN(q)}${q.hero?' (나)':q.name?' '+esc(q.name):''}</span>${meter(q.sta/100,stc(q.sta))}<b>${Math.round(q.sta)}</b></div>`).join('')}<p class="mut" id="osta" style="margin:8px 0 0">상대 체력<br>${PS.slice(4).sort((a,b)=>a.r-b.r).map(q=>roleN(q)+' '+Math.round(q.sta)).join(' · ')}</p><div class="go"><button class="pri" data-a="go">계속하기</button><button data-a="to" ${TO[0]?'':'disabled'}${tm?' hidden':''}>${d||!TO[0]?`작전타임 (남은 ${TO[0]}번)`:TOQ[0]?'작전타임 예약 취소':'작전타임 예약하기'}</button>${tm&&MC?'<button data-a="tac">선수 배치 바꾸기</button>':''}<button data-a="sub" ${d&&BN[0].length?'':'disabled'}>선수 교체${BN[0].length?` (후보 ${BN[0].length}명)`:' (후보 없음)'}</button><button data-a="set">설정과 기술 셋팅</button>${CM&&CL?'<button data-a="skip">남은 경기 빠른 진행</button>':''}${MC&&MC.story&&ST.dev?'<button data-a="qw">점검: 바로 이김</button><button data-a="ql">점검: 바로 짐</button>':''}<button class="drk" data-a="out">${MC&&MC.mode==='merc'?'용병 게시판으로 나가기':MC&&MC.story?'스토리로 나가기':MC&&MC.tn?'대진표로 나가기':'나가기'}</button></div>${MC&&MC.mode==='net'?`<p class="mut">나가도 남은 사람은 그대로 이어서 해요. 자리는 컴퓨터가 맡고, 돌아오면 다시 내 자리예요.${NET.L&&NET.L.no?` 방 번호 <b>${esc(NET.L.no)}</b>`:''}</p>`:''}${d?'':'<p class="mut">'+(TO[0]?'작전타임을 예약하면 이 공이 끝난 뒤에 쉬어요. ':'')+'선수 교체는 공이 끝난 뒤에 할 수 있어요.</p>'}${MC&&MC.mode!=='net'?'<p class="mut">나가도 지금 점수는 저장돼요. 첫 화면에서 이어 할 수 있어요.</p>':''}</section>`;
+  on(p,'[data-a]',q=>{audio();const a=q.a;if(a==='go'){paused=false;p.hidden=true}if(a==='to'){if(!dead()||MC&&MC.mode==='net'){paused=false;p.hidden=true}toAsk()}if(a==='sub')subOpen();if(a==='tac')tmOpen();if(a==='set'){p.hidden=true;$('hud').hidden=true;setFrom='pause';open2('set')}if(a==='skip')skipNow();if(a==='qw'||a==='ql'){p.hidden=true;paused=false;sets[0]=a==='qw'?1:0;sets[1]=a==='qw'?0:1;finishMatch()}if(a==='out')leave()})}
 function backPause(){setFrom='home';$('panel').hidden=true;$('hud').hidden=false;const h=PS.find(p=>p.hero);if(h){meDress(h);dressAll()}svNow=SVK||svNow;infoBox();showServe();pauseOpen()}
 function leave(){if(MC&&MC.mode==='net'){netLeave();return}const c=CM&&CL,sm=MC&&MC.story,mm=MC&&MC.mode==='merc',vm=MC&&MC.mode==='vs'&&(MC.tn?'tn':'v1');paused=false;home();if(c)open2('club');if(sm)open2(mm?'mv':'story');if(vm)open2(vm)}
 function subOpen(out){const p=$('ps'),L=out==null?PS.slice(0,4).filter(q=>!q.hero).map(q=>[q.rl,roleN(q)+(q.name?' '+esc(q.name):'')+', 체력 '+Math.round(q.sta)+', OVR '+q.ov]):BN[0].map((b,i)=>[i,(b.name?esc(b.name):b.num+'번')+', 체력 '+Math.round(b.sta)+', OVR '+ovr(six(b.S),RL2R[out])]);
@@ -3654,17 +3670,17 @@ const tacDef=p=>tacS(p,'def',DEFO),tacAtk=p=>tacS(p,'atk',HOME),
 let TACO=null,TSEL=-1,TTAB='def';
 const TFL={indoor:['#d2a566','#3b70b6'],urethane:['#3c9a52','#cf6546'],grass:['#7fb95a','#5a9c46'],dirt:['#d9bd8c','#c39a66'],sand:['#f0dfae','#e2c882']},
  tkFace=(cv,q,kit)=>shot(cv,{look:lookDef({...(q.look||{})}),col:kit.col,sh:kit.sh,ink:kit.ink,num:q.no,bust:true,br:.27,pan:.02,az:Math.PI-.18});
-function tBoard(o){const ZS=11.8,mine=()=>tacOf(o.key,o.lf,o.tid),A={def:mine().def,atk:mine().atk},X=x=>cl((x+3.9)/7.8*100,11,89),Y=z=>(z+.3)/ZS*100,c=TFL[o.ven]||TFL.urethane,
+function tBoard(o){const ZS=11.8,mine=()=>o.st?o.st.get():tacOf(o.key,o.lf,o.tid),A={def:mine().def,atk:mine().atk},X=x=>cl((x+3.9)/7.8*100,11,89),Y=z=>(z+.3)/ZS*100,c=TFL[o.ven]||TFL.urethane,
   tk=(q,rl)=>!q||rl===o.us.off?'':`<button type="button" class="tk" data-p="${rl}" style="--c:${o.us.kit.col};--k:${o.us.kit.ink||'#fff'}" aria-label="${posL(rl,o.lf)} ${esc(q.nm||'')}. 끌어서 옮기기">${rl===o.us.my?'<em>나</em>':''}<canvas width="128" height="128"></canvas><span><b>${posL(rl,o.lf)}</b>${esc(q.nm||'')}</span></button>`,
   html=`<div class="tcourt${o.next?'':' half'}" id="tcv" style="--fl:${c[0]};--ct:${c[1]}"><div class="tline" style="top:0;height:${Y(7.5)}%;border-top:0"></div><div class="tnet" style="top:6px"></div>
    ${o.us.pl.map(tk).join('')}<p class="tch" style="margin:0">선수를 끌어서<br>아무 데나 놓으세요</p></div>`;
   const bind=(d,ch)=>{const B=d.querySelector('#tcv'),E=[...B.querySelectorAll('.tk')];let g=null;
-    const fit=e=>{const p=e.lastElementChild,w=B.clientWidth,x=parseFloat(e.style.left)/100*w,h=p.offsetWidth/2+3;p.style.translate=Math.max(0,h-x)-Math.max(0,x+h-w)+'px'},put=()=>{for(const e of E){const q=A[TTAB][+e.dataset.p];e.style.left=X(q[0])+'%';e.style.top=Y(q[1])+'%';e.style.zIndex=20+Math.round(q[1]*2)+(TSEL===+e.dataset.p?40:0);e.classList.toggle('on',TSEL===+e.dataset.p);fit(e)}
+    const fit=e=>{const p=e.lastElementChild,w=B.clientWidth,x=parseFloat(e.style.left)/100*w,h=p.offsetWidth/2+3;p.style.translate=Math.max(0,h-x)-Math.max(0,x+h-w)+'px';const m=e.querySelector('em');if(m)m.style.translate=Math.max(0,3-(x-e.offsetWidth/2+m.offsetLeft))+'px'},put=()=>{for(const e of E){const q=A[TTAB][+e.dataset.p];e.style.left=X(q[0])+'%';e.style.top=Y(q[1])+'%';e.style.zIndex=20+Math.round(q[1]*2)+(TSEL===+e.dataset.p?40:0);e.classList.toggle('on',TSEL===+e.dataset.p);fit(e)}
       },
      at=(x,y)=>{const r=B.getBoundingClientRect(),bw=3;return[(x-r.left-bw)/(r.width-bw*2)*7.8-3.9,(y-r.top-bw)/(r.height-bw*2)*ZS-.3]},
      /* 코트 안쪽 우리 땅에서만, 동료와 겹치지 않게 */
      set=(i,x,z)=>{x=cl(x,-3.75,3.75);z=cl(z,.9,10);for(let k=0;k<3;k++)A[TTAB].forEach((q,j)=>{if(j===i||j===o.us.off)return;const dx=x-q[0],dz=z-q[1],m=Math.hypot(dx,dz);if(m<.95){const u=m>.01?[dx/m,dz/m]:[0,1];x=cl(q[0]+u[0]*.95,-3.75,3.75);z=cl(q[1]+u[1]*.95,.9,10)}});A[TTAB][i]=[+x.toFixed(2),+z.toFixed(2)]},
-     keep=()=>{tacPut(o.key,TTAB,A[TTAB],o.lf,'직접');put();ch&&ch()};
+     keep=()=>{o.st?o.st.put(TTAB,A[TTAB]):tacPut(o.key,TTAB,A[TTAB],o.lf,'직접');put();ch&&ch()};
     E.forEach(e=>{const i=+e.dataset.p;
       e.onpointerdown=v=>{v.preventDefault();v.stopPropagation();if(g){const o=g;g=null;o.e.classList.remove('drag');if(o.mv)keep()}const p=at(v.clientX,v.clientY),q=A[TTAB][i];g={i,e,id:v.pointerId,dx:q[0]-p[0],dz:q[1]-p[1],x:v.clientX,y:v.clientY,mv:false};try{e.setPointerCapture(v.pointerId)}catch(_){}};
       e.onpointermove=v=>{if(!g||g.e!==e||g.id!==v.pointerId)return;if(!g.mv&&Math.hypot(v.clientX-g.x,v.clientY-g.y)<6)return;if(!g.mv){g.mv=true;TSEL=i;e.classList.add('drag');sfx('tick')}const p=at(v.clientX,v.clientY);set(i,p[0]+g.dx,p[1]+g.dz);put()};
@@ -3675,13 +3691,13 @@ function tBoard(o){const ZS=11.8,mine=()=>tacOf(o.key,o.lf,o.tid),A={def:mine().
     E.forEach(e=>tkFace(e.querySelector('canvas'),o.us.pl[+e.dataset.p],o.us.kit));put();
     return{put,A,load(){const T=mine();A.def=T.def;A.atk=T.atk;put()}}};
   return{html,bind}}
-SCR.tac={t:()=>TACO&&TACO.title||'전술판',b:()=>TACO&&TACO.back||'my',f(p){const o=TACO;if(!o){setTimeout(()=>open2('my'),0);return}TSEL=-1;const B=tBoard(o),nm=()=>{const m=tacMy(o.key,TTAB);return m||tacNm(o.tid)},V=o.vs,
+SCR.tac={t:()=>TACO&&TACO.title||'전술판',b:()=>TACO&&TACO.back||'my',f(p){const o=TACO;if(!o){setTimeout(()=>open2('my'),0);return}TSEL=-1;const B=tBoard(o),my=()=>o.st?o.st.my(TTAB):tacMy(o.key,TTAB),nm=()=>my()||(o.st?'지금 배치':tacNm(o.tid)),V=o.vs,
    prs=()=>V?'':Object.keys(TPRE[TTAB]).map(n=>`<button type="button" data-pr="${n}" aria-pressed="${tacMy(o.key,TTAB)===n}">${n}</button>`).join('');
   const d=HTM(p,`${V?`<div class="pvs"><div style="--c:${o.us.kit.col};--k:${o.us.kit.ink||'#fff'}"><b>${esc(o.us.name)}</b><small id="tnm"></small></div><div style="--c:${V.kit.col};--k:${V.kit.ink||'#fff'}"><b>${esc(V.name)}</b><small>상대 팀</small></div></div>`:o.note?`<p class="mut" style="margin:0 0 8px">${o.note}</p>`:''}
    <div class="seg" style="margin-bottom:8px"><button data-tt="def" aria-pressed="${TTAB==='def'}">수비 때</button><button data-tt="atk" aria-pressed="${TTAB==='atk'}">공격 때</button><button type="button" class="trs" data-pr="">처음대로</button></div>
    ${B.html}${V?'':`<div class="pre" id="tpre"></div>`}
    ${o.next?`<div class="go" style="position:sticky;bottom:-28px;background:var(--soft);padding:8px 0 14px;z-index:90"><button class="pri" id="tgo" style="min-height:56px;font-size:20px">${o.next}</button></div>`:''}`);
-  const up=()=>{if($('tnm'))$('tnm').textContent=nm()==='직접'?'내가 정한 배치':nm();{const c=!!tacMy(o.key,TTAB);const h=d.querySelector('.tch');d.querySelector('.trs').style.display=c?'':'none';h.style.display=c?'none':'';h.style.top=(TTAB==='def'?53:80)+'%';}if($('tpre'))$('tpre').innerHTML=prs();on(d,'[data-pr]',q=>{q.pr?tacPut(o.key,TTAB,(o.lf?LM:cpA)(TPRE[TTAB][q.pr]),o.lf,q.pr):tacDel(o.key,TTAB);TSEL=-1;sfx('tick');W.load();up()})},
+  const up=()=>{if($('tnm'))$('tnm').textContent=nm()==='직접'?o.st?'바꾼 배치':'내가 정한 배치':nm();{const c=!!my();const h=d.querySelector('.tch');d.querySelector('.trs').style.display=c?'':'none';h.style.display=c?'none':'';h.style.top=(TTAB==='def'?53:80)+'%';}if($('tpre'))$('tpre').innerHTML=prs();on(d,'[data-pr]',q=>{q.pr?tacPut(o.key,TTAB,(o.lf?LM:cpA)(TPRE[TTAB][q.pr]),o.lf,q.pr):o.st?o.st.del(TTAB):tacDel(o.key,TTAB);TSEL=-1;sfx('tick');W.load();up()})},
    W=B.bind(d,up);up();
   on(d,'[data-tt]',q=>{TTAB=q.tt;TSEL=-1;sfx('tick');d.querySelectorAll('[data-tt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tt===TTAB));W.put();up()});
   if(o.next)$('tgo').onclick=()=>{audio();sfx('perfect');o.onNext(W.A)}}};
@@ -4852,7 +4868,8 @@ function netMsg(m,q){const N=NET;if(m.k==='full'){if(N.role==='guest'&&q===N.hos
     if(m.k==='end'){N.live=false;nLast('');if(!N.guest||MODE!=='match'){nRedo();return}netEnd(N.side?1-m.w:m.w);return}
     if(!N.guest||MODE!=='match')return;
     if(m.k==='say'){say(String(m.t||'').replace(/^상대 /,'').slice(0,40),+m.s||1.1);return}
-    if(m.k==='sub'&&nIn()){const tm=(m.tm?1:0)^(N.side?1:0);if([0,1,2,3].includes(m.rl)&&BN[tm][m.i]){swapIn(tm,m.rl,m.i);infoBox();if(!$('ps').hidden)pauseOpen()}return}
+    if(m.k==='tac'&&nIn()){const v=m.v,d=v&&tacFix(v.def),a=d&&tacFix(v.atk);if(a)tacUse((m.tm?1:0)^(N.side?1:0),{def:d,atk:a,lf:v.lf?1:0});return}
+  if(m.k==='sub'&&nIn()){const tm=(m.tm?1:0)^(N.side?1:0);if([0,1,2,3].includes(m.rl)&&BN[tm][m.i]){swapIn(tm,m.rl,m.i);infoBox();if(!$('ps').hidden)pauseOpen()}return}
     if(m.k==='sw'){const s=N.L&&N.L.seats.find(x=>x.id===m.id);if(s&&[0,1,2,3].includes(m.rl)){s.rl=m.rl;if(m.id===N.my){const p=PS[m.rl];setMe(p);say(roleN(p)+' '+p.num+'번으로',1)}netWho()}return}
     if(m.k==='pt'){const mine=m.w===N.side;ptSnd(mine?0:1,m.b?'crowd':String(m.why),['wh2','wh3'].includes(m.wk)?m.wk:'wh');refSig(mine?0:1,String(m.why));say(mine?'득점!!':'실점…',1.4);if(!mine)sfx('lose');return}
     if(m.k==='a'){if(Array.isArray(m.a))netSnd(m.a);return}
@@ -4865,7 +4882,7 @@ function netMsg(m,q){const N=NET;if(m.k==='full'){if(N.role==='guest'&&q===N.hos
   if(m.k==='req'&&N.L){const L=N.L;if('me'in m){netMx(q.id,m.me);return}if(m.t&&tmById(String(m.t))){const sd=m.ts?1:0;if(nPick(sd)===q.id)L[sd?'tb':'ta']=String(m.t);netLob();return}const no=netSeat(q.id,{side:m.side,rl:m.rl});if(no)q.tx({k:'no',m:no});else netLob();return}
   const p=q.p;if(!p||p.hu!==q||MODE!=='match')return;
   if(m.k==='sw'){const t=netSw(q.id,+m.rl);if(t)q.tx({k:'say',t,s:1.4});return}
-  if(m.k==='to'){netTO(p.tm);return}
+  if(m.k==='to'){netTO(p.tm);return}if(m.k==='tmh'){netTmh(p.tm);return}if(m.k==='tmt'){netTmt(p.tm,m.v);return}
   if(m.k==='ta'){if(Array.isArray(m.v)){p.ta=[cl(+m.v[0]||0,-3,3),cl(+m.v[1]||2,.8,5)];p.ti=m.i?1:0}return}
   if(m.k==='sub'){const a=PS[p.tm*4+(+m.rl)];if(state!=='play'&&a&&!isMe(a)&&BN[p.tm][m.i]){swapIn(p.tm,+m.rl,+m.i);q.tx({k:'say',t:'교체했어요',s:1.2})}return}
   if(m.k==='mv'){p.tx=cl(+m.x||0,-AX+.6,AX-.6);p.tz=cl(+m.z||0,.6,AZ-.7);return}
@@ -4883,18 +4900,23 @@ function netSnd(a){const N=NET,P=i=>Number.isInteger(i)&&i>=0&&i<8?PS[(i+(N.side
   else if(k==='b'){const p=P(a[1]);if(p&&p!==me||p&&!/^마이/.test(a[2]))bub(p,String(a[2]||'').replace(/왼쪽|오른쪽/,w=>N.side?w==='왼쪽'?'오른쪽':'왼쪽':w).replace(/[<>&]/g,'').slice(0,12))}
   else if(k==='w'){const p=P(a[1]);if(p)wfS(p)}
   else if(k==='f')fiSnd((v?1:0)^(N.side?1:0),[1,2].includes(a[2])?a[2]:0);else if(k==='y')palShout()}
-/* 같이하기 작전타임: 아무도 멈추지 않고 다 같이 5초 쉰다 */
+/* 같이하기 작전타임: 아무도 멈추지 않고 다 같이 8초 쉰다 */
 function netTO(t){if(state==='over'||TO[t]<1)return;
  if(state==='play'){TOQ[t]^=1;const w=TOQ[t]?'이 공이 끝나면 작전타임!':'작전타임 예약 취소';if(!t)say(w,1.2);NET.peers.forEach(q=>{if(q.p&&q.p.tm===t)q.tx({k:'say',t:w,s:1.2})});return}
- TOQ[t]=0;TO[t]--;timeout(t);timer=Math.max(timer,5);nCast({k:'say',t:'작전타임! 다 같이 5초 쉬어요',s:2.4});say('작전타임! 다 같이 5초 쉬어요',2.4)}
+ TOQ[t]=0;TO[t]--;timeout(t);TMB[t]=1;timer=Math.max(timer,8);nTell(t,'작전타임! 배치도 바꿀 수 있어요','작전타임! 다 같이 8초 쉬어요',2.4)}
+/* t 팀에게는 a, 상대 팀에게는 b 를 알린다 */
+function nTell(t,a,b,s){const w=k=>k===t?a:b;if(w(0))say(w(0),s);NET.peers.forEach(q=>{if(q.p&&w(q.p.tm))q.tx({k:'say',t:w(q.p.tm),s})})}
+/* 배치판을 열면 한 번만 20초까지 기다려 주고, 다 바꾸면 바로 이어서 한다 */
+function netTmh(t){if(state==='play'||state==='over'||TMB[t]!==1)return;TMB[t]=2;timer=Math.max(timer,20);nTell(t,'','상대가 작전을 짜고 있어요',2.4)}
+function netTmt(t,v){const d=v&&tacFix(v.def),a=d&&tacFix(v.atk);if(state==='play'||state==='over')return;if(a){const T={def:d,atk:a,lf:v.lf?1:0};tacUse(t,T);nCast({k:'tac',tm:t,v:T});nTell(t,'배치를 바꿨어요','',1.2)}if(TMB[t]){TMB[t]=3;if(TMB[1-t]!==2)timer=Math.min(timer,1.4)}}
 /* 방장 → 친구: 경기 상태 한 장 (초당 30번) */
 const NK=['ta','ti','x','z','vx','vz','tx','tz','a','ph','bk','rn','ac','ch','pk','pv','sta','off'];
 function netSnap(){const ix=p=>p?PS.indexOf(p):-1,r=v=>Math.round(v*1000)/1000;
-  return{k:'s',mt:[MT[0],MT[1]],pz:paused?1:0,sb:setBrk?1:0,ls:lastSrv,to2:TO,tr:TOQ,mo:MOM,st:state,sv:serving,sr:srv,po:poss,to:touch,bn,by,ti:r(timer),sn:setNo,sc,se:sets,sp:spi,la:ix(last),wh:ix(who),se2:ix(sent),tq,aw:SW.last?[SW.n,...SW.last]:0,b:[...ball.p,...ball.v,...ball.w,ball.kn||0,ball.kt||0].map(r),
+  return{k:'s',mt:[MT[0],MT[1]],pz:paused?1:0,sb:setBrk?1:0,ls:lastSrv,to2:TO,tr:TOQ,tb:TMB,mo:MOM,st:state,sv:serving,sr:srv,po:poss,to:touch,bn,by,ti:r(timer),sn:setNo,sc,se:sets,sp:spi,la:ix(last),wh:ix(who),se2:ix(sent),tq,aw:SW.last?[SW.n,...SW.last]:0,b:[...ball.p,...ball.v,...ball.w,ball.kn||0,ball.kt||0].map(r),
     p:PS.map(p=>{const o={};for(const k of NK){const v=p[k];o[k]=typeof v==='number'?r(v):v}o.sw=p.sw||null;return o})}}
 /* 손님: 받은 상태를 거꾸로 돌려 내 팀이 아래에 오게 놓는다 */
 function netApply(m){if(!NET.guest||MODE!=='match'||!Array.isArray(m.p)||!Array.isArray(m.b))return;const co=!NET.side,o=co?0:4,g=co?1:-1,T=v=>co?v:1-v,W=a=>co?[a[0],a[1]]:[a[1],a[0]],P2=i=>i>=0&&i<8?PS[(i+o)%8]:null;if(Array.isArray(m.mt))[0,1].forEach(t=>mtSet(t,m.mt[co?t:1-t]<0?-1:1));const gx=co?1:-MRr,gw=co?1:MRr,st0=state,sv0=serving,wh0=who;
-  if(NET.hz!==3)NET.hz=m.pz?1:0;setBrk=!!m.sb;if(m.ls>=0)lastSrv=T(m.ls);if(m.to2)TO=W(m.to2);TOQ=m.tr?W(m.tr):[0,0];if(m.mo)MOM=W(m.mo);
+  if(NET.hz!==3)NET.hz=m.pz?1:0;setBrk=!!m.sb;if(m.ls>=0)lastSrv=T(m.ls);if(m.to2)TO=W(m.to2);TOQ=m.tr?W(m.tr):[0,0];TMB=m.tb?W(m.tb):[0,0];if(m.mo)MOM=W(m.mo);
   state=m.st;serving=m.sv;srv=T(m.sr);poss=T(m.po);touch=m.to;bn=m.bn;by=m.by;timer=m.ti;tq=m.tq;spi=W(m.sp);last=P2(m.la);who=P2(m.wh);sent=P2(m.se2);
   const sc2=W(m.sc),se2=W(m.se);if(sc2+''!==sc+''||se2+''!==sets+''||m.sn!==setNo){sc=sc2;sets=se2;setNo=m.sn;showSc()}
   const b=m.b;ball.p=[gx*b[0],b[1],g*b[2]];ball.v=[gx*b[3],b[4],g*b[5]];ball.w=[g*b[6],gw*b[7],gx*b[8]];ball.kn=gx*(+b[9]||0);ball.kt=+b[10]||0;
