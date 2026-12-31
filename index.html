@@ -3019,7 +3019,7 @@ SCR.set={t:'설정',b:()=>setFrom,f(p){const yn=k=>seg(k,SET[k],[[true,'켜기']
   <div class="gr3" style="grid-template-columns:1fr"><button id="gofe" hidden>동작 세부 조절</button><button id="wipe">저장 지우기</button></div>${appCard()}
   <button id="gobk" style="width:100%;min-height:50px;margin-bottom:12px">저장과 기록 옮기기</button>
   <button id="gooss" style="width:100%;min-height:50px">오픈소스 알림</button>`);$('gooss').onclick=()=>{sfx('tick');open2('oss')};$('gobk').onclick=()=>{sfx('tick');open2('bk')};$('sndre').onclick=()=>{acNew();const t=$('sndrt');t.textContent='소리를 새로 켜는 중…';setTimeout(()=>{if(!t.isConnected)return;const o=[['sfx','효과음'],['vox','목소리와 함성'],['bgm','배경 음악']].filter(q=>!SET[q[0]]).map(q=>q[1]);sfx('perfect');if(!SET.sfx)vsay('fi3',.8);t.textContent=(live()?'지금 소리가 났으면 다 된 거예요. 안 났으면 폰 음량과 무음 스위치를 봐 주세요.':'소리가 막혀 있어요. 게임을 껐다가 다시 열어 주세요.')+(o.length?' 지금 꺼 둔 것: '+o.join(', '):'')},700)};if($('appgo'))$('appgo').onclick=()=>{audio();INST.prompt();INST=null;redo()};
-  segs(d);if($('gosk')){coin(d.querySelector('canvas'),SKX[myi][0]||'roll');$('gosk').onclick=()=>{sfx('good');open2('skill')}}$('gofe').onclick=()=>open2('feel');let n=0;$('wipe').onclick=e=>{if(!n++){e.target.textContent='한 번 더 누르면 모두 지워요';e.target.style.background='#ffb3a3';return}NOSAVE=true;midClr();try{localStorage.removeItem(SKEY)}catch(_){}location.reload()}}};
+  segs(d);if($('gosk')){coin(d.querySelector('canvas'),SKX[myi][0]||'roll');$('gosk').onclick=()=>{sfx('good');open2('skill')}}$('gofe').onclick=()=>open2('feel');let n=0;$('wipe').onclick=e=>{if(!n++){e.target.innerHTML='한 번 더 누르면 모두 지워요<br><span style="font-size:14px;font-weight:700">스토리, 레벨, 돈, 트로피, 배치까지 처음으로</span>';e.target.style.background='#ffb3a3';return}wipeAll();location.reload()}}};
 const SLD=[['rh','받은 공 높이',2.4,5,.1,v=>v.toFixed(1)+'m'],['th','토스 높이',2,4.6,.1,v=>v.toFixed(1)+'m'],['gt','게이지 시간',.5,2.5,.1,v=>v.toFixed(1)+'초'],['gd','수비 게이지 시간',.3,1.5,.05,v=>v.toFixed(2)+'초'],['dv','수비 때 달리기',1,1.6,.05,v=>pc(v)+'%'],['rv','달리기',4,14,.2,v=>v.toFixed(1)],['rc','받는 범위',.4,1.8,.05,v=>pc(v)+'cm'],['sp','경기 속도',.4,1.2,.05,v=>pc(v)+'%'],['amp','동작 크기',.6,1.8,.05,v=>pc(v)+'%'],['sway','상체 반동',0,2.5,.1,v=>pc(v)+'%'],['g','중력',3,16,.2,v=>v.toFixed(1)],['fg','내려올 때 빠르기',1,2,.05,v=>pc(v)+'%'],['e','공 탄성',.4,.88,.01,v=>pc(v)+'%'],['mag','공 회전',0,3,.1,v=>v.toFixed(1)+'배']];
 SCR.feel={t:'동작 세부 조절',b:'set',f(p){const d=HTM(p,`<div class="card">${SLD.map(([k,n,a,b,s,f])=>`<label class="sl" for="sl-${k}">${n}<input id="sl-${k}" type="range" min="${a}" max="${b}" step="${s}" value="${P[k]}"><output>${f(P[k])}</output></label>`).join('')}</div><div class="go"><button id="fers">처음 값으로</button></div>`);
   SLD.forEach(([k,,,,,f])=>{const e=$('sl-'+k);e.oninput=()=>{P[k]=+e.value;e.nextSibling.textContent=f(P[k])};e.onchange=save});$('fers').onclick=()=>{Object.assign(P,DEF);save();redo()}}};
@@ -3043,7 +3043,9 @@ const BKK={m:SKEY,t:'jokgu_tac_v1',u:'jokgu_tac_v2',v:'jokgu_vs_v1',s:'jokgu_sto
 const bkMake=()=>{save();const o={};for(const k in BKK){try{const v=localStorage.getItem(BKK[k]);if(v)o[k]=JSON.parse(v)}catch(e){}}return'JG1.'+nEnc(o)};
 const bkRead=t=>{const m=String(t).match(/JG1\.([A-Za-z0-9+/=]+)/);if(!m)return null;try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))),(k,v)=>typeof v==='string'?v.replace(/[<>]/g,''):v),r={};for(const k in BKK)if(o[k]&&typeof o[k]==='object')r[k]=o[k];return r.m&&r.m.me?r:null}catch(e){return null}};
 const nEnc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
-function bkPut(r){NOSAVE=true;midClr();try{for(const k in BKK)r[k]?localStorage.setItem(BKK[k],JSON.stringify(r[k])):k!=='r'&&localStorage.removeItem(BKK[k]);return true}catch(e){return false}}
+/* 저장 지우기: 처음 온 사람과 똑같게. 랭킹 이름표(r)만 남긴다. 지우면 올려 둔 순위를 본인도 못 지우게 되니 랭킹 화면의 「내 기록 지우기」로 따로 지운다 */
+function wipeAll(){NOSAVE=true;midClr();nLast();try{for(const k in BKK)if(k!=='r')localStorage.removeItem(BKK[k]);localStorage.setItem('jokgu_fst','0')}catch(e){}}
+function bkPut(r){NOSAVE=true;midClr();try{localStorage.setItem('jokgu_fst','1');for(const k in BKK)r[k]?localStorage.setItem(BKK[k],JSON.stringify(r[k])):k!=='r'&&localStorage.removeItem(BKK[k]);return true}catch(e){return false}}
 /* ----- 새 주소로 이사 -----
    MOVE에 새 주소를 적으면(예: 'https://myjokgu.pages.dev/') 옛 주소(github.io)에서 이사 안내가 뜨고, 기록을 주소 뒤(#mv=)에 실어 보낸다.
    # 뒤는 서버로 가지 않는다. 새 주소에서는 물어본 다음에만 기록을 바꾼다. 비어 있으면 아무 일도 하지 않는다 */
@@ -3708,7 +3710,7 @@ const cpA=A=>A.map(a=>a.slice()),TPRE={def:{'깊게 서기':[[-1,9.6],[1.95,9.6]
 let TACS={};
 const tacFix=a=>Array.isArray(a)&&a.length===4&&a.every(q=>Array.isArray(q)&&q.length===2&&q.every(Number.isFinite))?a.map(q=>[cl(q[0],-3.75,3.75),cl(q[1],.9,10)]):null;
 try{const d=JSON.parse(localStorage.getItem('jokgu_tac_v2')||'null');if(d&&typeof d==='object')TACS=d;else{const o=JSON.parse(localStorage.getItem('jokgu_tac_v1')||'{}')||{};for(const k in o){const T=o[k]||{},S={};for(const[t,n]of[['def',T.pd],['atk',T.pa]]){const a=n&&n!=='기본'?tacFix(T[t]):null;if(a)S[t]={a,lf:T.lf?1:0,n:'직접'}}if(S.def||S.atk)TACS[k]=S}}}catch(e){TACS={}}
-const tacSave=()=>{try{localStorage.setItem('jokgu_tac_v2',JSON.stringify(TACS))}catch(e){}},
+const tacSave=()=>{if(NOSAVE)return;try{localStorage.setItem('jokgu_tac_v2',JSON.stringify(TACS))}catch(e){}},
  tacBase=(id,lf)=>{const F=TFM[id]||['기본',DEFO,HOME],m=lf?LM:cpA;return{def:m(F[1]),atk:m(F[2]),lf:lf?1:0}},
  tacNm=id=>(TFM[id]||['기본 배치'])[0],
  /* 경기에서 쓸 배치: 내가 바꾼 것이 있으면 그것, 없으면 그 팀 배치 */
@@ -3789,7 +3791,7 @@ const plCoins=(p,k)=>p.pd&&p.pd.sk?p.pd.sk.filter(id=>SK[id]&&SK[id].k===k&&(k==
 /* ----- 1대1 대전 ----- */
 let VS={my:'ddal',op:'',myRl:3,len:11,diff:1,st:null,div:'최강부'};
 try{const d=JSON.parse(localStorage.getItem('jokgu_vs_v1')||'null');if(d)VS={...VS,...d}}catch(e){}
-const vsSave=()=>{try{localStorage.setItem('jokgu_vs_v1',JSON.stringify(VS))}catch(e){}};
+const vsSave=()=>{if(NOSAVE)return;try{localStorage.setItem('jokgu_vs_v1',JSON.stringify(VS))}catch(e){}};
 if(!VS.nm2){VS.nm2=1;if(VS.st)delete VS.st.low}if(!tmById(VS.my))VS.my='ddal';if(VS.op&&!tmById(VS.op))VS.op='';if(!TDV.includes(VS.div))VS.div='최강부';
 /* 주전 4명 (rl 순서)과 후보: VS.st[team]=[이름 4개] */
 /* 내 캐릭터: 이름, 얼굴, 자리마다 기술, 서브. 받은 것은 아는 값만 남긴다 */
@@ -3967,7 +3969,7 @@ let ST={dev:0,ch:0,money:3200,gear:{shoe:'boot'},clear:{},seen:0,sk:['sila','saf
 try{const d=JSON.parse(localStorage.getItem('jokgu_story_v1')||'null');if(d)ST={...ST,...d,gear:{...ST.gear,...(d.gear||{})}};if(ST.ab){/* 없어진 비법 값을 돌려준다 */ST.money=(ST.money||0)+90000*ST.ab.length;delete ST.ab;localStorage.setItem('jokgu_story_v1',JSON.stringify(ST))}}catch(e){}
 /* 점검 모드는 만드는 사람만: 스토리 맨 위 그림을 3초 안에 7번 누르면 켜지고 꺼진다. 예전 기록에 켜져 있던 것은 무시한다 */
 const devGet=()=>{try{return localStorage.getItem('jokgu_dev')==='1'?1:0}catch(e){return 0}},devSet=v=>{ST.dev=v;try{v?localStorage.setItem('jokgu_dev','1'):localStorage.removeItem('jokgu_dev')}catch(e){}};let devT=[];ST.dev=devGet();
-const stSave=()=>{try{localStorage.setItem('jokgu_story_v1',JSON.stringify(ST))}catch(e){}};
+const stSave=()=>{if(NOSAVE)return;try{localStorage.setItem('jokgu_story_v1',JSON.stringify(ST))}catch(e){}};
 const WORK={col:'#6d7552',sh:'#3b4130',ink:'#f2d14b'},RIVAL={col:'#3d4f7a',sh:'#1e2944',ink:'#ff9a3a'};
 const AJ={skin:'#d9a273',hair:'#3a2616',hs:3,eye:2,nose:1,mouth:1,beard:1,top:4,boot:1,bw:3,ht:1,brow:1,ck:1,hk:1,shoe:'#1f2124',acc:[]};
 /* 등장인물 */
