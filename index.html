@@ -1630,8 +1630,9 @@ function popBall(p,why){const v=ball.v,sd=Math.sign(v[0])||(RN()<.5?1:-1),h=Math
   if(!hum0(p))say((p.tm?'상대 ':'')+{jam:'몸에 맞고 튕겼다!!',far:'발끝에 스쳤다!!',pow:'세서 튕겨 나갔다!!',late:'겨우 건드렸다!'}[why],1.2);else if(p===me)say({jam:'몸에 맞고 튕겼어요!',far:'발끝에 스쳤어요!',pow:'세서 튕겨 나갔어요!',late:'겨우 건드렸어요!'}[why],1.2);if(why!=='late')fxRecv(p,Math.max(16,p.vS||0),0);mSnd(110,.16)}
 const hum0=p=>isMe(p);
 /* 닿지 못할 공이라도 그냥 보내지 않는다: 뻗거나 몸을 던져 본다 */
-function lunge(p){const b=copy(ball);let n=0,m=9,q=null;for(let i=1;i*DT<.5;i++){if(step(b)===1&&++n+bn>1)break;if(b.p[1]>1.5||b.p[2]<.5)continue;const d=Math.hypot(b.p[0]-p.x,b.p[2]-p.z);if(d<m){m=d;q={i,c:[...b.p]}}}
-  if(!q||m>2.8||m<.35||q.i*DT>.3)return;p.lg=tid;const dx=q.c[0]-p.x,dz=q.c[2]-p.z,l=Math.hypot(dx,dz)||1,D=[dx/l,0,dz/l],sd=q.c[0]<p.x?-1:1,dv=m>1.15,T=TY[dv?'dive':'sila'],st=Math.min(dv?.9:.5,m*.55),x=p.x+D[0]*st,z=Math.max(.5,p.z+D[2]*st),a=dv?Math.atan2(D[0],-D[2]):T.yaw*sd;
+/* sn: 아직 못 읽은 시간. 공이 올 때까지 읽을 수 있으면 아직 던지지 않는다 */
+function lunge(p,sn=9){const b=copy(ball);let n=0,m=9,q=null;for(let i=1;i*DT<.5;i++){if(step(b)===1&&++n+bn>1)break;if(b.p[1]>1.5||b.p[2]<.5)continue;const d=Math.hypot(b.p[0]-p.x,b.p[2]-p.z);if(d<m){m=d;q={i,c:[...b.p]}}}
+  if(!q||m>2.8||m<.35||q.i*DT>.3||q.i*DT>sn-.08)return;p.lg=tid;const dx=q.c[0]-p.x,dz=q.c[2]-p.z,l=Math.hypot(dx,dz)||1,D=[dx/l,0,dz/l],sd=q.c[0]<p.x?-1:1,dv=m>1.15,T=TY[dv?'dive':'sila'],st=Math.min(dv?.9:.5,m*.55),x=p.x+D[0]*st,z=Math.max(.5,p.z+D[2]*st),a=dv?Math.atan2(D[0],-D[2]):T.yaw*sd;
   strike({m:sd,mid:false,off:[0,0],n:Math.max(26,q.i),ty:dv?'dive':'sila',a,D,x,z,bx:x,bz:z,need:m,sp:0,miss:true,c:dv?add(add([x,T.i,z],fwd(a),T.f),rgt(a),T.r*sd):add(add([x,T.i,z],fwd(a),T.f),rgt(a),T.r*sd)},'lift',.5,[0,2]);if(RN()<.5)bub(p,dv?'으앗!':'아!')}
 const seenOf=p=>isSure(p)?Math.max(0,.12-(tick-fkTick)*DT):seenIn();
 const seenIn=()=>Math.max(0,react-(tick-fkTick)*DT);
@@ -1644,7 +1645,8 @@ const seeFake=t=>{fkTick=tick;react=.58-.12*fakes[t]+reOf(1-t)};
 /* 누가 받을지: 닿을 수 있는 사람 중 맡은 자리가 맞는 선수 */
 const BIAS=[[0,0,1.1,1.2],[1.1,1.1,0,1.7],[2,2,1.4,0]];
 function reachOf(p,max=3.2){return asP(p,()=>{const q=scan(SL,[0,-4],max,{free:true,min:.1,hd:!touch});return q&&{q,c:q.need-limOf(p)-Math.max(0,q.n*DT-(touch?0:seenOf(p)+(isMe(p)?0:.1)))*rvOf(p)*.85}})}
-function choose(){tid++;rh++;if(!touch&&!serving)markSure();if(claim&&last&&!last.tm)claim--;let b=null,bc=1e9;for(const p of PS){if(p.off||p.tm!==poss||p===last)continue;const r=reachOf(p),d=r?r.q.need*.3+Math.max(0,r.c)*4:30+(land?Math.hypot((p.tm?-land[0]*MRr:land[0])-p.x,(p.tm?-land[1]:land[1])-p.z):0),c=d+(!touch&&p.rl===3&&!DR?r&&r.q.c[2]>6.6?1.8:.2:BIAS[Math.min(touch,2)][p.rl])+(!touch&&isMe(p)&&!DR&&SET.ctl!=='ball'&&p.nd>1.4?1+(p.nd-1.4)*1.5:0)-(MC&&MC.mini&&!touch&&p.hero&&p.rl<2?2.6:0);   /* 내 근처가 아닌 공은 동료가 먼저 맡는다 (MY를 누르면 내 공) */
+/* re: MY 를 취소해서 받을 사람만 다시 고를 때. 공은 그대로이니 모두의 읽기와 반응은 새로 시작하지 않는다 */
+function choose(re){if(!re){tid++;rh++;if(!touch&&!serving)markSure()}if(claim&&last&&!last.tm)claim--;let b=null,bc=1e9;for(const p of PS){if(p.off||p.tm!==poss||p===last)continue;const r=reachOf(p),d=r?r.q.need*.3+Math.max(0,r.c)*4:30+(land?Math.hypot((p.tm?-land[0]*MRr:land[0])-p.x,(p.tm?-land[1]:land[1])-p.z):0),c=d+(!touch&&p.rl===3&&!DR?r&&r.q.c[2]>6.6?1.8:.2:BIAS[Math.min(touch,2)][p.rl])+(!touch&&isMe(p)&&!DR&&SET.ctl!=='ball'&&p.nd>1.4?1+(p.nd-1.4)*1.5:0)-(MC&&MC.mini&&!touch&&p.hero&&p.rl<2?2.6:0);   /* 내 근처가 아닌 공은 동료가 먼저 맡는다 (MY를 누르면 내 공) */
     if(c<bc){bc=c;b=p}}
   if(claim&&poss===0&&last!==me&&!me.off)b=me;if(NET.cl){const q=NET.cl;if(q.hu&&poss===q.tm&&last!==q&&!q.off)b=q;NET.cl=null}who=b;if(poss===0&&SET.ctl==='ball'&&!demo&&!DR&&b)setMe(b);if(b===me&&!demo)say(touch===2?'공격!':touch?'토스!':'내 공!',.9);else if(b&&!b.tm&&!touch&&RN()<.35){bub(b,['마이!','마이!!'][rI(2)]);nA('y');palShout()}}
 const dSpot=(x,z,p)=>{const S=p?tsAt(p):SPOT;return Math.hypot(x-S[0],z-S[1])};
@@ -1753,13 +1755,18 @@ function mzGo(p,x,z){const A=TZN[1-p.tm],G=tzGuess(p.tm),kn=A.tn===atkN&&(tick-A
 function openAim(p,z0,z1,ext=0){let b,bd=-1;for(let i=0;i<p.k.pk;i++){const a=[rnd(-2.95,2.95),-rnd(z0,z1)];a[1]*=1-.28*Math.max(0,Math.abs(a[0])-1.2)/1.75;let d=9;const ux=a[0]-p.x,uz=a[1]-p.z,ul=Math.hypot(ux,uz)||1;for(const q of PS)if(q.tm!==p.tm&&!q.off){const rx=-q.x*MRr-a[0],rz=-q.z-a[1],u=cl((rx*ux+rz*uz)/ul,0,ext);d=Math.min(d,Math.hypot(rx-ux/ul*u,rz-uz/ul*u)+u*.12)}if(d>bd){bd=d;b=a}}return b}
 /* ===== 컴퓨터 선수 ===== */
 const go=(x,z)=>{if(pl.lv&&pl.mo){const f=Math.max(0,1-(tick-pl.mo.t)*DT/pl.mo.T);x+=pl.mo.x*f;z+=pl.mo.z*f}if(Math.hypot(x-pl.tx,z-pl.tz)>.25){pl.tx=x;pl.tz=z}};
+/* 아직 공을 읽지 못한 동안: 동상처럼 서 있지 않는다. 공 쪽으로 반 걸음 움찔하고, 끝내 늦었으면 몸만이라도 뻗는다. 닿는 거리는 그대로라 막는 힘은 늘지 않는다 */
+function late(p,sn){if(DR||serving||(tick-fkTick)*DT<.16||p.sw)return;
+  if(p.ltT!==tid){p.ltT=tid;const b=copy(ball);let m=9,X=0,Z=0;for(let i=1;i<350;i++){if(step(b)===1&&Math.abs(b.p[0])>HW+.5)break;if(b.p[1]>1.5||b.p[2]<.6)continue;const e=Math.hypot(b.p[0]-p.x,b.p[2]-p.z);if(e<m){m=e;X=b.p[0]-p.x;Z=b.p[2]-p.z}}p.ltD=m>.7&&m<9?[p.x+X/m*LATE,p.z+Z/m*LATE]:null}
+  if(p.ltD)go(p.ltD[0],p.ltD[1]);if(p.lg!==tid)lunge(p,sn)}
+const LATE=.45;
 function aiOne(p){
   if(state==='play'&&!serving)p.rsc=(p.rsc||0)+DT;if(p.run||p.rsc>=.5){tire(p,((p.run||0)*TI.run+(p.rsc||0)*TI.sec)*dk(p));p.run=p.rsc=0}
   if(p.sw)return;const play=state==='play',my=poss===p.tm;
   if(p===server()&&(state==='wait'&&!DR||serving===1)){pl.tx=isMe(p)?cl(pl.tx,-2.8,2.8):SVX;pl.tz=SVZ;return}
   if(isMe(p))return;
   if(play&&!serving&&my&&who===p){
-    if(touch===0&&(p.lv?dvSeen(p):seenOf(p))>0)return;
+    if(touch===0&&(p.lv?dvSeen(p):seenOf(p))>0){late(p,p.lv?dvSeen(p):seenOf(p));return}
     if(p.dk!==tid){p.dk=tid;p.mode='lift';p.g=.5;
       if(touch===0)p.aim=p.rl===2?[0,2.9]:RS;
       else if(touch===1){p.aim=p.rl===3?[.5,2]:tzPick(p);if(p.rl===2&&p.z<3.6&&!DR&&RN()<(p.sk==='fake'?.22:.1)){p.mode='fake';p.fa=openAim(p,4.4,5.6)}}
@@ -2833,7 +2840,7 @@ function chargeTick(){if(state!=='play'){queued=null;return}if(poss||serving||la
 /* 마이: 이번 공은 내가 받겠다고 외친다. 동료는 비켜 준다 */
 function callMy(){audio();if(state!=='play'&&state!=='wait'||DR&&!DR.st.my||demo||me.off)return;
   if(NET.guest){NET.tx({k:'my'});BUBS=BUBS.filter(b=>b.p!==me);BUBS.push({p:me,t:'마이!!',l:1.2});myShout();return}
-  if(claim){claim=0;if(poss===0&&who===me&&!me.sw&&!serving&&state==='play')choose();showMy();return}
+  if(claim){claim=0;if(poss===0&&who===me&&!me.sw&&!serving&&state==='play')choose(1);showMy();return}
   const now=state==='play'&&poss===0&&!serving;claim=now&&!(who&&who!==me&&who.sw)&&last!==me?1:now||poss===0?2:1;
   if(now&&claim===1)who=me;BUBS=BUBS.filter(b=>b.p!==me);BUBS.push({p:me,t:'마이!!',l:1.2});nA('b',PS.indexOf(me),'마이!!');nA('y');myShout();showMy()}
 const showMy=()=>{if(DR&&claim)DR.my=true;$('my').classList.toggle('on',claim>0)};
