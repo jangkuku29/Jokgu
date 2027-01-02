@@ -28,6 +28,8 @@ h1,h2,h3,.han{font-family:"Black Han Sans",sans-serif;font-weight:400;margin:0}
 .card{background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:12px 14px;margin-bottom:12px}.card h3{font-size:21px;line-height:1.2;margin-bottom:4px}
 .card p{margin:4px 0}.mut{color:var(--mut);font-size:14px}.sm{font-size:14px}
 .pickrow{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;text-align:left;width:100%;min-height:108px;padding:6px 12px 6px 6px;border-radius:18px;margin-bottom:12px;box-shadow:0 4px 0 var(--ink)}.pickrow.on{background:#fff3c4}.pickrow .tag{display:inline-block;margin:0 0 0 4px;padding:2px 9px;border:2px solid var(--ink);border-radius:9px;font:700 13px 'Noto Sans KR',sans-serif;vertical-align:middle;background:var(--sun);color:var(--ink)}.pickrow b{display:block;font:400 25px/1.15 "Black Han Sans",sans-serif}.pickrow span{font-weight:500;font-size:14px;line-height:1.35;display:block;margin-top:2px}.pickrow canvas{width:96px;height:92px;background:var(--c,#cfe3ff);border-radius:12px}
+/* 튜토리얼 목록 오른쪽 끝의 네모 칸. 끝까지 해 본 연습은 체크, 아직이면 빈 네모 */
+.pickrow.ckr{grid-template-columns:96px 1fr 36px}.ckb{width:36px;height:36px;border:3px solid var(--ink);border-radius:9px;background:#fff;display:grid;place-items:center}.ckb svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}.ckb.on{background:#2f9e4f}@media(max-width:350px){.pickrow.ckr{grid-template-columns:82px 1fr 32px;gap:9px}.ckr canvas{width:82px!important;height:79px!important}.ckb{width:32px;height:32px}}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1 1 0;padding:0 6px;white-space:nowrap}
 .fld{margin-bottom:14px}.fld>b{display:block;margin-bottom:6px}
 .go{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.go button{flex:1 1 90px}
@@ -1367,7 +1369,7 @@ function shd(hex,f){var n=parseInt(hex.slice(1),16),m=v=>cl(Math.round(f<0?v*(1+
 var OLDX=null;var OLD={instep:'spike',ankle:'spike',heel:'hine',block:'roll',aq:'quick',bq:'quick',adig:'sila',cover:'dig',trap:'body',knuck:'lob',fast:'kick',drop:'push'};
 function newSk(id){return SK[id]&&id!=='instep'?id:OLD[id]||null}
 let NOSAVE=false;
-/* 처음 온 사람인지. 저장이 하나도 없으면 '0'(아직), 세 번을 다 차거나 경기를 한 판 끝내면 '1'. 도중에 나가면 '0'이라 다음에 켤 때 처음부터 다시 나온다 */
+/* 처음 온 사람인지. 저장이 하나도 없으면 '0'(아직), 세 번을 다 차면 '1', 안 차고 경기를 한 판 끝내면 '2'. 도중에 나가면 '0'이라 다음에 켤 때 처음부터 다시 나온다 */
 let FSTN=false;try{const k=localStorage.getItem('jokgu_fst');FSTN=k==='0'||k==null&&!localStorage.getItem(SKEY)&&!location.hash.startsWith('#mv=');if(FSTN)localStorage.setItem('jokgu_fst','0')}catch(e){}
 function save(){if(NOSAVE)return;try{localStorage.setItem(SKEY,JSON.stringify({v:2,set:{...SET,diff:DF0!=null?DF0:SET.diff,P:{...P}},skl:SKL,skx:SKX,svk:SVK,me:ME,tut:TUTD,res:RES,cl:CL}))}catch(e){}}
 function load(){try{var d=JSON.parse(localStorage.getItem(SKEY)||'null');if(!d)return;var s=d.set||{};
@@ -3129,7 +3131,7 @@ const bkRead=t=>{const m=String(t).match(/JG1\.([A-Za-z0-9+/=]+)/);if(!m)return 
 const nEnc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 /* 저장 지우기: 처음 온 사람과 똑같게. 랭킹 이름표(r)만 남긴다. 지우면 올려 둔 순위를 본인도 못 지우게 되니 랭킹 화면의 「내 기록 지우기」로 따로 지운다 */
 function wipeAll(){NOSAVE=true;midClr();nLast();try{for(const k in BKK)if(k!=='r')localStorage.removeItem(BKK[k]);localStorage.setItem('jokgu_fst','0')}catch(e){}}
-function bkPut(r){NOSAVE=true;midClr();try{localStorage.setItem('jokgu_fst','1');for(const k in BKK)r[k]?localStorage.setItem(BKK[k],JSON.stringify(r[k])):k!=='r'&&localStorage.removeItem(BKK[k]);return true}catch(e){return false}}
+function bkPut(r){NOSAVE=true;midClr();try{localStorage.setItem('jokgu_fst','2');for(const k in BKK)r[k]?localStorage.setItem(BKK[k],JSON.stringify(r[k])):k!=='r'&&localStorage.removeItem(BKK[k]);return true}catch(e){return false}}
 /* ----- 새 주소로 이사 -----
    MOVE에 새 주소를 적으면(예: 'https://myjokgu.pages.dev/') 옛 주소(github.io)에서 이사 안내가 뜨고, 기록을 주소 뒤(#mv=)에 실어 보낸다.
    # 뒤는 서버로 가지 않는다. 새 주소에서는 물어본 다음에만 기록을 바꾼다. 비어 있으면 아무 일도 하지 않는다 */
@@ -3305,7 +3307,7 @@ SCR.day={t:'오늘의 도전',b:'play',f(p){const D=dNow(),L=dLst(),n=dCnt(),k=d
 SCR.ttl={t:'칭호',b:'rec',f(p){const nw=tNew().map(t=>t[0]);if(nw.length){ME.tls=[...(ME.tls||[]),...nw];save()}const h=TTL.filter(tHas),L=[...h,...TTL.filter(t=>!tHas(t))];
   const d=HTM(p,`<p style="margin:0 0 10px;font-weight:700">${TTL.length}개 중 ${h.length}개를 땄어요. <span class="mut">누르면 이름 옆에 달려요. 한 번 더 누르면 떼요.</span></p>${L.map(t=>{const o=tHas(t);return`<button class="tl" data-t="${t[0]}" ${o?`aria-pressed="${ME.ttl===t[0]}"`:'disabled'}><b>${t[1]}${nw.includes(t[0])?' <i style="font-style:normal;color:#d2451a;font-size:14px">새로 땄어요</i>':''}</b><span>${t[2]}</span><em>${o?ME.ttl===t[0]?'다는 중':'땄어요':Math.min(t[3](),t[4])+' / '+t[4]}</em></button>`}).join('')}`);
   on(d,'[data-t]',q=>{ME.ttl=ME.ttl===q.t?'':q.t;save();sfx('tick');redo()})}};
-function finishMatch(){if(DR)return;if(FSTN)fstEnd();const w9=sets[0]>sets[1]?0:1;if(!w9){dEv('win');if(sets[1]&&dL1)dEv('come')}finishM2();if(!(MC&&MC.mode==='net'))dRz()}
+function finishMatch(){if(DR)return;if(FSTN)fstEnd('2');const w9=sets[0]>sets[1]?0:1;if(!w9){dEv('win');if(sets[1]&&dL1)dEv('come')}finishM2();if(!(MC&&MC.mode==='net'))dRz()}
 let dL1=false;
 function finishM2(){if(MC&&MC.mode!=='net')midClr();if(MC&&MC.onEnd){paused=true;clrIn();wfEnd();const w=sets[0]>sets[1]?0:1;if(!MC.norec){ME.rec.g++;w?ME.rec.l++:ME.rec.w++}save();return MC.onEnd(w)}const w=sets[0]>sets[1]?0:1,ex=30+(w?0:40)+sets[0]*10+MS.pts*3+Math.min(30,MS.tch),up=gainExp(ex);ME.rec.g++;w?ME.rec.l++:ME.rec.w++;ME.prof[myi]=Math.min(100,ME.prof[myi]+4);RES=null;let cr=null;if(CM&&CL){CL.ss.pts+=MS.pts;CL.ss.tch+=MS.tch;cr=afterMy({w,sets:sets.slice(),pts:MS.sp})}save();paused=true;fin(w);if(!w)party(0,[HOMEC.col]);
   const p=$('rz');p.hidden=false;p.innerHTML=rzTop(w,w?'졌어요':'이겼어요!',NAMES[0],NAMES[1],sets[0],sets[1])+`<p>내 터치 ${MS.tch}번, 득점 ${MS.pts}점<br>EXP +${ex}, Lv.${ME.lv}${up?` <b style="color:#d2451a">레벨 업! 포인트 +${up}</b>`:''}<br>${ROLE[myi]} 숙련도 ${ME.prof[myi]}</p>${cr?`<p class="mut">${esc(cr.txt)}</p>`:''}<div class="go"><button class="pri" data-a="${cr?'club':'again'}">${cr?'구단으로':'다시 하기'}</button><button data-a="me">내 선수 키우기</button><button class="drk" data-a="home">나가기</button></div></section>`;rzSh(w,{t:'이겼어요!',a:NAMES[0],b:NAMES[1],x:sets[0],y:sets[1],tag:cr?'구단 모드':'친선 경기',who:`${ME.name||'나'} · ${ROLE[myi]} · 득점 ${MS.pts}점`});
@@ -3431,7 +3433,9 @@ function fstGo(n=0){if(!FSTN||MODE!=='home'||CUR!=null)return;if(!(HRO&&HRO.ok)&
 /* 튜토리얼에서 다시 보는 중인지. 다시 볼 때 중간에 나가면 튜토리얼로 돌아가고, 스토리로 가도 이야기가 저절로 시작되지 않는다 */
 let FSRP=false;
 const fstRe=()=>{FSRP=true;startTut('fst')},fstOut=()=>{const b=FSRP;FSRP=false;home();if(b)open2('tut')};
-function fstEnd(){FSTN=false;try{localStorage.setItem('jokgu_fst','1')}catch(e){}}
+function fstEnd(v='1'){FSTN=false;if(v==='1')TUTD.fst=true;try{localStorage.setItem('jokgu_fst',v)}catch(e){}}
+const fstOk=()=>{if(TUTD.fst)return true;try{return localStorage.getItem('jokgu_fst')==='1'}catch(e){return false}},
+ ckBox=v=>`<i class="ckb${v?' on':''}" role="img" aria-label="${v?'해 봤어요':'아직 안 해 봤어요'}">${v?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5L10 18 19.5 6.5"/></svg>':''}</i>`;
 function fstDone(){fstEnd();paused=true;clrIn();const p=$('rz');p.hidden=false;p.innerHTML=`<section><h2 style="color:var(--fire)">발맛이 있는데요!</h2><p style="margin:6px 0 0;font-size:17px">이제 어디로 갈까요?</p><div class="go g3"><button class="pri" data-a="s">스토리로</button><button data-a="x">메인으로</button><button class="sm" data-a="t">자세하게 연습을 더 해보고 싶은데....</button></div></section>`;
   on(p,'[data-a]',q=>{audio();paused=false;p.hidden=true;const re=FSRP;FSRP=false;home();if(q.a==='t')open2('tut');if(q.a==='s'){open2('story');const b=$('stgo');if(b&&!re)b.click()}})}
 const homePos=()=>{if(DR||MODE==='tut')mtOne();PS.forEach(p=>{[p.hx,p.hz]=DR||MODE==='tut'?HOME[p.rl]:tacDef(p);p.off=false;p.hero=false})};
@@ -3473,7 +3477,7 @@ function tutDone(){paused=true;clrIn();const D=DR,p=$('rz'),nx=LES[D.li+1];p.hid
   shot(p.querySelector('canvas'),{look:ME.look,...HOMEC,num:NUM[D.L.rl],ty:D.L.o[0],cy:D.L.o[1],az:D.L.o[2],ball:true,lf:!!D.L.wf&&ftMe()>0});
   on(p,'[data-a]',q=>{paused=false;p.hidden=true;if(q.a==='n')startTut(D.li+1);else if(q.a==='f'){DR.start();tutBox()}else{home();open2(q.a==='g'?TUF==='story'?'story':'pick':'tut')}})}
 let TUF='home';/* 튜토리얼을 어디서 열었는지. 뒤로 가면 거기로 */
-SCR.tut={t:'튜토리얼',b:()=>TUF,f(p){const d=HTM(p,`<p class="mut">하나씩 따라 하면 경기할 준비가 끝나요. 끝낸 연습은 자유 연습으로 계속할 수 있어요.</p><button class="pickrow" id="fstb" style="--c:#ffe1e6"><canvas width="192" height="184"></canvas><div><b>첫 공 때리기</b><span>엄지 그림을 따라 세 번, 그다음엔 자유롭게 뻥!</span></div></button>`+LES.map((L,i)=>`<button class="pickrow" data-l="${i}" style="--c:${['#cfe3ff','#dff3c9','#ffd7c2','#ffe9a8','#e6dcff','#ffe1c9'][i]}"><canvas width="192" height="184"></canvas><div><b>${L.n}${TUTD[L.id]?' <span class="tag" style="background:var(--green);font-size:13px;vertical-align:middle">끝냄</span>':''}</b><span>${L.d}</span></div></button>`).join(''));
+SCR.tut={t:'튜토리얼',b:()=>TUF,f(p){const d=HTM(p,`<p class="mut">하나씩 따라 하면 경기할 준비가 끝나요. 끝까지 해 본 연습은 오른쪽 네모에 체크돼요.</p><button class="pickrow ckr" id="fstb" style="--c:#ffe1e6"><canvas width="192" height="184"></canvas><div><b>첫 공 때리기</b><span>엄지 그림을 따라 세 번, 그다음엔 자유롭게 뻥!</span></div>${ckBox(fstOk())}</button>`+LES.map((L,i)=>`<button class="pickrow ckr" data-l="${i}" style="--c:${['#cfe3ff','#dff3c9','#ffd7c2','#ffe9a8','#e6dcff','#ffe1c9'][i]}"><canvas width="192" height="184"></canvas><div><b>${L.n}</b><span>${L.d}</span></div>${ckBox(TUTD[L.id])}</button>`).join(''));
   shot($('fstb').querySelector('canvas'),{look:ME.look,...HOMEC,num:NUM[3],ty:'roll',cy:2.1,az:2.6,ball:true});$('fstb').onclick=()=>{audio();sfx('good');fstRe()};d.querySelectorAll('[data-l] canvas').forEach((c,i)=>{const L=LES[i];shot(c,{look:ME.look,...HOMEC,num:NUM[L.rl],ty:L.o[0],cy:L.o[1],az:L.o[2],ball:true,lf:!!L.wf&&ftMe()>0})});on(d,'[data-l]',q=>{audio();sfx('good');startTut(+q.l)})}};
 /* ===== 레벨: 보정 스킬 6가지 (0~5단계) =====
    내 선수와 컴퓨터 선수가 같은 표를 쓴다. 완벽하게 입력하면 레벨과 상관없이 되고,
